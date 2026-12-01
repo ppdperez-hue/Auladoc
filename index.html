@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
-<title>AulaDoc v0.6.8.4</title>
+<title>AulaDoc v0.6.8.5</title>
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
 <style>
 :root{--bg:#f6f8fb;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--primary:#0f172a;--primary2:#1e293b;--ok:#dcfce7;--warn:#fef3c7;--bad:#fee2e2;--shadow:0 10px 30px rgba(15,23,42,.06)}
@@ -33,7 +33,7 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);
 @media(min-width:760px){main,.topbar{padding-left:28px;padding-right:28px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.topbar{align-items:flex-start}.top-actions{justify-content:flex-end}.brand{font-size:20px}.brand-icon{width:42px;height:42px}.grid{grid-template-columns:1fr 1fr}.actions{width:100%;justify-content:flex-end}.item{align-items:flex-start;flex-wrap:wrap}.bottom-actions{flex-direction:column;align-items:stretch}}
 
-/* v0.6.8.4: adaptive UI */
+/* v0.6.8.5: adaptive UI */
 .empty-state{padding:30px 18px;text-align:center;display:grid;justify-items:center;gap:9px;color:var(--muted)}
 .empty-state .empty-icon{width:58px;height:58px;border-radius:18px;background:#f1f5f9;display:grid;place-items:center;font-size:26px}
 .empty-state h3{color:var(--text);margin:2px 0 0}.empty-state p{max-width:380px;margin:0;font-size:13px;line-height:1.5}
@@ -49,7 +49,7 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);
 <body>
 <div class="app">
 <header class="topbar">
-<div class="brand-wrap"><svg class="brand-icon" viewBox="0 0 64 64" aria-label="AulaDoc"><rect width="64" height="64" rx="12" fill="#0f172a"/><path d="M15 17h15v31H15zM34 17h15v31H34z" fill="#fff"/><path d="M20 25h6m-6 7h6m12-7h6m-6 7h6" stroke="#64748b" stroke-width="2"/></svg><div><div class="brand">AulaDoc</div><div class="muted">Prof. Perez P. · v0.6.8.4</div></div></div>
+<div class="brand-wrap"><svg class="brand-icon" viewBox="0 0 64 64" aria-label="AulaDoc"><rect width="64" height="64" rx="12" fill="#0f172a"/><path d="M15 17h15v31H15zM34 17h15v31H34z" fill="#fff"/><path d="M20 25h6m-6 7h6m12-7h6m-6 7h6" stroke="#64748b" stroke-width="2"/></svg><div><div class="brand">AulaDoc</div><div class="muted">Prof. Perez P. · v0.6.8.5</div></div></div>
 <div class="top-actions"><button class="btn ghost" id="btnBackup">Backup</button><button class="btn ghost" id="btnRestore">Restaurar</button><input type="file" id="restoreFile" accept=".json" hidden></div>
 </header>
 <nav class="desktopNav" aria-label="Navegación"><button class="btn ghost" data-action="home">Inicio</button><button class="btn ghost" data-action="weekly">Horario semanal</button><button class="btn ghost" data-action="tasks">Tareas</button><button class="btn ghost" data-action="calendar">Calendario</button><button class="btn ghost" data-action="allAlerts">Alertas</button><button class="btn ghost" data-action="undoLocal">Recuperar último cambio</button></nav><main id="appView"></main>
@@ -150,8 +150,8 @@ function cascadeDeleteInstitution(id){mutate(d=>{const ids=d.subjects.filter(s=>
 function cascadeDeleteSubject(id){mutate(d=>{d.subjects=d.subjects.filter(x=>x.id!==id);d.students=d.students.filter(x=>x.subjectId!==id);d.attendance=d.attendance.filter(x=>x.subjectId!==id);d.grades=d.grades.filter(x=>x.subjectId!==id);d.topics=d.topics.filter(x=>x.subjectId!==id);d.holidays=d.holidays.filter(x=>x.subjectId!==id)})}
 function cascadeDeleteStudent(id){mutate(d=>{d.students=d.students.filter(x=>x.id!==id);d.grades=d.grades.filter(x=>x.studentId!==id);d.attendance.forEach(r=>{if(r.attendance)delete r.attendance[id]})})}
 
-view.addEventListener('click',e=>{
- const el=e.target.closest('[data-action]');if(!el)return;const [action,...args]=el.dataset.action.split(':'),d=db();
+document.querySelector('.app').addEventListener('click',e=>{
+ const el=e.target.closest('[data-action]');if(!el||!el.closest('#appView,.desktopNav'))return;const [action,...args]=el.dataset.action.split(':'),d=db();
  if(action==='home')home();
 if(action==='fullExport')fullExport(args[0]);
 if(action==='weekly')weeklyView();
