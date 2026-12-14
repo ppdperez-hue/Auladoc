@@ -1,0 +1,2 @@
+# Sincronización futura
+LocalStorage sigue siendo la fuente primaria durante la transición. IndexedDB conserva instantáneas locales; no se elimina el origen. Antes de cambiar la fuente primaria: migración transaccional, pruebas de recarga, conflictos entre pestañas y recuperación. Para sincronización remota: identificadores estables, usuario propietario, RLS, revisiones por registro, tombstones, cola idempotente, control optimista y resolución explícita de conflictos. No enviar datos reales hasta configurar autenticación y políticas de acceso. No hay backend desplegado.
