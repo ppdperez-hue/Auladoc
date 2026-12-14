@@ -2,6 +2,22 @@
 
 El objetivo es decidir si la candidata puede pasar a una prueba con información autorizada. Usá solo datos inventados. Hacé una copia de tu versión de uso habitual antes de cualquier cambio de versión. Esta prueba no requiere tocarla.
 
+## Primer ensayo guiado con la RC2
+
+Usá el enlace privado de **AulaDoc Pruebas**. Si la pantalla dice únicamente **AulaDoc** y no ves **Pruebas RC2 · Solo datos ficticios**, no cargues nada. Evitá el modo incógnito. No se necesitan permisos de Google, acceso al USB ni una lista de alumnos real.
+
+1. En el celular, abrí el enlace con conexión en Chrome o en Safari para iPhone. Tocá **Empezar prueba**. Se crea la escuela del ejemplo en una base vacía con tres listas, una suspensión, el parcial con 0 y el recuperatorio con 8.
+2. Intentá instalar la app y abrir **AulaDoc QA** desde su icono. Si solo podés elegir **Seguir en el navegador**, anotá que la instalación sigue pendiente. Si falta el aviso **Listo para usar sin conexión**, conservá la conexión y copiá el resultado del paso.
+3. Cuando lo indique la guía, activá el modo avión y apagá el wifi. Entrá en **Abrir lista del 31/03**. Seleccioná **T** para Ana y dejá **P** para Bruno. Guardá. Esperá **Lista guardada sin conexión**.
+4. Cerrá por completo y abrí desde el icono sin volver a conectarte. Anotá si aparece **Los datos siguen ahí**. Si sigue abierto el mismo documento, una recarga sirve para comprobar persistencia, pero hay que dejar pendiente la reapertura desde el icono.
+5. Volvé a conectarte. Descargá el JSON y elegí el mismo archivo para compararlo. Usá **Copiar resultado**. Compartí solo el texto e indicá si abriste desde el icono o desde una pestaña. La guía no envía el resultado. Si la página no abre, anotá qué mensaje apareció antes de volver a activar internet.
+
+**Segundo equipo**. Llevá únicamente el JSON ficticio del paso 5 a la PC. En un perfil vacío, abrí el enlace de prueba y elegí **Ya tengo la copia de otro equipo** antes de generar un ejemplo nuevo. La guía rechaza archivos ajenos al ejemplo. Revisá que haya una institución, una materia, dos alumnos, cuatro listas y dos calificaciones. Cancelá una vez y verificá que permanezca vacío. Repetí, marcá la confirmación y pulsá **Restaurar todo**. Volvé a abrir y verificá los valores de la ficha. Este traslado es manual. Los dos equipos siguen siendo independientes.
+
+**Alcance de la evidencia**. El navegador puede informar que está sin red y mostrar una pantalla independiente. Solo la observación en el equipo confirma el modo avión, el icono, el cierre físico y la apertura desde cero. Conservá los estados físicos del registro maestro hasta contar con esas comprobaciones. La prueba de actualización requiere el procedimiento específico al final de esta página.
+
+**Preparación técnica**. Desde la raíz del proyecto, con Node 22 o posterior, ejecutá `node scripts/ensayo.mjs ../auladoc-ensayo` con una carpeta de destino vacía. Serví exclusivamente esa carpeta en un origen HTTPS separado o mediante localhost en otro puerto. No la publiques en el sitio habitual. Se preservan los archivos de la candidata. La copia usa otro manifiesto, caché, canal, claves de migración y base IndexedDB. Los casos automatizados están en [ensayo.spec.js](../tests/ensayo.spec.js).
+
 ## Preparación
 
 - **PC**. Seguí los pasos del [manual](manual.md). Usá un perfil de navegador separado y mantené la dirección `http://127.0.0.1:4173/Auladoc/`. En el primer inicio, elegí un perfil sin otras aplicaciones locales en ese puerto.

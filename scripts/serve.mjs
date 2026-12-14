@@ -7,13 +7,13 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
 const worker=await readFile('sw.js','utf8');
 const files=new Set([...worker.match(/const CORE = \[(.*?)\];/s)[1].matchAll(/['"]\.\/([^'"]+)['"]/g)].map(m=>m[1]));
 files.add('sw.js');
-export function localServer(){return createServer(async(req,res)=>{
+export function localServer(root='.',allowed=files){return createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');
   if(url.pathname==='/Auladoc'){res.writeHead(301,{Location:'/Auladoc/'});res.end();return}
   const path=url.pathname.replace(/^\/(Auladoc\/)?/,'')||'index.html';
-  if(!files.has(path))throw Error();
-  const data=await readFile(path);
+  if(!allowed.has(path))throw Error();
+  const data=await readFile(resolve(root,path));
   res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
   res.end(data)
  }catch{res.writeHead(404);res.end()}

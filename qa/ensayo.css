@@ -1,0 +1,141 @@
+body {
+  font-size: 1rem;
+}
+#ensayo {
+  margin: 1.25rem clamp(0.75rem, 2.3vw, 2rem) 0;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border: 1px solid #b3d4d2;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 3px 10px #09283606;
+}
+#ensayo .qa-head,
+#ensayo .qa-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+#ensayo .qa-head {
+  font-size: 0.91rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+#ensayo h2 {
+  margin: 1.25rem 0 0.55rem;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  text-wrap: balance;
+}
+#ensayo p {
+  max-width: 64ch;
+  margin: 0.5rem 0;
+  color: #304c56;
+}
+#ensayo .qa-buttons {
+  margin-top: 1.15rem;
+  justify-content: flex-start;
+}
+#ensayo .btn {
+  font-size: 1rem;
+  margin: 0;
+  min-height: 46px;
+}
+#ensayo progress {
+  width: 100%;
+  height: 0.45rem;
+  display: block;
+  margin-top: 0.6rem;
+  accent-color: var(--primary);
+  background: #e5efef;
+  border: none;
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+#ensayo progress::-webkit-progress-bar {
+  background: #e5efef;
+}
+#ensayo progress::-webkit-progress-value {
+  background: var(--primary);
+}
+#ensayo .qa-info {
+  background: #edf7f6;
+  padding: 0.8rem 1rem;
+  border-radius: 0.65rem;
+  margin-top: 1rem;
+  font-size: 0.95rem;
+}
+#ensayo .qa-note {
+  font-size: 0.93rem;
+  color: #7b3900;
+  font-weight: 600;
+}
+#ensayo .qa-output {
+  width: 100%;
+  min-height: 7rem;
+  margin-top: 0.8rem;
+  font: inherit;
+}
+#ensayo details {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+#ensayo summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#ensayo input[type='file'] {
+  max-width: 100%;
+  font-size: 1rem;
+}
+#ensayo .qa-file {
+  display: block;
+  font-weight: 600;
+  margin-top: 1rem;
+}
+#ensayo[data-compact] {
+  padding: 0.65rem 1rem;
+  margin-top: 0.7rem;
+}
+#ensayo[data-compact] p {
+  margin: 0.25rem 0;
+}
+body:has(#ensayo[data-welcome]) #appView,
+body:has(#ensayo[data-welcome]) .fab,
+body:has(#ensayo[data-welcome]) .skip,
+body:has(#ensayo[data-welcome]) .desktopNav,
+body:has(#ensayo[data-welcome]) .top-actions {
+  display: none;
+}
+body:has(#ensayo[data-welcome]) .app {
+  display: block;
+  max-width: 46rem;
+  margin: 0 auto;
+}
+body:has(#ensayo[data-welcome]) .topbar {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 1.3rem clamp(0.75rem, 2.3vw, 2rem) 0;
+}
+body:has(#ensayo[data-welcome]) .brand-wrap {
+  width: 100%;
+}
+#ensayo[data-welcome] {
+  margin-bottom: 2rem;
+}
+@media (max-width: 540px) {
+  #ensayo .qa-buttons .btn {
+    width: 100%;
+  }
+  #ensayo {
+    margin-top: 0.85rem;
+  }
+}
+@media print {
+  #ensayo {
+    display: none;
+  }
+}
