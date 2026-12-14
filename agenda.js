@@ -1,18 +1,352 @@
-"use strict";
-function applies(e,s){return s&&(e.scope==='all'||e.scope==='institutions'&&e.targets.includes(s.institutionId)||e.scope==='subjects'&&e.targets.includes(s.id))}
-function scheduled(s,date){return s&&date>=s.start&&date<=s.end&&s.weekdays.includes(new Date(date+'T12:00:00').getDay())}
-function excludedDates(s,d){return [...new Set([...d.holidays.filter(h=>h.subjectId===s.id).map(h=>h.date),...d.events.filter(e=>e.cancel&&applies(e,s)).map(e=>e.date)])]}
-function autoTopics(s,d=db()){if(!s)return [];return excludedDates(s,d).filter(date=>scheduled(s,date)&&!d.topics.some(t=>t.subjectId===s.id&&t.date===date)).map(date=>({id:'auto_'+date,subjectId:s.id,date,number:null,automatic:true,content:[...d.holidays.filter(h=>h.subjectId===s.id&&h.date===date).map(h=>h.reason),...d.events.filter(e=>e.cancel&&e.date===date&&applies(e,s)).map(e=>e.title)].join(' / '),activities:'Registro automático del calendario'}))}
-function calendarGeneral(){const d=db();setView(`${btn('← Inicio','home')}<h2>Calendario general</h2>${btn('+ Nuevo evento','eventNew','primary')}${agendaHtml()}<div class="card">${[...d.events].sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="item"><div class="grow"><b>${formatDate(e.date)} ${esc(e.time||'')} · ${esc(e.title)}</b><div class="meta">${esc(e.type)} · ${e.scope==='all'?'Todas las instituciones':esc(e.targets.map(id=>[...d.institutions,...d.subjects].find(x=>x.id===id)?.name||'Eliminada').join(', '))} · ${e.cancel?'Sin cursado':'Agenda'}</div></div>${btn('Editar','eventEdit:'+e.id)}${btn('Calendario .ics','eventICS:'+e.id)}${btn('Eliminar','eventDelete:'+e.id,'danger')}</div>`).join('')}${d.holidays.map(h=>`<div class="item"><div class="grow">${formatDate(h.date)} · ${esc(h.reason)} · ${esc(d.subjects.find(s=>s.id===h.subjectId)?.name||'')} (excepción anterior)</div>${btn('Editar','exceptionEdit:'+h.id)+btn('Eliminar','eventLegacyDelete:'+h.id)}</div>`).join('')}</div>`)}
-function eventForm(e){const d=db();modal(e?'Editar evento':'Nuevo evento',`<div class="field"><label>Tipo</label><select name="type">${['Feriado nacional','Feriado provincial','Suspensión','Asueto','Mesa de examen','Parcial','Reunión','Otro'].map(t=>`<option ${e?.type===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>Título / motivo</label><input name="title" required value="${esc(e?.title||'')}"></div><div class="row wrap"><div class="field"><label>Fecha</label><input name="date" type="date" required value="${e?.date||today()}"></div><div class="field"><label>Hora</label><input name="time" type="time" value="${e?.time||''}"></div></div><div class="field"><label>Alcance</label><select name="scope"><option value="all">Todas</option><option value="institutions" ${e?.scope==='institutions'?'selected':''}>Instituciones</option><option value="subjects" ${e?.scope==='subjects'?'selected':''}>Materias</option></select></div><div id="eventTargets"></div><label><input type="checkbox" name="cancel" ${e?.cancel?'checked':''}> Suspende cursado</label><div class="field"><label>Lugar / rol / observaciones</label><textarea name="notes">${esc(e?.notes||'')}</textarea></div><div class="field"><label>Recordatorios (días antes)</label>${[7,3,1,0].map(n=>`<label><input type="checkbox" name="reminder" value="${n}" ${(e?.reminders||[7,3,1,0]).includes(n)?'checked':''}> ${n===0?'Una hora antes':n+' días antes'}</label>`).join('')}</div>`,async f=>{const x={id:e?.id||uid('event'),type:f.get('type'),title:String(f.get('title')).trim(),date:f.get('date'),time:f.get('time'),scope:f.get('scope'),targets:f.getAll('target'),cancel:f.has('cancel'),notes:f.get('notes'),reminders:f.getAll('reminder').map(Number)};if(!x.title||x.scope!=='all'&&!x.targets.length)return toast('Completá título y alcance');const conflicts=d.subjects.filter(s=>x.cancel&&applies(x,s)&&(d.topics.some(t=>t.subjectId===s.id&&t.date===x.date)||d.attendance.some(t=>t.subjectId===s.id&&t.date===x.date)));if(conflicts.length)return toast('Hay registros existentes en '+conflicts.map(s=>s.name).join(', ')+'. Corregilos antes de suspender.');await mutate(z=>{z.events=z.events.filter(y=>y.id!==x.id);z.events.push(x)});$('#modalRoot').innerHTML='';calendarGeneral()});const form=$('#modalForm'),scope=form.elements.scope,type=form.elements.type;const targets=()=>{$('#eventTargets').innerHTML=(scope.value==='all'?[]:scope.value==='institutions'?d.institutions:d.subjects).map(z=>`<label style="display:block"><input type="checkbox" name="target" value="${z.id}" ${e?.targets.includes(z.id)?'checked':''}> ${esc(z.name)} ${z.institutionId?'— '+esc(d.institutions.find(i=>i.id===z.institutionId)?.name||''):''}</label>`).join('')};scope.onchange=targets;type.onchange=()=>{form.elements.cancel.checked=['Feriado nacional','Feriado provincial','Suspensión','Asueto'].includes(type.value);if(type.value==='Feriado nacional'){scope.value='all';targets()}};targets();if(!e)type.onchange()}
-function eventICS(e){const clean=v=>String(v||'').replace(/[\r\n]/g,' ').replace(/[,;]/g,' '),date=e.date.replace(/-/g,''),start=e.time?'DTSTART:'+date+'T'+e.time.replace(':','')+'00':'DTSTART;VALUE=DATE:'+date;download('AulaDoc-evento.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AulaDoc//Agenda//ES','BEGIN:VEVENT','UID:'+e.id+'@auladoc','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z'),start,'SUMMARY:'+clean(e.title),'DESCRIPTION:'+clean(e.notes),...(e.reminders||[]).flatMap(n=>['BEGIN:VALARM','TRIGGER:'+(n?'-P'+n+'D':'-PT1H'),'ACTION:DISPLAY','DESCRIPTION:'+clean(e.title),'END:VALARM']),'END:VEVENT','END:VCALENDAR'].join('\r\n'))}
-const weekNames=['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
-function minutesOf(t){const [h,m]=t.split(':').map(Number);return h*60+m}
-let scheduleYear=new Date().getFullYear(),scheduleSemester=new Date().getMonth()<6?1:2;
-function slotPeriod(x,d,year=scheduleYear){const sub=d.subjects.find(y=>y.id===x.subjectId);const start=sub?.start||x.validFrom||'',end=sub?.end||x.validTo||'';const y=Number(start.slice(0,4)||x.year||0);const term=sub?(sub.regime==='Anual'?0:sub.semester?.startsWith('2')?2:1):Number(x.term||0);return {year:y,term,start,end,unknown:!y}}
-function periodVisible(p,y,t){return (!p.year||p.year===y||(p.start&&p.end&&p.start.slice(0,4)<=String(y)&&p.end.slice(0,4)>=String(y)))&&(!p.term||p.term===t)}
-function slotOverlap(a,b,d,year=scheduleYear){const p=slotPeriod(a,d,year),q=slotPeriod(b,d,year);return periodVisible(p,year,p.term||q.term||1)&&periodVisible(q,year,q.term||p.term||1)&&a.day===b.day&&a.start<b.end&&b.start<a.end&&(!p.term||!q.term||p.term===q.term)&&(!p.end||!q.start||p.end>=q.start)&&(!q.end||!p.start||q.end>=p.start)}
-function weeklyView(){const d=db(),all=d.workSlots||[],slots=all.filter(x=>periodVisible(slotPeriod(x,d),scheduleYear,scheduleSemester)),mins=slots.reduce((n,x)=>n+minutesOf(x.end)-minutesOf(x.start),0),years=[...new Set([scheduleYear,new Date().getFullYear(),...all.map(x=>slotPeriod(x,d).year).filter(Boolean)])].sort((a,b)=>b-a);setView(btn('← Inicio','home')+'<div class="section-head"><h2>Mi horario semanal</h2>'+btn('+ Horario','slotNew','primary')+'</div><div class="card scheduleFilters"><div class="field"><label for="scheduleYear">Ciclo lectivo</label><select id="scheduleYear">'+years.map(y=>'<option '+(y===scheduleYear?'selected':'')+'>'+y+'</option>').join('')+'</select></div><div class="field"><label for="scheduleTerm">Cuatrimestre</label><select id="scheduleTerm"><option value="1" '+(scheduleSemester===1?'selected':'')+'>Primer cuatrimestre</option><option value="2" '+(scheduleSemester===2?'selected':'')+'>Segundo cuatrimestre</option></select></div></div><div class="card"><strong>'+Math.floor(mins/60)+' h '+mins%60+' min</strong><div class="meta">Carga semanal registrada · Incluye actividades anuales. No descuenta feriados.</div></div>'+(slots.some(x=>slotPeriod(x,d).unknown)?'<div class="notice">Hay horarios antiguos sin ciclo definido. Editalos para precisar su vigencia; se muestran provisionalmente en ambos cuatrimestres.</div>':'')+'<div class="weekGrid">'+weekNames.slice(1).map((day,i)=>'<div class="card"><b>'+day+'</b>'+ (slots.filter(x=>x.day===i+1).sort((a,b)=>a.start.localeCompare(b.start)).map(x=>'<div class="slot"><b>'+esc(x.start)+'–'+esc(x.end)+'</b><div>'+esc(d.subjects.find(y=>y.id===x.subjectId)?.name||x.label)+'</div><div class="meta">'+esc(d.institutions.find(y=>y.id===x.institutionId)?.name||'')+' · '+(slotPeriod(x,d).term===0?'Anual':slotPeriod(x,d).term+'º cuatrimestre')+'</div>'+(slots.some(y=>y.id!==x.id&&slotOverlap(x,y,d))?'<div class="notice">Posible superposición</div>':'')+'<div class="row wrap">'+btn('Editar','slotEdit:'+x.id)+btn('Eliminar','slotDelete:'+x.id,'danger')+'</div></div>').join('')||'<div class="meta">Sin actividades</div>')+'</div>').join('')+'</div>');$('#scheduleYear').onchange=e=>{scheduleYear=Number(e.target.value);weeklyView()};$('#scheduleTerm').onchange=e=>{scheduleSemester=Number(e.target.value);weeklyView()}}
-function slotForm(x){const d=db(),p=x?slotPeriod(x,d):{year:scheduleYear,term:scheduleSemester};modal(x?'Editar horario':'Nuevo horario','<div class="notice">Si vinculás una materia, su régimen y fechas prevalecen sobre estos campos.</div><div class="field"><label>Ciclo lectivo</label><input name="year" type="number" min="1900" max="2200" required value="'+(p.year||scheduleYear)+'"></div><div class="field"><label>Período</label><select name="term">'+[0,1,2].map(y=>'<option value="'+y+'" '+(p.term===y?'selected':'')+'>'+['Anual','Primer cuatrimestre','Segundo cuatrimestre'][y]+'</option>').join('')+'</select></div><div class="field"><label>Vigencia desde (opcional)</label><input type="date" name="validFrom" value="'+esc(x?.validFrom||'')+'"></div><div class="field"><label>Vigencia hasta (opcional)</label><input type="date" name="validTo" value="'+esc(x?.validTo||'')+'"></div><div class="field"><label>Actividad o cargo</label><input name="label" value="'+esc(x?.label||'')+'"></div><div class="field"><label>Materia (opcional)</label><select name="subjectId"><option value="">Sin materia</option>'+d.subjects.map(y=>'<option value="'+esc(y.id)+'" '+(x?.subjectId===y.id?'selected':'')+'>'+esc(y.name+' — '+(d.institutions.find(z=>z.id===y.institutionId)?.name||''))+'</option>').join('')+'</select></div><div class="field"><label>Institución</label><select name="institutionId"><option value="">Sin institución</option>'+d.institutions.map(y=>'<option value="'+esc(y.id)+'" '+(x?.institutionId===y.id?'selected':'')+'>'+esc(y.name)+'</option>').join('')+'</select></div><div class="field"><label>Día</label><select name="day">'+weekNames.slice(1).map((y,i)=>'<option value="'+(i+1)+'" '+(x?.day===i+1?'selected':'')+'>'+y+'</option>').join('')+'</select></div><div class="field"><label>Inicio</label><input type="time" name="start" required value="'+esc(x?.start||'')+'"></div><div class="field"><label>Fin</label><input type="time" name="end" required value="'+esc(x?.end||'')+'"></div>',async f=>{const a=Object.fromEntries(f);a.day=Number(a.day);a.year=Number(a.year);a.term=Number(a.term);if(a.validFrom&&a.validTo&&a.validFrom>a.validTo)return toast('Vigencia inválida');a.label=a.label.trim();if((!a.label&&!a.subjectId)||!a.start||!a.end||a.start>=a.end)return toast('Completá actividad y horario válido');const sub=d.subjects.find(y=>y.id===a.subjectId);if(sub)a.institutionId=sub.institutionId;if(d.workSlots.some(y=>y.id!==x?.id&&slotOverlap(a,y,d,slotPeriod(a,d).year||scheduleYear))&&!confirm('El horario se superpone con otra actividad. ¿Guardar igualmente?'))return;await mutate(z=>{if(x)Object.assign(z.workSlots.find(y=>y.id===x.id),a);else z.workSlots.push({id:uid('slot'),...a})});$('#modalRoot').innerHTML='';const chosen=slotPeriod(a,d);scheduleYear=chosen.year||scheduleYear;scheduleSemester=chosen.term||scheduleSemester;weeklyView()})}
-function tasksView(){const d=db();setView(btn('← Inicio','home')+'<div class="section-head"><h2>Mis tareas</h2>'+btn('+ Tarea','taskNew')+'</div>'+d.tasks.slice().sort((a,b)=>Number(a.done)-Number(b.done)||(a.due||'9999').localeCompare(b.due||'9999')).map(t=>'<div class="card item"><div class="grow"><b>'+esc(t.title)+'</b><div class="meta">'+esc(t.priority)+' · '+esc(t.due?formatDate(t.due):'Sin fecha')+' · '+(t.done?'Completada':'Pendiente')+'</div></div>'+btn(t.done?'Reabrir':'Completar','taskToggle:'+t.id)+btn('Editar','taskEdit:'+t.id)+btn('Eliminar','taskDelete:'+t.id,'danger')+'</div>').join(''))}
-function taskForm(t){modal(t?'Editar tarea':'Nueva tarea','<div class="field"><label>Tarea</label><input name="title" required value="'+esc(t?.title||'')+'"></div><div class="field"><label>Vencimiento</label><input type="date" name="due" value="'+esc(t?.due||'')+'"></div><div class="field"><label>Prioridad</label><select name="priority">'+['Normal','Alta','Baja'].map(y=>'<option '+(t?.priority===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div>',async f=>{const a=Object.fromEntries(f);a.title=a.title.trim();if(!a.title)return toast('Ingresá una tarea');await mutate(d=>{if(t)Object.assign(d.tasks.find(y=>y.id===t.id),a);else d.tasks.push({id:uid('task'),done:false,...a})});$('#modalRoot').innerHTML='';tasksView()})}
+'use strict';
+function applies(e, s) {
+  return (
+    s &&
+    (e.scope === 'all' ||
+      (e.scope === 'institutions' && e.targets.includes(s.institutionId)) ||
+      (e.scope === 'subjects' && e.targets.includes(s.id)))
+  );
+}
+function scheduled(s, date) {
+  return (
+    s && date >= s.start && date <= s.end && s.weekdays.includes(new Date(date + 'T12:00:00').getDay())
+  );
+}
+function excludedDates(s, d) {
+  return [
+    ...new Set([
+      ...d.holidays.filter((h) => h.subjectId === s.id).map((h) => h.date),
+      ...d.events.filter((e) => e.cancel && applies(e, s)).map((e) => e.date),
+    ]),
+  ];
+}
+function autoTopics(s, d = db()) {
+  if (!s) return [];
+  return excludedDates(s, d)
+    .filter(
+      (date) => scheduled(s, date) && !d.topics.some((t) => t.subjectId === s.id && t.date === date),
+    )
+    .map((date) => ({
+      id: 'auto_' + date,
+      subjectId: s.id,
+      date,
+      number: null,
+      automatic: true,
+      content: [
+        ...d.holidays.filter((h) => h.subjectId === s.id && h.date === date).map((h) => h.reason),
+        ...d.events.filter((e) => e.cancel && e.date === date && applies(e, s)).map((e) => e.title),
+      ].join(' / '),
+      activities: 'Registro automático del calendario',
+    }));
+}
+function calendarGeneral() {
+  const d = db();
+  setView(
+    `${btn('← Inicio', 'home')}<h2>Calendario general</h2>${btn('+ Nuevo evento', 'eventNew', 'primary')}${btn('Día, semana o mes', 'agendaRange')}${btn('Exportar agenda', 'exportWork:events')}${agendaHtml()}<div class="card">${[
+      ...d.events,
+    ]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(
+        (e) =>
+          `<div class="item"><div class="grow"><b>${formatDate(e.date)} ${esc(e.time || '')} · ${esc(e.title)}</b><div class="meta">${esc(e.type)} · ${e.scope === 'all' ? 'Todas las instituciones' : esc(e.targets.map((id) => [...d.institutions, ...d.subjects].find((x) => x.id === id)?.name || 'Eliminada').join(', '))} · ${e.cancel ? 'Sin cursado' : 'Agenda'}</div></div>${btn('Editar', 'eventEdit:' + e.id)}${btn('Calendario .ics', 'eventICS:' + e.id)}${btn('Eliminar', 'eventDelete:' + e.id, 'danger')}</div>`,
+      )
+      .join(
+        '',
+      )}${d.holidays.map((h) => `<div class="item"><div class="grow">${formatDate(h.date)} · ${esc(h.reason)} · ${esc(d.subjects.find((s) => s.id === h.subjectId)?.name || '')} (excepción anterior)</div>${btn('Editar', 'exceptionEdit:' + h.id) + btn('Eliminar', 'eventLegacyDelete:' + h.id)}</div>`).join('')}</div>`,
+  );
+}
+function eventForm(e) {
+  const d = db();
+  modal(
+    e ? 'Editar evento' : 'Nuevo evento',
+    `<div class="field"><label>Tipo</label><select name="type">${['Feriado nacional', 'Feriado provincial', 'Suspensión', 'Asueto', 'Mesa de examen', 'Consulta', 'Receso', 'Actividad institucional', 'Parcial', 'Reunión', 'Otro'].map((t) => `<option ${e?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="field"><label>Título / motivo</label><input name="title" required value="${esc(e?.title || '')}"></div><div class="row wrap"><div class="field"><label>Fecha</label><input name="date" type="date" required value="${e?.date || today()}"></div><div class="field"><label>Hora</label><input name="time" type="time" value="${e?.time || ''}"></div></div><div class="field"><label>Alcance</label><select name="scope"><option value="all">Todas</option><option value="institutions" ${e?.scope === 'institutions' ? 'selected' : ''}>Instituciones</option><option value="subjects" ${e?.scope === 'subjects' ? 'selected' : ''}>Materias</option></select></div><div id="eventTargets"></div><label><input type="checkbox" name="cancel" ${e?.cancel ? 'checked' : ''}> Suspende cursado</label><div class="field"><label>Lugar / rol / observaciones</label><textarea name="notes">${esc(e?.notes || '')}</textarea></div><div class="field"><label>Recordatorios (días antes)</label>${[7, 3, 1, 0].map((n) => `<label><input type="checkbox" name="reminder" value="${n}" ${(e?.reminders || [7, 3, 1, 0]).includes(n) ? 'checked' : ''}> ${n === 0 ? 'Una hora antes' : n + ' días antes'}</label>`).join('')}</div>`,
+    async (f) => {
+      const x = {
+        id: e?.id || uid('event'),
+        type: f.get('type'),
+        title: String(f.get('title')).trim(),
+        date: f.get('date'),
+        time: f.get('time'),
+        scope: f.get('scope'),
+        targets: f.getAll('target'),
+        cancel: f.has('cancel'),
+        notes: f.get('notes'),
+        reminders: f.getAll('reminder').map(Number),
+      };
+      if (!x.title || (x.scope !== 'all' && !x.targets.length))
+        return toast('Completá título y alcance');
+      const conflicts = d.subjects.filter(
+        (s) =>
+          x.cancel &&
+          applies(x, s) &&
+          (d.topics.some((t) => t.subjectId === s.id && t.date === x.date) ||
+            d.attendance.some((t) => t.subjectId === s.id && t.date === x.date)),
+      );
+      if (conflicts.length)
+        return toast(
+          'Hay registros existentes en ' +
+            conflicts.map((s) => s.name).join(', ') +
+            '. Corregilos antes de suspender.',
+        );
+      await mutate((z) => {
+        z.events = z.events.filter((y) => y.id !== x.id);
+        z.events.push(x);
+      });
+      $('#modalRoot').innerHTML = '';
+      calendarGeneral();
+    },
+  );
+  const form = $('#modalForm'),
+    scope = form.elements.scope,
+    type = form.elements.type;
+  const targets = () => {
+    $('#eventTargets').innerHTML = (
+      scope.value === 'all' ? [] : scope.value === 'institutions' ? d.institutions : d.subjects
+    )
+      .map(
+        (z) =>
+          `<label style="display:block"><input type="checkbox" name="target" value="${z.id}" ${e?.targets.includes(z.id) ? 'checked' : ''}> ${esc(z.name)} ${z.institutionId ? '— ' + esc(d.institutions.find((i) => i.id === z.institutionId)?.name || '') : ''}</label>`,
+      )
+      .join('');
+  };
+  scope.onchange = targets;
+  type.onchange = () => {
+    form.elements.cancel.checked = [
+      'Feriado nacional',
+      'Feriado provincial',
+      'Suspensión',
+      'Asueto',
+      'Receso',
+    ].includes(type.value);
+    if (type.value === 'Feriado nacional') {
+      scope.value = 'all';
+      targets();
+    }
+  };
+  targets();
+  if (!e) type.onchange();
+}
+function eventICS(e) {
+  const clean = (v) =>
+      String(v || '')
+        .replace(/[\r\n]/g, ' ')
+        .replace(/[,;]/g, ' '),
+    date = e.date.replace(/-/g, ''),
+    start = e.time
+      ? 'DTSTART:' + date + 'T' + e.time.replace(':', '') + '00'
+      : 'DTSTART;VALUE=DATE:' + date;
+  download(
+    'AulaDoc-evento.ics',
+    [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//AulaDoc//Agenda//ES',
+      'BEGIN:VEVENT',
+      'UID:' + e.id + '@auladoc',
+      'DTSTAMP:' +
+        new Date()
+          .toISOString()
+          .replace(/[-:]/g, '')
+          .replace(/\.\d+Z/, 'Z'),
+      start,
+      'SUMMARY:' + clean(e.title),
+      'DESCRIPTION:' + clean(e.notes),
+      ...(e.reminders || []).flatMap((n) => [
+        'BEGIN:VALARM',
+        'TRIGGER:' + (n ? '-P' + n + 'D' : '-PT1H'),
+        'ACTION:DISPLAY',
+        'DESCRIPTION:' + clean(e.title),
+        'END:VALARM',
+      ]),
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n'),
+  );
+}
+const weekNames = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+function minutesOf(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+let scheduleYear = Number(preferences.get('adScheduleYear')) || new Date().getFullYear(),
+  scheduleSemester = Number(preferences.get('adScheduleTerm')) || (new Date().getMonth() < 6 ? 1 : 2);
+function slotPeriod(x, d, year = scheduleYear) {
+  const sub = d.subjects.find((y) => y.id === x.subjectId);
+  const start = [sub?.start, x.validFrom].filter(Boolean).sort().at(-1) || '',
+    end = [sub?.end, x.validTo].filter(Boolean).sort()[0] || '';
+  const y = Number(start.slice(0, 4) || x.year || 0);
+  const term = sub
+    ? sub.regime === 'Anual'
+      ? 0
+      : sub.semester?.startsWith('2')
+        ? 2
+        : 1
+    : Number(x.term || 0);
+  return { year: y, term, start, end, unknown: !y };
+}
+function periodVisible(p, y, t) {
+  return (
+    (!p.year ||
+      p.year === y ||
+      (p.start && p.end && p.start.slice(0, 4) <= String(y) && p.end.slice(0, 4) >= String(y))) &&
+    (!p.term || p.term === t)
+  );
+}
+function slotForm(x) {
+  const d = db(),
+    p = x ? slotPeriod(x, d) : { year: scheduleYear, term: scheduleSemester };
+  modal(
+    x ? 'Editar horario' : 'Nuevo horario',
+    '<div class="notice">La materia determina el período. Una vigencia opcional dentro de la cursada puede acortarlo.</div><div class="field"><label>Ciclo lectivo</label><input name="year" type="number" min="1900" max="2200" required value="' +
+      (p.year || scheduleYear) +
+      '"></div><div class="field"><label>Período</label><select name="term">' +
+      [0, 1, 2]
+        .map(
+          (y) =>
+            '<option value="' +
+            y +
+            '" ' +
+            (p.term === y ? 'selected' : '') +
+            '>' +
+            ['Anual', 'Primer cuatrimestre', 'Segundo cuatrimestre'][y] +
+            '</option>',
+        )
+        .join('') +
+      '</select></div><div class="field"><label>Vigencia desde (opcional)</label><input type="date" name="validFrom" value="' +
+      esc(x?.validFrom || '') +
+      '"></div><div class="field"><label>Vigencia hasta (opcional)</label><input type="date" name="validTo" value="' +
+      esc(x?.validTo || '') +
+      '"></div><div class="field"><label>Actividad o cargo</label><input name="label" value="' +
+      esc(x?.label || '') +
+      '"></div><div class="field"><label>Materia (opcional)</label><select name="subjectId"><option value="">Sin materia</option>' +
+      d.subjects
+        .map(
+          (y) =>
+            '<option value="' +
+            esc(y.id) +
+            '" ' +
+            (x?.subjectId === y.id ? 'selected' : '') +
+            '>' +
+            esc(y.name + ' — ' + (d.institutions.find((z) => z.id === y.institutionId)?.name || '')) +
+            '</option>',
+        )
+        .join('') +
+      '</select></div><div class="field"><label>Institución</label><select name="institutionId"><option value="">Sin institución</option>' +
+      d.institutions
+        .map(
+          (y) =>
+            '<option value="' +
+            esc(y.id) +
+            '" ' +
+            (x?.institutionId === y.id ? 'selected' : '') +
+            '>' +
+            esc(y.name) +
+            '</option>',
+        )
+        .join('') +
+      '</select></div><div class="field"><label>Día</label><select name="day">' +
+      weekNames
+        .slice(1)
+        .map(
+          (y, i) =>
+            '<option value="' +
+            (i + 1) +
+            '" ' +
+            (x?.day === i + 1 ? 'selected' : '') +
+            '>' +
+            y +
+            '</option>',
+        )
+        .join('') +
+      '</select></div><div class="field"><label>Inicio</label><input type="time" name="start" required value="' +
+      esc(x?.start || '') +
+      '"></div><div class="field"><label>Fin</label><input type="time" name="end" required value="' +
+      esc(x?.end || '') +
+      '"></div>',
+    async (f) => {
+      const a = Object.fromEntries(f);
+      a.day = Number(a.day);
+      a.year = Number(a.year);
+      a.term = Number(a.term);
+      if (a.validFrom && a.validTo && a.validFrom > a.validTo) return toast('Vigencia inválida');
+      a.label = a.label.trim();
+      if ((!a.label && !a.subjectId) || !a.start || !a.end || a.start >= a.end)
+        return toast('Completá actividad y horario válido');
+      const sub = d.subjects.find((y) => y.id === a.subjectId);
+      if (sub) {
+        a.institutionId = sub.institutionId;
+        a.year = Number(sub.start.slice(0, 4));
+        a.term = sub.regime === 'Anual' ? 0 : sub.semester?.startsWith('2') ? 2 : 1;
+        if (
+          (a.validFrom && (a.validFrom < sub.start || a.validFrom > sub.end)) ||
+          (a.validTo && (a.validTo > sub.end || a.validTo < sub.start))
+        )
+          return toast('La vigencia excede las fechas de la materia.');
+      } else if (
+        [a.validFrom, a.validTo]
+          .filter(Boolean)
+          .some(
+            (date) =>
+              Number(date.slice(0, 4)) !== a.year ||
+              (a.term && a.term !== (Number(date.slice(5, 7)) < 7 ? 1 : 2)),
+          )
+      )
+        return toast('La vigencia debe corresponder al ciclo y período.');
+      a.generated = false;
+      if (
+        d.workSlots.some(
+          (y) => y.id !== x?.id && slotOverlap(a, y, d, slotPeriod(a, d).year || scheduleYear),
+        ) &&
+        !confirm('El horario se superpone con otra actividad. ¿Guardar igualmente?')
+      )
+        return;
+      await mutate((z) => {
+        if (x)
+          Object.assign(
+            z.workSlots.find((y) => y.id === x.id),
+            a,
+          );
+        else z.workSlots.push({ id: uid('slot'), ...a });
+      });
+      $('#modalRoot').innerHTML = '';
+      const chosen = slotPeriod(a, d);
+      scheduleYear = chosen.year || scheduleYear;
+      scheduleSemester = chosen.term || scheduleSemester;
+      effectiveWeek = '';
+      preferences.set('adScheduleYear', String(scheduleYear));
+      preferences.set('adScheduleTerm', String(scheduleSemester));
+      weeklyView();
+    },
+  );
+}
+function taskForm(t) {
+  modal(
+    t ? 'Editar tarea' : 'Nueva tarea',
+    taskFields(t) +
+      '<div class="field"><label>Tarea</label><input name="title" required value="' +
+      esc(t?.title || '') +
+      '"></div><div class="field"><label>Vencimiento</label><input type="date" name="due" value="' +
+      esc(t?.due || '') +
+      '"></div><div class="field"><label>Prioridad</label><select name="priority">' +
+      ['Normal', 'Alta', 'Baja']
+        .map((y) => '<option ' + (t?.priority === y ? 'selected' : '') + '>' + y + '</option>')
+        .join('') +
+      '</select></div>',
+    async (f) => {
+      const a = Object.fromEntries(f);
+      a.title = a.title.trim();
+      if (!a.title) return toast('Ingresá una tarea');
+      normalizeTask(a);
+      await mutate((d) => {
+        if (t)
+          Object.assign(
+            d.tasks.find((y) => y.id === t.id),
+            a,
+          );
+        else d.tasks.push({ id: uid('task'), done: false, ...a });
+      });
+      $('#modalRoot').innerHTML = '';
+      tasksView();
+    },
+  );
+}

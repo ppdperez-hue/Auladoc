@@ -1,111 +1,281 @@
-"use strict";
+'use strict';
 let returnFocus;
-function prepareForms(root){
- let n=0;
- for(const label of $$('label',root)){
-  if(label.htmlFor||label.querySelector('input,select,textarea'))continue;
-  const el=label.parentElement.querySelector('input:not([type=checkbox]),textarea,select');
-  if(el){if(!el.id)el.id=root.id+'Field'+(++n);label.htmlFor=el.id}
- }
- for(const el of $$('input[type=file]',root))el.setAttribute('aria-label','Seleccionar archivo');
- for(const form of $$('form',root)){
-  // Los manejadores heredados se asignan después de renderizar la vista.
-  queueMicrotask(()=>{
-   const submit=form.onsubmit;if(!submit)return;
-   form.onsubmit=e=>{
-    e.preventDefault();if(localStore.pending())return;
-    try{Promise.resolve(submit(e)).catch(err=>toast(err.message))}catch(err){toast(err.message)}
-   }
-  })
- }
-}
-function closeDialog(){ $('#modalRoot').replaceChildren() }
-new MutationObserver(()=>{
- const active=!!$('#modalForm');
- $('.app').inert=active;
- const fab=$('.fab');if(fab)fab.inert=active;
- if(!active&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true})
-}).observe($('#modalRoot'),{childList:true});
-function modal(title,body,onSubmit){
- if(!$('#modalForm'))returnFocus=document.activeElement;
- $('#modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle">${title}</h2><form id="modalForm">${body}<div class="actions"><button type="button" class="btn ghost" id="closeModal">Cancelar</button><button class="btn primary">Guardar</button></div></form></div></div>`;
- prepareForms($('#modalRoot'));
- const form=$('#modalForm');
- for(const input of $$('input[name=date]',form))if(input.type==='text'){input.maxLength=10;input.addEventListener('input',()=>input.value=maskDate(input.value))}
- $('#closeModal').onclick=closeDialog;
- form.onsubmit=async e=>{
-  e.preventDefault();if(form.dataset.busy)return;
-  const data=new FormData(form);
-  form.dataset.busy='true';
-  try{await onSubmit(data)}catch(err){toast(err.message)}finally{delete form.dataset.busy}
- };
- form.onkeydown=e=>{
-  if(e.key==='Escape'){e.preventDefault();if(!form.dataset.busy)closeDialog()}
-  if(e.key==='Tab'){
-   const focusable=$$('input:not([disabled]),select,textarea,button:not([disabled]),a[href]',form).filter(x=>x.getClientRects().length);
-   const first=focusable[0],last=focusable.at(-1);
-   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
-   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+function prepareForms(root) {
+  let n = 0;
+  for (const label of $$('label', root)) {
+    if (label.htmlFor || label.querySelector('input,select,textarea')) continue;
+    const el = label.parentElement.querySelector('input:not([type=checkbox]),textarea,select');
+    if (el) {
+      if (!el.id) el.id = root.id + 'Field' + ++n;
+      label.htmlFor = el.id;
+    }
   }
- };
- $('input,select,textarea,button',form)?.focus({preventScroll:true})
+  for (const el of $$('input[type=file]', root)) el.setAttribute('aria-label', 'Seleccionar archivo');
+  for (const form of $$('form', root)) {
+    // Los manejadores heredados se asignan después de renderizar la vista.
+    queueMicrotask(() => {
+      const submit = form.onsubmit;
+      if (!submit) return;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        if (localStore.pending()) return;
+        try {
+          Promise.resolve(submit(e)).catch((err) => toast(err.message));
+        } catch (err) {
+          toast(err.message);
+        }
+      };
+    });
+  }
 }
-function openSubjectById(sid){
- const s=db().subjects.find(x=>x.id===sid);
- resetContext();ctx.subjectId=sid;ctx.institutionId=s.institutionId;
+function closeDialog() {
+  $('#modalRoot').replaceChildren();
 }
-async function routeExtra(action,args,d){
- const id=args[0],unit=d.units.find(x=>x.id===id),msg=d.messages.find(x=>x.id===id);
- switch(action){
-  case 'retention':retentionDialog();break;
-  case 'scopeInstitution':saveScope('institutions',id);break;
-  case 'scopeSubject':saveScope('subjects',id);break;
-  case 'archive':await archiveView(id);break;
-  case 'snapshot':await localStore.snapshot('Copia manual');await archiveView();toast('Copia local guardada');break;
-  case 'seal':passwordDialog();break;
-  case 'backup':$('#btnBackup').click();break;
-  case 'restoreFile':$('#btnRestore').click();break;
-  case 'goSubject':openSubjectById(id);subjectView();break;
-  case 'goPlan':openSubjectById(id);planView();break;
-  case 'dashboard':dashboard(id);break;
-  case 'library':libraryView();break;
-  case 'cycle':duplicateCycle(d.subjects.find(x=>x.id===id));break;
-  case 'plan':planView();break;
-  case 'print':window.print();break;
-  case 'unitNew':unitForm();break;
-  case 'unitEdit':unitForm(unit);break;
-  case 'unitDelete':
-   required(!d.topics.some(t=>t.unitId===id),'Desvinculá primero las clases en el libro de temas.');
-   if(confirm('¿Eliminar la unidad?')){await mutate(x=>x.units=x.units.filter(y=>y.id!==id),'Eliminar unidad');planView()}break;
-  case 'messages':messagesView();break;
-  case 'messageNew':messageForm(null,id);break;
-  case 'messageEdit':messageForm(msg);break;
-  case 'messageCopy':await navigator.clipboard.writeText(msg.title+'\n'+msg.body);toast('Mensaje copiado');break;
-  case 'messageDelete':
-   if(confirm('¿Eliminar el aviso?')){await mutate(x=>x.messages=x.messages.filter(y=>y.id!==id),'Eliminar aviso');messagesView()}break;
-  case 'exceptions':calendarView();break;
-  case 'exceptionEdit':
-   openSubjectById(d.holidays.find(x=>x.id===id).subjectId);calendarView();
-   $('button[data-action="editHoliday:'+id+'"]').click();break;
-  case 'condition':conditionForm(id);break;
-  case 'gradeEdit':gradeEdit(d.grades.find(x=>x.id===id));break;
-  case 'gradeDelete':
-   if(confirm('¿Eliminar la nota?')){
-    await mutate(x=>x.grades=x.grades.filter(y=>y.id!==id),'Eliminar nota');
-    studentCard(d.grades.find(x=>x.id===id).studentId)
-   }break;
-  case 'bulk':bulkStudents();break;
-  case 'report':studentOutput(id);break;
-  case 'studentFile':exportStudent(id);break;
-  default:return false;
- }
- return true
+new MutationObserver(() => {
+  const active = !!$('#modalForm');
+  $('.app').inert = active;
+  const fab = $('.fab');
+  if (fab) fab.inert = active;
+  if (!active && returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+}).observe($('#modalRoot'), { childList: true });
+function modal(title, body, onSubmit) {
+  if (!$('#modalForm')) returnFocus = document.activeElement;
+  $('#modalRoot').innerHTML =
+    `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle">${title}</h2><form id="modalForm">${body}<div class="actions"><button type="button" class="btn ghost" id="closeModal">Cancelar</button><button class="btn primary">Guardar</button></div></form></div></div>`;
+  prepareForms($('#modalRoot'));
+  const form = $('#modalForm');
+  for (const input of $$('input[name=date]', form))
+    if (input.type === 'text') {
+      input.maxLength = 10;
+      input.addEventListener('input', () => (input.value = maskDate(input.value)));
+    }
+  $('#closeModal').onclick = closeDialog;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (form.dataset.busy) return;
+    const data = new FormData(form);
+    form.dataset.busy = 'true';
+    try {
+      await onSubmit(data);
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      delete form.dataset.busy;
+    }
+  };
+  form.onkeydown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (!form.dataset.busy) closeDialog();
+    }
+    if (e.key === 'Tab') {
+      const focusable = $$(
+        'input:not([disabled]),select,textarea,button:not([disabled]),a[href]',
+        form,
+      ).filter((x) => x.getClientRects().length);
+      const first = focusable[0],
+        last = focusable.at(-1);
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
+  $('input,select,textarea,button', form)?.focus({ preventScroll: true });
 }
-document.addEventListener('click',e=>{
- if(localStore.pending()&&e.target.closest('button,a')){e.stopImmediatePropagation();e.preventDefault()}
-},true);
-document.querySelector('#menuToggle').onclick=e=>{
- const menu=$('.desktopNav');menu.classList.toggle('expanded');e.currentTarget.setAttribute('aria-expanded',String(menu.classList.contains('expanded')))
+function openSubjectById(sid) {
+  const s = db().subjects.find((x) => x.id === sid);
+  resetContext();
+  ctx.subjectId = sid;
+  ctx.institutionId = s.institutionId;
+}
+async function routeExtra(action, args, d) {
+  const id = args[0],
+    unit = d.units.find((x) => x.id === id),
+    msg = d.messages.find((x) => x.id === id);
+  switch (action) {
+    case 'archiveSubject':
+      await toggleArchive(id);
+      break;
+    case 'multiStatus':
+      multiStatus();
+      break;
+    case 'mark':
+      gradeMarkForm();
+      break;
+    case 'rubric':
+      rubricDialog();
+      break;
+    case 'agendaRange':
+      agendaRange();
+      break;
+    case 'habitual':
+      effectiveWeek = '';
+      weeklyView();
+      break;
+    case 'exportWork':
+      exportWork(id);
+      break;
+    case 'conditions':
+      conditionsView();
+      break;
+    case 'note':
+      noteForm(d.students.find((x) => x.id === id));
+      break;
+    case 'attendanceReport':
+      attendanceReport();
+      break;
+    case 'allPresent':
+      if (confirm('¿Aplicar el estado a toda la lista visible?')) {
+        for (const x of subjectStudents().filter(
+          (x) => activeOn(x, ctx.attendanceDate) || ctx.attendanceDraft[x.id],
+        ))
+          ctx.attendanceDraft[x.id] = id;
+        attendanceView('take');
+      }
+      break;
+    case 'retention':
+      retentionDialog();
+      break;
+    case 'scopeInstitution':
+      saveScope('institutions', id);
+      break;
+    case 'scopeSubject':
+      saveScope('subjects', id);
+      break;
+    case 'archive':
+      await archiveView(id);
+      break;
+    case 'snapshot':
+      await localStore.snapshot('Copia manual');
+      await archiveView();
+      toast('Copia local guardada');
+      break;
+    case 'seal':
+      passwordDialog();
+      break;
+    case 'backup':
+      $('#btnBackup').click();
+      break;
+    case 'restoreFile':
+      $('#btnRestore').click();
+      break;
+    case 'goSubject':
+      openSubjectById(id);
+      subjectView();
+      break;
+    case 'goPlan':
+      openSubjectById(id);
+      planView();
+      break;
+    case 'focusAlerts':
+      allAlerts([id]);
+      break;
+    case 'dashboard':
+      dashboard(id);
+      break;
+    case 'library':
+      libraryView();
+      break;
+    case 'cycle':
+      duplicateCycle(d.subjects.find((x) => x.id === id));
+      break;
+    case 'plan':
+      planView();
+      break;
+    case 'print':
+      window.print();
+      break;
+    case 'unitNew':
+      unitForm();
+      break;
+    case 'unitEdit':
+      unitForm(unit);
+      break;
+    case 'unitDelete':
+      required(
+        !d.topics.some((t) => t.unitId === id) &&
+          !(subject().documents || []).some((doc) => doc.unitId === id),
+        'Desvinculá primero las clases y documentos de la unidad.',
+      );
+      if (confirm('¿Eliminar la unidad?')) {
+        await mutate((x) => (x.units = x.units.filter((y) => y.id !== id)), 'Eliminar unidad');
+        planView();
+      }
+      break;
+    case 'messages':
+      messagesView();
+      break;
+    case 'messageNew':
+      messageForm(null, id);
+      break;
+    case 'messageEdit':
+      messageForm(msg);
+      break;
+    case 'messageCopy':
+      await navigator.clipboard.writeText(msg.title + '\n' + msg.body);
+      toast('Mensaje copiado');
+      break;
+    case 'messageDelete':
+      if (confirm('¿Eliminar el aviso?')) {
+        await mutate((x) => (x.messages = x.messages.filter((y) => y.id !== id)), 'Eliminar aviso');
+        messagesView();
+      }
+      break;
+    case 'exceptions':
+      calendarView();
+      break;
+    case 'exceptionEdit':
+      openSubjectById(d.holidays.find((x) => x.id === id).subjectId);
+      calendarView();
+      $('button[data-action="editHoliday:' + id + '"]').click();
+      break;
+    case 'condition':
+      conditionForm(id);
+      break;
+    case 'gradeEdit':
+      gradeEdit(d.grades.find((x) => x.id === id));
+      break;
+    case 'gradeDelete':
+      if (confirm('¿Eliminar la nota?')) {
+        await mutate((x) => (x.grades = x.grades.filter((y) => y.id !== id)), 'Eliminar nota');
+        studentCard(d.grades.find((x) => x.id === id).studentId);
+      }
+      break;
+    case 'bulk':
+      bulkStudents();
+      break;
+    case 'report':
+      studentOutput(id);
+      break;
+    case 'studentFile':
+      exportStudent(id);
+      break;
+    default:
+      return false;
+  }
+  return true;
+}
+document.addEventListener(
+  'click',
+  (e) => {
+    if (localStore.pending() && e.target.closest('button,a')) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    }
+  },
+  true,
+);
+document.querySelector('#menuToggle').onclick = (e) => {
+  const menu = $('.desktopNav');
+  menu.classList.toggle('expanded');
+  e.currentTarget.setAttribute('aria-expanded', String(menu.classList.contains('expanded')));
 };
-$('.desktopNav').addEventListener('click',()=>{$('.desktopNav').classList.remove('expanded');$('#menuToggle').setAttribute('aria-expanded','false')});
+$('.desktopNav').addEventListener('click', () => {
+  $('.desktopNav').classList.remove('expanded');
+  $('#menuToggle').setAttribute('aria-expanded', 'false');
+});
 boot();
