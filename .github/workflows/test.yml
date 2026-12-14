@@ -3,11 +3,12 @@ on: [push, pull_request]
 jobs:
   browser:
     runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.51.1-noble
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
-      - run: npx playwright install --with-deps chromium
+      - run: node --check app.js && node --check storage.js && node --check sw.js && node --check pwa.js
       - run: npm test
