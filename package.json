@@ -1,11 +1,17 @@
 {
   "name": "auladoc",
+  "version": "0.7.0-rc.2",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "start": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "npm run check && playwright test",
+    "test:all": "npm test",
+    "test:chromium": "npm test -- --project=chromium --project=movil"
   },
   "devDependencies": {
-    "@playwright/test": "1.51.1"
+    "@playwright/test": "1.51.1",
+    "axe-core":"4.10.3"
   }
 }

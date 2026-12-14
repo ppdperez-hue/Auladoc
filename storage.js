@@ -1,3 +1,223 @@
-const ADArchive=(()=>{let pending=Promise.resolve();function open(){return new Promise((resolve,reject)=>{const q=indexedDB.open('AulaDocArchive',1);q.onupgradeneeded=()=>q.result.createObjectStore('snapshots',{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}async function save(raw){const d=await open();try{await new Promise((resolve,reject)=>{const tx=d.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');store.put({id:'latest',raw,at:new Date().toISOString()});store.put({id:'day-'+new Date().toISOString().slice(0,10),raw,at:new Date().toISOString()});const q=store.getAllKeys();q.onsuccess=()=>{const days=q.result.filter(x=>String(x).startsWith('day-')).sort();days.slice(0,Math.max(0,days.length-14)).forEach(k=>store.delete(k))};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}finally{d.close()}}async function list(){await pending;const d=await open();try{return await new Promise((resolve,reject)=>{const q=d.transaction('snapshots').objectStore('snapshots').getAll();q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}finally{d.close()}}return {save(raw){pending=pending.catch(()=>{}).then(()=>save(raw)).catch(e=>{console.error('Respaldo IndexedDB',e);window.dispatchEvent(new Event('ad-backup-error'))});return pending},list}})();
-window.addEventListener('ad-backup-error',()=>{const el=document.getElementById('adArchiveStatus');if(el)el.textContent='No se pudo guardar el respaldo local. Exportá un JSON.'});
-function archiveView(){modal('Respaldos locales','<p id="adArchiveStatus">Buscando respaldos…</p><div id="adArchiveList"></div>',()=>{$('#modalRoot').innerHTML=''});ADArchive.list().then(rows=>{const el=$('#adArchiveList');if(!el)return;$('#adArchiveStatus').textContent=rows.length?'Descargá una copia antes de restaurar.':'No hay respaldos todavía.';rows.sort((a,b)=>b.at.localeCompare(a.at)).forEach(row=>{const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent='Descargar '+row.id+' · '+row.at;b.onclick=()=>download('auladoc-'+row.id+'.json',JSON.stringify({app:'AulaDoc',version:63,data:parseDB(row.raw)},null,2));el.append(b)})}).catch(()=>{const el=$('#adArchiveStatus');if(el)el.textContent='IndexedDB no disponible'})}
+"use strict";
+// Una transacción por operación. La interfaz sólo ve la revisión confirmada.
+const DB_KEY = 'auladoc_v061';
+const COLLECTIONS = {
+ institutions:'Instituciones',subjects:'Materias',students:'Alumnos',attendance:'Asistencias',
+ grades:'Calificaciones',topics:'Libro de temas',holidays:'Excepciones',events:'Eventos',
+ tasks:'Tareas',workSlots:'Horarios',units:'Planificación',messages:'Comunicaciones'
+};
+const emptyDB=()=>({version:61,...Object.fromEntries(Object.keys(COLLECTIONS).map(k=>[k,[]]))});
+const cloneData=x=>JSON.parse(JSON.stringify(x));
+const required=(ok,message)=>{if(!ok) throw Error(message)};
+const textValue=x=>typeof x==='string' && x.trim().length>0;
+function validDate(x){
+ if(typeof x!=='string'||!/^\d{4}-\d\d-\d\d$/.test(x))return false;
+ const day=new Date(x+'T00:00:00Z');
+ return Number.isFinite(day.getTime()) && day.toISOString().slice(0,10)===x;
+}
+function validId(x){
+ return typeof x==='string'&&/^[\w.-]{1,160}$/.test(x)&&!Object.hasOwn(Object.prototype,x);
+}
+function validateData(d){
+ required(d&&typeof d==='object'&&!Array.isArray(d)&&Array.isArray(d.institutions)&&Array.isArray(d.subjects),'Faltan instituciones o materias en la copia');
+ required(d.version==null||[5,61,63,70].includes(Number(d.version)),'Versión de datos incompatible');
+ const keys={};
+ for(const [key,label] of Object.entries(COLLECTIONS)){
+  const rows=d[key];required(Array.isArray(rows),'Revisá el módulo '+label);
+  const ids=keys[key]=new Map();
+  for(const x of rows){
+   required(x && validId(x.id)&&!ids.has(x.id),'Identificador ausente, inválido o repetido en '+label);
+   ids.set(x.id,x);
+   if(['students','grades','attendance','holidays','topics','units','messages'].includes(key))
+     required(keys.subjects.has(x.subjectId),label+' sin materia asociada');
+   if(['attendance','topics','holidays','events'].includes(key))required(validDate(x.date),'Fecha inválida en '+label);
+   if(['institutions','subjects','students'].includes(key))required(textValue(x.name),'Falta un nombre en '+label);
+   if(key==='subjects'){
+    required(keys.institutions.has(x.institutionId),'Materia sin institución');
+    required([x.start,x.end].every(validDate)&&x.end>=x.start&&Number(x.end.slice(0,4))-Number(x.start.slice(0,4))<=20,'Período de materia inválido');
+    required(Array.isArray(x.weekdays)&&x.weekdays.every(n=>Number.isInteger(n)&&n>=0&&n<=6),'Días de cursada inválidos');
+    required(typeof x.minAttendance==='number'&&x.minAttendance>=0&&x.minAttendance<=100,'Porcentaje de asistencia inválido');
+    const docs=x.documents??[], ev=x.evaluations??[];
+    required(Array.isArray(docs)&&docs.every(a=>validId(a.id)&&textValue(a.title))&&new Set(docs.map(a=>a.id)).size===docs.length,'Enlace inválido o duplicado');
+    required(Array.isArray(ev)&&ev.every(a=>textValue(a.name)&&(!a.parent||ev.some(e=>e.name===a.parent&&!e.parent))&&(a.weight==null||Number.isFinite(a.weight)&&a.weight>=0))&&new Set(ev.map(a=>a.name)).size===ev.length,'Evaluación inválida o repetida');
+    for(const [k,v] of Object.entries(x.alertRules||{})){
+     if(['gradeWarning','gradeCritical','attendanceWarningMargin','consecutiveAbsences','pass','promotion','minGrades','late','justified'].includes(k)) required(Number.isFinite(v)&&v>=0,'Regla académica inválida');
+    }
+   }
+   if(key==='students')required(!x.apellido||typeof x.apellido==='string','Apellido inválido');
+   if(key==='grades')required(keys.students.get(x.studentId)?.subjectId===x.subjectId && textValue(x.eval)&&Number.isFinite(x.value)&&x.value>=0&&x.value<=10,'Nota inválida o alumno ajeno a la materia');
+   if(key==='attendance')required(x.attendance&&typeof x.attendance==='object'&&!Array.isArray(x.attendance)&&Object.entries(x.attendance).every(([id,v])=>keys.students.get(id)?.subjectId===x.subjectId&&['P','A','J','T'].includes(v)),'Asistencia o alumno inválido');
+   if(key==='topics')required(Number.isInteger(x.number)&&x.number>0&&textValue(x.content)&&(x.hours==null||Number.isFinite(x.hours)&&x.hours>=0),'Clase inválida');
+   if(key==='units')required(textValue(x.title)&&Number.isFinite(x.hours)&&x.hours>=0&&(!x.due||validDate(x.due)),'Unidad inválida');
+   if(key==='messages')required(textValue(x.title)&&textValue(x.body)&&(!x.studentId||keys.students.get(x.studentId)?.subjectId===x.subjectId),'Destinatario inválido');
+   if(key==='events')required(textValue(x.title)&&['all','institutions','subjects'].includes(x.scope)&&Array.isArray(x.targets)&&x.targets.every(validId)&&(!x.time||/^\d\d:\d\d$/.test(x.time))&&(!x.reminders||Array.isArray(x.reminders)&&x.reminders.every(Number.isInteger)),'Evento inválido');
+   if(key==='tasks')required(textValue(x.title)&&(!x.due||validDate(x.due)),'Tarea inválida');
+   if(key==='workSlots')required([x.start,x.end].every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t))&&x.start<x.end&&Number.isInteger(x.day)&&x.day>=1&&x.day<=7&&(!x.validFrom||validDate(x.validFrom))&&(!x.validTo||validDate(x.validTo)),'Horario inválido');
+  }
+ }
+ for(const [k,field] of [['attendance',x=>x.date],['grades',x=>[x.studentId,x.eval]],['topics',x=>x.number],['topics',x=>x.date]]){
+  required(new Set(d[k].map(x=>JSON.stringify([x.subjectId,field(x)]))).size===d[k].length,'Hay registros repetidos en '+COLLECTIONS[k]);
+ }
+ return d;
+}
+function parseDB(raw){
+ const value=JSON.parse(raw);
+ required(value&&Array.isArray(value.institutions)&&Array.isArray(value.subjects),'La copia no contiene datos de AulaDoc');
+ if(!('units' in value))value.units=value.subjects.flatMap(s=>(s.plan||[]).map(u=>({...u,subjectId:s.id,content:u.contents||'',status:u.status==='En desarrollo'?'En curso':u.status})));
+ const d=validateData({...emptyDB(),...value});d.version=61;return d;
+}
+function changes(before,after){
+ const edits=[];
+ for(const k of Object.keys(COLLECTIONS)){
+  const a=new Map(before[k].map(x=>[x.id,x])), b=new Map(after[k].map(x=>[x.id,x]));
+  for(const id of new Set([...a.keys(),...b.keys()])){
+   const old=a.get(id),next=b.get(id);
+   if(JSON.stringify(old)!==JSON.stringify(next))edits.push({k,id,old,next});
+  }
+ }
+ return edits;
+}
+// La restauración selectiva sólo toca las filas del grupo y nunca reemplaza una edición posterior.
+function mergeDeleted(group,d){
+ for(const {k,id,old,next} of group.edits){
+  const pos=d[k].findIndex(x=>x.id===id),current=d[k][pos];
+  if(JSON.stringify(current)===JSON.stringify(old))continue;
+  if(k==='attendance'&&next&&current&&current.date===old.date&&current.subjectId===old.subjectId){
+   for(const [student,status] of Object.entries(old.attendance)){
+    if(Object.hasOwn(next.attendance,student))continue;
+    required(!Object.hasOwn(current.attendance,student),'La asistencia ya fue modificada');
+    current.attendance[student]=status;
+   }
+   continue;
+  }
+  required(JSON.stringify(current)===JSON.stringify(next),'Hay cambios posteriores en '+COLLECTIONS[k]+'. Revisá el respaldo sin sobrescribirlos.');
+  if(old&&pos<0)d[k].push(old);
+  else if(old)d[k][pos]=old;
+  else if(pos>=0)d[k].splice(pos,1);
+ }
+ return validateData(d);
+}
+const localStore=(()=>{
+ const stores=['state','backups','history','trash','outbox'];
+ let conn, current, busy=false, stale=false, channel, failedRaw=null;
+ const pending=()=>busy;
+ const info=()=>({revision:current?.rev??0,ready:!!current,stale,busy});
+ function connect(){
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open('AulaDocLocal',1);
+   req.onupgradeneeded=()=>{for(const n of stores)req.result.createObjectStore(n,{keyPath:'id'})};
+   req.onblocked=()=>reject(Error('Cerrá las otras pestañas de AulaDoc.'));
+   req.onerror=()=>reject(req.error);
+   req.onsuccess=()=>{conn=req.result;conn.onversionchange=()=>{conn.close();warnStale()};resolve()};
+  });
+ }
+ function warnStale(){
+  stale=true;const el=document.getElementById('dataNotice');el.hidden=false;
+  el.textContent='Hay otra revisión. Para evitar sobrescribir datos, recargá antes de editar.';
+  const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent='Recargar';b.onclick=()=>location.reload();el.append(b);
+ }
+ function transaction(names,mode,act){
+  return new Promise((resolve,reject)=>{
+   const tx=conn.transaction(names,mode);
+   let result,problem;
+   const abort=e=>{problem=e;tx.abort()};
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(problem||tx.error||Error('Transacción interrumpida'));
+   const get=name=>tx.objectStore(name);
+   const step=fn=>e=>{try{fn(e.target.result)}catch(err){abort(err)}};
+   try{act(get,step,v=>result=v)}catch(e){abort(e)}
+  });
+ }
+ const read=(name,id)=>transaction([name],'readonly',(get,step,done)=>{
+  const s=get(name);(id===undefined?s.getAll():s.get(id)).onsuccess=step(value=>done(id===undefined?value.filter(row=>row!=null):value))
+ });
+ function prune(store,prefix,max,step){
+  const request=store.getAllKeys(IDBKeyRange.bound(prefix,prefix+'\uffff'));
+  request.onsuccess=step(keys=>{for(const key of keys.slice(0,-max))store.delete(key)});
+ }
+ function write(raw,reason,options={}){
+  const at=new Date().toISOString(),base=current?.rev||0;
+  const rev=base+1,id=String(rev).padStart(14,'0');
+  const row={id:'main',rev,raw,at,device:current?.device||uid('device'),schema:1};
+  const edits=current&&!options.repair?changes(JSON.parse(current.raw),JSON.parse(raw)):[];
+  const removed=edits.filter(x=>!x.next);
+  const docRemoved=edits.some(x=>x.k==='subjects'&&x.next&&x.old&&(x.old.documents||[]).some(y=>!x.next.documents?.some(z=>y.id===z.id)));
+  const details=Object.keys(COLLECTIONS).flatMap(k=>{
+   const list=edits.filter(e=>e.k===k);if(!list.length)return [];
+   return [COLLECTIONS[k]+' (+'+list.filter(e=>!e.old).length+' / ~'+list.filter(e=>e.old&&e.next).length+' / −'+list.filter(e=>!e.next).length+')'];
+  });
+  return transaction(stores,'readwrite',(get,step,done)=>{
+   const state=get('state'), backups=get('backups');
+   state.get('main').onsuccess=step(previous=>{
+    if((previous?.rev??0)!==base||previous?.raw!==current?.raw){warnStale();throw Error('Otra pestaña guardó cambios. Recargá para continuar.')}
+    state.put(row);
+    if(previous){
+     backups.put({id:'previous',at,raw:previous.raw});
+     if(options.snapshot){backups.put({id:'before-'+id,at,raw:previous.raw});prune(backups,'before-',10,step)}
+    }else{
+     backups.put({id:'initial',at,raw});
+     if(options.legacyPrevious)backups.put({id:'previous',at,raw:options.legacyPrevious});
+    }
+    backups.put({id:'day-'+today(),at,raw});prune(backups,'day-',14,step);
+    if((removed.length||docRemoved)&&!options.snapshot&&!options.recover){
+     get('trash').put({id,at,reason,details,edits});prune(get('trash'),'',100,step)
+    }
+    if(options.recover)get('trash').delete(options.recover);
+    const audit=get('history');audit.put({id,at,reason,details,rev});prune(audit,'',1000,step);
+    // Reservado para transporte autenticado. Sin propietario no se encola ni transmite nada.
+
+    state.get('main').onsuccess=step(saved=>{
+     required(saved.raw===raw&&saved.rev===rev,'No se verificó la escritura');done(saved);
+    });
+   });
+  });
+ }
+ async function init(){
+  await connect();
+  const row=await read('state','main');
+  if(row){
+   current=row;
+   failedRaw=row.raw;
+   required(row.schema===1,'Se necesita una versión más nueva');
+   const normalized=JSON.stringify(parseDB(row.raw));if(normalized!==row.raw)current=await write(normalized,'Actualización de esquema',{snapshot:true});
+  }else{
+   const raw=localStorage.getItem(DB_KEY)??localStorage.getItem('auladoc_v05');
+   failedRaw=raw;
+   required(!localStorage.getItem('auladoc_idb_ready'),'No se encontró la base migrada. Recuperá un respaldo para evitar volver a una copia antigua.');
+   const d=raw===null?emptyDB():parseDB(raw);
+   current=await write(JSON.stringify(d),raw===null?'Inicio':'Migración local',{legacyPrevious:localStorage.getItem(DB_KEY+'_previous')});
+   const verified=await read('state','main');required(verified.raw===current.raw,'No se pudo comprobar la migración');
+  }
+  failedRaw=null;
+  try{localStorage.setItem('auladoc_idb_ready','1')}catch{}
+  if('BroadcastChannel' in window){
+   channel=new BroadcastChannel('AulaDocLocal:rev');
+   channel.onmessage=e=>{if(e.data>current.rev&&!busy)warnStale()};
+  }
+ }
+ function copy(){return JSON.parse(current.raw)}
+ async function save(d,reason,options={}){
+  required(!busy&&!stale,'Esperá a que termine el guardado o recargá si hay cambios en otra pestaña.');
+  const raw=JSON.stringify(validateData(d));if(raw===current?.raw&&!options.recover&&!options.repair)return;
+  busy=true;
+  document.body.setAttribute('aria-busy','true');
+  try{
+   current=await write(raw,reason,options);channel?.postMessage(current.rev);
+  }catch(err){
+   const msg=err?.name==='QuotaExceededError'?'Espacio insuficiente. Exportá una copia y liberá espacio.':err.message;
+   const el=document.getElementById('dataNotice');if(!stale){el.hidden=false;el.textContent='No se guardó. '+msg}
+   throw Error('No se guardó. '+msg);
+  }finally{busy=false;document.body.removeAttribute('aria-busy')}
+ }
+ async function snapshot(label){
+  required(current&&!busy&&!stale,'Esperá a que se guarden los cambios.');
+  await transaction(['backups'],'readwrite',(get,step)=>{
+   const b=get('backups');b.put({id:'manual-'+Date.now(),raw:current.raw,at:new Date().toISOString(),label});prune(b,'manual-',10,step)
+  });
+ }
+ return {init,copy,save,read,snapshot,info,pending,original:()=>failedRaw};
+})();
+function db(){return localStore.copy()}
+async function commit(d,reason='Edición',options){await localStore.save(d,reason,options)}
+async function mutate(fn,reason){const d=db();fn(d);await commit(d,reason);return d}
+window.addEventListener('beforeunload',e=>{if(localStore.pending()){e.preventDefault();e.returnValue=''}});

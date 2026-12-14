@@ -1,1 +1,64 @@
-(()=>{if(!('serviceWorker' in navigator))return;const bar=document.createElement('div');bar.setAttribute('role','status');bar.style.cssText='padding:8px;text-align:center;font:14px system-ui';document.body.prepend(bar);let waiting;function render(){bar.replaceChildren(document.createTextNode(navigator.onLine?'':'Sin conexión · datos locales'));if(waiting){const b=document.createElement('button');b.textContent='Actualizar AulaDoc';b.onclick=()=>{if(confirm('Guardá los formularios abiertos antes de actualizar. ¿Continuar?'))waiting.postMessage('ACTIVATE_UPDATE')};bar.append(b)}bar.hidden=!bar.textContent}window.addEventListener('online',render);window.addEventListener('offline',render);let reload=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reload)location.reload()});navigator.serviceWorker.register('./sw.js').then(reg=>{const check=()=>{waiting=reg.waiting;if(waiting)reload=true;render()};check();reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',check))}).catch(e=>{bar.hidden=false;bar.textContent='Modo offline no disponible: '+e.message});render()})();
+"use strict";
+(()=>{
+ const status=$('#connectStatus'),install=$('#install'),check=$('#checkVersion');
+ let promptEvent,waiting,reg,requested=false,notice='',controlled=!!navigator.serviceWorker?.controller;
+ function render(){
+  status.replaceChildren();
+  if(!navigator.onLine)status.append('Sin conexión · datos locales');
+  if(notice)status.append(' '+notice);
+  if(waiting){
+   const b=document.createElement('button');b.className='btn primary';b.textContent='Actualizar AulaDoc';
+   b.onclick=async()=>{
+    if($('#modalForm')||$('#appView form')||$('.bottom-actions'))return toast('Terminá el formulario y volvé al inicio para actualizar.');
+    if(!confirm('Se creará una copia local y se recargará esta pestaña. ¿Actualizar?'))return;
+    try{
+     await localStore.snapshot('Antes de actualizar');
+     requested=true;waiting.postMessage('ACTIVATE_UPDATE')
+    }catch(err){toast('Actualización detenida. '+err.message)}
+   };status.append(b)
+  }
+  status.hidden=!status.textContent.trim()
+ }
+ function instructions(){
+  modal('Instalar AulaDoc','<p>En Chrome o Edge, usá Instalar aplicación desde el menú. En iPhone o iPad, abrí Safari, Compartir y Agregar a inicio.</p><p>Requiere HTTPS o localhost. Antes de desconectarte, verificá que la aplicación indique que está disponible sin conexión.</p><p id="workerState"></p>',closeDialog);
+  $('#workerState').textContent=reg?.active?'Disponible sin conexión en este navegador.':'Todavía no se confirmó la instalación sin conexión.';
+  $('#modalForm .primary').textContent='Entendido'
+ }
+ install.onclick=async()=>{
+  if(!promptEvent)return instructions();
+  const p=promptEvent;promptEvent=null;await p.prompt();await p.userChoice;install.textContent='Instalación'
+ };
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;install.textContent='Instalar AulaDoc'});
+ window.addEventListener('appinstalled',()=>{install.textContent='Instalada';promptEvent=null;toast('AulaDoc instalado')});
+ window.addEventListener('online',()=>{render();reg?.update().catch(()=>{})});
+ window.addEventListener('offline',render);render();
+ if(!('serviceWorker' in navigator)||!window.isSecureContext||location.protocol==='file:'){
+  notice='Para el modo sin conexión abrí AulaDoc por HTTPS o localhost.';check.disabled=true;render();return;
+ }
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(requested){location.reload();return}
+  if(controlled){notice='Versión nueva activa. Guardá tu trabajo y recargá.';waiting=null;render()}
+  controlled=true
+ });
+ function inspect(){
+  waiting=reg.waiting&&navigator.serviceWorker.controller?reg.waiting:null;render()
+ }
+ function watch(){
+  const worker=reg.installing;
+  if(worker)worker.addEventListener('statechange',()=>{
+   if(worker.state==='redundant'&&!reg.waiting)notice='La descarga no se completó. Volvé a buscar una actualización con conexión.';
+   inspect()
+  });
+  inspect()
+ }
+ check.onclick=async()=>{
+  try{
+   if(!navigator.onLine||!reg)throw Error();
+   await reg.update();inspect();toast(reg.waiting||reg.installing?'Actualización detectada':'No se encontraron cambios')
+  }catch{toast('No se pudo consultar. Verificá la conexión.')}
+ };
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{
+  reg=r;r.addEventListener('updatefound',watch);watch();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)r.update().catch(()=>{})});
+ }).catch(()=>{notice='No se pudo activar el modo sin conexión.';render()})
+})();
