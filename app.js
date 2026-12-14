@@ -3,7 +3,7 @@ const DB_KEY='auladoc_v061';
 const emptyDB=()=>({version:61,institutions:[],subjects:[],students:[],attendance:[],grades:[],topics:[],holidays:[],events:[],tasks:[],workSlots:[]});
 function parseDB(raw){const v=JSON.parse(raw);if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Respaldo inválido');for(const k of Object.keys(emptyDB()))if(k!=='version'&&k in v&&!Array.isArray(v[k]))throw Error('Módulo inválido: '+k);return {...emptyDB(),...v,version:61}}
 function db(){const raw=localStorage.getItem(DB_KEY);if(raw!==null)return parseDB(raw);const legacy=localStorage.getItem('auladoc_v05');if(legacy!==null){const parsed=parseDB(legacy);localStorage.setItem(DB_KEY,JSON.stringify(parsed));return parsed}return emptyDB()}
-function commit(v){const next=JSON.stringify(v);parseDB(next);const prev=localStorage.getItem(DB_KEY);if(prev!==null)parseDB(prev);if(prev&&prev!==next){try{localStorage.setItem(DB_KEY+'_previous',prev)}catch{}}localStorage.setItem(DB_KEY,next)}
+function commit(v){const next=JSON.stringify(v);parseDB(next);const prev=localStorage.getItem(DB_KEY);if(prev!==null)parseDB(prev);if(prev&&prev!==next){try{localStorage.setItem(DB_KEY+'_previous',prev)}catch{}}localStorage.setItem(DB_KEY,next);ADArchive.save(next)}
 function mutate(fn){const d=db();fn(d);commit(d);return d}
 function uid(p){return `${p}_${Date.now()}_${Math.random().toString(36).slice(2,7)}`}
 const $=(sel,root=document)=>root.querySelector(sel), $$=(sel,root=document)=>[...root.querySelectorAll(sel)];
@@ -227,3 +227,5 @@ function tasksView(){const d=db();setView(btn('← Inicio','home')+'<div class="
 function taskForm(t){modal(t?'Editar tarea':'Nueva tarea','<div class="field"><label>Tarea</label><input name="title" required value="'+esc(t?.title||'')+'"></div><div class="field"><label>Vencimiento</label><input type="date" name="due" value="'+esc(t?.due||'')+'"></div><div class="field"><label>Prioridad</label><select name="priority">'+['Normal','Alta','Baja'].map(y=>'<option '+(t?.priority===y?'selected':'')+'>'+y+'</option>').join('')+'</select></div>',f=>{const a=Object.fromEntries(f);a.title=a.title.trim();if(!a.title)return toast('Ingresá una tarea');mutate(d=>{if(t)Object.assign(d.tasks.find(y=>y.id===t.id),a);else d.tasks.push({id:uid('task'),done:false,...a})});$('#modalRoot').innerHTML='';tasksView()})}
 
 home();
+try{const raw=localStorage.getItem(DB_KEY);if(raw){parseDB(raw);ADArchive.save(raw)}}catch(e){console.error(e)}
+const archiveButton=document.createElement('button');archiveButton.type='button';archiveButton.className='btn ghost';archiveButton.textContent='Respaldos locales';archiveButton.onclick=archiveView;document.querySelector('.app').append(archiveButton);
