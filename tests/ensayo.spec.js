@@ -40,8 +40,20 @@ test('guía RC2 con guardado real, recarga sin servidor y comparación de copia'
   browserName,
 }) => {
   const panel = p.locator('#ensayo');
+  await p.addInitScript(() => {
+    // Un cambio de estado no debe reemplazar el control entre pointerdown y click.
+    const observer = new MutationObserver(() => {
+      const start = document.querySelector('[data-qa="seed"]');
+      if (start) {
+        window.firstStartButton = start;
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
   await open(p, fixture(), 'auladoc_v061', trial.url);
   await expect(panel).toContainText('Listo para usar sin conexión', { timeout: 15000 });
+  expect(await qa(p, 'seed').evaluate((button) => button === window.firstStartButton)).toBe(true);
   expect(await p.evaluate(() => JSON.parse(localStorage.getItem('auladoc_v061')).subjects[0].id)).toBe(
     's',
   );

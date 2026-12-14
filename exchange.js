@@ -236,7 +236,10 @@ function reportSheets(d, subs, kinds) {
   return out;
 }
 function writeReport(name, sheets) {
-  if (!window.XLSX) return toast('Biblioteca Excel no disponible');
+  if (!window.XLSX) {
+    toast('Biblioteca Excel no disponible');
+    return false;
+  }
   const w = XLSX.utils.book_new();
   for (const [n, rows] of Object.entries(sheets)) {
     const sh = XLSX.utils.aoa_to_sheet(rows);
@@ -253,8 +256,12 @@ function writeReport(name, sheets) {
     if (sh['!ref']) sh['!autofilter'] = { ref: sh['!ref'] };
     XLSX.utils.book_append_sheet(w, sh, n);
   }
-  if (!w.SheetNames.length) return toast('No hay materias para exportar');
+  if (!w.SheetNames.length) {
+    toast('No hay materias para exportar');
+    return false;
+  }
   XLSX.writeFile(w, name + '.xlsx');
+  return true;
 }
 function fullExport(scope) {
   const d = db(),
@@ -281,8 +288,7 @@ function fullExport(scope) {
     (f) => {
       const kinds = f.getAll('kind');
       if (!kinds.length) return toast('Seleccioná al menos una hoja');
-      writeReport('AulaDoc-' + scope, reportSheets(d, subs, kinds));
-      $('#modalRoot').innerHTML = '';
+      if (writeReport('AulaDoc-' + scope, reportSheets(d, subs, kinds))) closeDialog();
     },
   );
 }
@@ -393,7 +399,7 @@ function tableExport(k) {
       if (fmt === 'csv') csvSave(k + '.csv', rows);
       else if (fmt === 'xlsx') {
         if (!window.XLSX) return toast('Biblioteca Excel no disponible. Probá CSV.');
-        writeReport(k, reportSheets(db(), [subject()], [k]));
+        if (!writeReport(k, reportSheets(db(), [subject()], [k]))) return;
       } else {
         const w = window.open('', '_blank');
         if (!w) return toast('Permití ventanas emergentes');

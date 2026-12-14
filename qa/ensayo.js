@@ -187,6 +187,11 @@
       !homeView &&
       (!seeded || taking || !saved || !document.querySelector('[data-action="attendanceTake"]'));
     let html = '';
+    const offlineStatus = ready
+      ? 'Listo para usar sin conexión.'
+      : timedOut
+        ? 'No se confirmó el modo sin conexión. Revisá la conexión y abrí este enlace en Chrome, Edge o Safari.'
+        : 'Preparando los archivos para usar sin conexión…';
     panel.hidden = false;
     panel.dataset.step = String(step);
     panel.toggleAttribute('data-compact', compact);
@@ -198,15 +203,10 @@
         : `<div class="qa-head">Prueba RC2 · ${connection} ${button('home', 'Volver a la guía', 'ghost')}</div>`;
     } else {
       html = `<div class="qa-head"><span>Prueba guiada · Paso ${step} de 5</span><span>${connection}</span></div><progress max="5" value="${step}" aria-label="Paso actual"></progress>`;
-      const offlineStatus = ready
-        ? 'Listo para usar sin conexión.'
-        : timedOut
-          ? 'No se confirmó el modo sin conexión. Revisá la conexión y abrí este enlace en Chrome, Edge o Safari.'
-          : 'Preparando los archivos para usar sin conexión…';
       if (empty) {
         html += `<h2>Pasá lista sin internet</h2><p>Probá la instalación, guardá una tardanza y comprobá que siga ahí al volver a abrir AulaDoc.</p>
         <p class="qa-info"><b>Física I · Escuela de Prueba</b><br>Dos alumnos ficticios, tres listas y dos notas de ejemplo. No necesitás cargar datos personales ni abrir tu copia habitual.</p>
-        ${buttons(button('seed', 'Empezar prueba'))}<p>${offlineStatus}</p>
+        ${buttons(button('seed', 'Empezar prueba'))}<p data-qa-status></p>
         <details><summary>Ya tengo la copia de otro equipo</summary>
         <p>Elegí el JSON generado en el paso 5 del otro equipo. Se abrirá una vista previa para confirmar la restauración en esta base vacía.</p>
         <label class="qa-file" for="qa-incoming">Copia de la Escuela de Prueba</label>
@@ -220,7 +220,7 @@
         <p>Volvé a abrir la aplicación para revisar la persistencia de la copia.</p>`;
       } else if (step === 2) {
         html += `<h2>Instalá AulaDoc Pruebas</h2><p>En Chrome, usá el menú de tres puntos y elegí <b>Agregar a la pantalla principal</b> o <b>Instalar aplicación</b>. En iPhone usá Compartir en Safari.</p>
-        <p>Abrí el icono <b>AulaDoc QA</b> con conexión. Si aparece el primer paso, volvé a iniciar el ejemplo en esa ventana.</p><p class="qa-info">${offlineStatus}</p>
+        <p>Abrí el icono <b>AulaDoc QA</b> con conexión. Si aparece el primer paso, volvé a iniciar el ejemplo en esa ventana.</p><p class="qa-info" data-qa-status></p>
         ${buttons(button('install', 'Instalar aplicación'), button('browser', 'Seguir en el navegador', 'ghost'))}`;
       } else if (!ready && (!reopened || !done)) {
         html += `<h2>Comprobando el modo sin conexión</h2><p>${offlineStatus}</p>${timedOut ? buttons(button('reload', 'Volver a comprobar')) : ''}`;
@@ -251,6 +251,9 @@
       layout = html;
       panel.innerHTML = html;
     }
+    // Conservar los botones aunque el worker responda entre pulsar y soltar.
+    const status = panel.querySelector('[data-qa-status]');
+    if (status && status.textContent !== offlineStatus) status.textContent = offlineStatus;
     const output = panel.querySelector('textarea');
     if (output) {
       output.value = report();

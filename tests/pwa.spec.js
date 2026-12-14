@@ -51,6 +51,9 @@ test('recarga y escritura sin red, incluso con subruta y parámetros', async ({
   await act(p, 'fullExport:all');
   await submit(p);
   await expect(p.getByText('No hay materias para exportar')).toBeVisible();
+  await expect(p.locator('#modalForm')).toBeVisible();
+  await p.locator('#closeModal').click();
+  await expect(p.locator('#modalForm')).toHaveCount(0);
   expect(await p.evaluate(() => window.XLSX.version)).toBe('0.20.3');
   await context.setOffline(false);
   await p.reload();
