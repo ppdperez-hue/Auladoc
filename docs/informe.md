@@ -1,0 +1,86 @@
+# AulaDoc · Informe de consolidación v0.7.0 RC2
+
+**Fecha de corte** · 14 de diciembre de 2026  
+**Resultado** · Candidata funcional para pruebas con datos ficticios en [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070). La rama de producción conserva [v0.6.8.9](https://github.com/ppdperez-hue/Auladoc/commit/3d8107f8120794a9fa94e5fd35589602d024ce52). No se realizó un despliegue.
+
+[Manual e instalación](manual.md) · [Pruebas físicas](pruebas-manuales.md) · [Matriz de 600 requisitos](registro-maestro.md) · [Arquitectura y reversión](arquitectura.md) · [Protección de datos](seguridad.md) · [Piloto institucional](sync-design.md)
+
+## 1. Decisión de entrega
+
+Es posible probar el circuito docente completo con una base local de ejemplo, instalarlo en navegadores compatibles, apagar el servidor local, registrar cambios, consultar una ficha y recuperar una copia. Las cuentas temporales y los conflictos entre dos sesiones se ensayan en un proceso separado. Los datos de la PWA personal quedan en el dispositivo. Para pasar a uso real faltan las verificaciones físicas y de protección de datos descritas más abajo.
+
+| Estado del registro | Cantidad |
+| --- | ---: |
+| Implementado y verificado en el alcance indicado | 509 |
+| Implementado pendiente de prueba física | 10 |
+| Pendiente de implementación o de completar la evidencia | 57 |
+| Bloqueado por una dependencia externa | 19 |
+| Postergado justificadamente | 5 |
+| No aplicable | 0 |
+| **Total** | **600** |
+
+Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. No equivale a 509 pruebas independientes ni mide un porcentaje de aptitud para publicar. Las 91 filas restantes identifican qué falta. Los antecedentes H01 a H05 se conservan fuera del total.
+
+## 2. Punto de partida y recuperación
+
+- Se comparó el [código de producción con la rama tomada como base](https://github.com/ppdperez-hue/Auladoc/compare/3d8107f8120794a9fa94e5fd35589602d024ce52...4a649a5abe2d6609511e818ccc935b4a34b60d78). Desarrollo tenía 19 commits adicionales, 13 archivos con diferencias y ningún commit pendiente de la base estable. Se contrastaron las funciones del HTML monolítico con su separación inicial en archivos. Las diferencias centrales estaban en el guardado y las vistas de notas y asistencia.
+- Se revisaron el historial disponible de AulaDoc y Gestor Docente, los antecedentes de alertas, agenda, archivos por materia y actualizaciones, el informe y el ZIP **AulaDoc-v0.7.0-RC1-portable**. La RC1 del 30/11 partía de v0.6.5. Se recuperaron sus aportes sin sustituir las mejoras posteriores. No se pudo certificar acceso a cada conversación histórica completa.
+- Se conservaron las fechas locales, edición de excepciones, carga consecutiva, historial y búsqueda de alumnos. Se incorporaron el plan por unidades, alertas configurables, pegado de padrón, tablero, impresión, auditoría local, biblioteca y navegación adaptable de los antecedentes. Los borradores de evaluación online HTML permanecen fuera del producto activo.
+- La versión de partida dependía de un script Excel remoto, almacenaba el documento principal en localStorage y agregaba instantáneas experimentales. Se preservan sus datos y la lectura del archivo anterior. Una versión estable de código no reemplaza una copia de los datos de cada usuario.
+
+## 3. Cambios efectivos por fase
+
+| Fase | Entrega implementada | Límites relevantes |
+| --- | --- | --- |
+| 1. Base | Evolución de los archivos existentes. Separación funcional, validadores, cola de escrituras por operación, errores visibles y entorno Playwright reproducible. | Se conservan funciones globales y manejadores heredados. |
+| 2. PWA | Manifiesto, iconos, recursos esenciales locales, Excel sin conexión, búsqueda de actualizaciones, bloqueo durante carga, copia previa y selector de versión. | Faltan instalación nativa, reinicio del sistema y comportamiento con caché restringida en equipos reales. |
+| 3. Datos | IndexedDB como fuente principal, versión de esquema, índices y transacciones. Copia completa o parcial, cifrado opcional, restauración validada, papelera y registro de cambios. | Las copias del mismo navegador pueden perderse con el perfil. El historial local es modificable. |
+| 4. Gestión académica | Padrón y movimientos, estados P/A/J/T, grillas, notas y rúbricas, recuperatorios, ficha individual, condiciones justificadas, informes, plan y libro vinculados. Asistente XLSX/CSV y JSON con controles de identidad. | Reglas orientativas. Falta validarlas por institución, ampliar los formatos especiales y consolidar trayectorias entre ciclos. |
+| 5. Trabajo docente | Agenda por día, semana y mes, excepciones, ICS, cargos y rangos, tareas, tablero, biblioteca de enlaces, comunicaciones preparadas, reapertura, duplicación y cierre por año con respaldo. | Sin envío automático, archivos adjuntos locales ni notificaciones garantizadas con la app cerrada. |
+| 6. Diseño y velocidad | Navegación lateral y móvil, contraste, foco, teclado, fechas, impresión y edición por páginas de 40 × 20. Índices de búsqueda en informes. | Sin validación humana de percepción, lector de pantalla o equipos con poco almacenamiento. |
+| 7. Sincronización | Diseño de datos, permisos, análisis de opciones y prueba de reintentos, versiones, eliminaciones y conflictos. | Sin conexión remota ni cola persistente entre dispositivos. |
+| 8. Instituciones | Servicio de práctica independiente, cuentas de un uso, sesiones temporales y permisos por rol. Se verificó el aislamiento de información estudiantil en el ejemplo. | SQLite efímero y una sola evaluación ficticia por inscripción. Sin padrón institucional real, alta de usuarios o portal desplegado. |
+| 9. Validación | Pruebas automáticas y manuales documentadas, controles de versiones y reversión. | La rama de uso habitual queda fuera de los cambios. Publicación de v1.0 pendiente. |
+
+## 4. Resultados reproducibles
+
+| Revisión | Resultado y evidencia |
+| --- | --- |
+| Desarrollo previo | Una ejecución anterior falló durante la instalación del navegador. En la [ejecución 49204927030](https://github.com/ppdperez-hue/Auladoc/actions/runs/49204927030) también se identificó la interrupción de la recarga sin conexión. |
+| [d541a77](https://github.com/ppdperez-hue/Auladoc/commit/d541a77c08a3a585befd8fa8aa40dcde0dd66e3e) | 112 casos locales superados. La [ejecución remota](https://github.com/ppdperez-hue/Auladoc/actions/runs/49208172648) falló al iniciar Firefox en el contenedor. Se corrigió el directorio de usuario sin omitir ese motor. |
+| [e5f4b2c](https://github.com/ppdperez-hue/Auladoc/commit/e5f4b2cf11b7f4a6d75b0c5516ba1acec6e63616) | [120 de 120](https://github.com/ppdperez-hue/Auladoc/actions/runs/49208639505) en cuatro perfiles. |
+| [fccb6cc](https://github.com/ppdperez-hue/Auladoc/commit/fccb6cc5c1bb5c3b6dfdb30e12cc37c10fd916e8) | [164 de 164](https://github.com/ppdperez-hue/Auladoc/actions/runs/49210298593). Se reproducen también localmente. |
+| [7015315](https://github.com/ppdperez-hue/Auladoc/commit/70153150f0adc4d3365e573d7323d4a576ee89db) | [196 pruebas de navegador y 10 de Node aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49257972260). Esta revisión contiene el código de la aplicación y del piloto utilizado para la entrega. |
+| Documentación y cobertura adicional | Se agregaron cuatro recorridos de catálogo que pasaron inicialmente en Chromium. El conjunto final incluye 53 escenarios de navegador en cuatro perfiles y 10 controles de Node. Verificar el resultado de la revisión exacta en [Actions de dev-v070](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
+
+Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
+
+### Qué problemas se comprobaron
+
+| Riesgo o defecto | Prueba y resultado |
+| --- | --- |
+| Mezclar la lista de una fecha con la de otra | Al cambiar entre dos clases se precarga la lista correcta. La edición no crea una tercera clase. [Pruebas académicas](../tests/academic.spec.js). |
+| 233 asistencias buenas y siete errores | Se recreó la distribución en un XLSX ficticio de 24 alumnos y 10 fechas. La vista informó 233 nuevos, siete errores y coordenada B2. Al confirmar quedó la base sin cambios. Tras corregir, ingresaron 240, se mantuvo T en la ficha y la segunda importación omitió 240 duplicados. No se usó la planilla original. [Intercambio](../tests/exchange.spec.js). |
+| Vacío, cero y cálculo de faltas | Se comprobó ausencia de registros, cero numérico, coma decimal, J y T independientes y el límite de 75 % con coincidencia en resumen, ficha y salida de datos. |
+| Sobrescribir datos al pegar o importar | Se validan dimensiones, notas, identidades y contradicciones. Una fila inválida bloquea el lote. Se preserva el borrador al cambiar de página y buscar. [Seguimiento](../tests/followup.spec.js) y [ciclos](../tests/cycles.spec.js). |
+| Datos históricos | Se ejecutaron copias locales del HTML estable y de RC1 en un origen aislado. Sus propias funciones generaron respaldos 63 y 70 con datos ficticios. Se comprobó la lectura, la conservación del texto original, campos de cada colección de ejemplo y el contenido de la unidad RC1. [Almacenamiento](../tests/storage.spec.js). |
+| Corrupción, cuota y pestañas | Se probaron origen corrupto, cuota simulada, rechazo de contraseña equivocada, copia previa, recuperación de alumno e institución y conflicto de revisiones. No se confirmó el cambio abortado. |
+| Inicio sin red y actualización | Se detuvo el servidor y se comprobó que una URL sin caché fallaba. Se probaron arranque con ruta y parámetros, escritura, Excel, bloqueo de actualización y elección de recursos anteriores. En WebKit se quita la simulación de red antes de recargar porque aborta la navegación antes del worker. El servidor permanece apagado. [PWA](../tests/pwa.spec.js). |
+| Menús, foco y pantallas angostas | Se corrigió el selector de foco al incorporar unidad en Archivos. Se ejercitaron navegación por teclado, Escape y retorno del foco. Se inspeccionaron 33 vistas en 320, 360, 768 y 1280 píxeles sin desplazamiento horizontal del documento. Las grillas pueden desplazarse dentro de su contenedor. [Calidad](../tests/quality.spec.js). |
+| Horario y calendario | Cruce real frente a bloques contiguos, años, cuatrimestres diferentes y suspensión. Persistencia de filtros, calendario de excepciones, tarea vencida, resumen por mes y exportaciones. [Trabajo semanal](../tests/workload.spec.js). |
+| Informes | Se abrió el XLSX de salida con openpyxl y se comprobaron las ocho hojas y sus rangos de filtro, identificador 00123, T y cero. Se corrigió una hoja vacía adicional al imprimir. El PDF individual de ejemplo quedó en una página A4 y se comprobó su texto. Falta verificar Excel de escritorio e impresora reales. |
+| Acceso de estudiantes y conflictos | Se verificaron respuestas limitadas, cambio rechazado por falta de permiso, código no reutilizable, revocación, reintento tras pérdida del acuse y resolución explícita entre sesiones. [Piloto](../tests/pilot.spec.js) y [lógica](../unit/core.test.mjs). |
+
+### Rendimiento y accesibilidad
+
+Con el mismo padrón ficticio de 200 alumnos y 60 listas se midió la llamada de renderizado hasta forzar el cálculo de dimensiones en Chromium de escritorio. En la base original se montaban 12.000 controles y se obtuvieron 2.413, 2.039 y 1.626 ms. Con paginación se montaron 800 y se obtuvieron 142, 128 y 128 ms. La mediana de este ensayo bajó de 2.039 a 128 ms. Son tres muestras locales por versión, no una garantía para un teléfono. Se compararon además las 12.000 marcas después de guardar tres cambios en distintas páginas.
+
+Se ejecutó axe-core con reglas WCAG A y AA sobre pantallas principales y se realizó un recorrido ampliado en Chromium móvil emulado. Se revisaron capturas de escritorio y celular. No se detectaron infracciones en las verificaciones automáticas seleccionadas. Las pruebas con teclado físico, lector, brillo, orientación y texto ampliado siguen siendo necesarias.
+
+## 5. Condiciones para avanzar
+
+1. Probar los pasos del [protocolo físico](pruebas-manuales.md) con una copia ficticia. Registrar equipo, versión del navegador y resultado. Una pérdida, fuga de datos o fallo de recuperación impide promover la revisión.
+2. Cerrar los pendientes del [registro](registro-maestro.md) según su riesgo. Priorizar integridad de históricos y cierres, datos de varios años, prorrateos, conciliación entre libro y lista, variantes de importación y protección de publicación.
+3. Validar reglamentos, modelos de impresión y tratamiento de datos con cada institución. Mantener separados los documentos externos y los datos destinados al estudiante.
+4. Para conectar PC y celular se necesitan identidad, permisos en servidor, cola persistente, política de retención y un simulacro de pérdida del dispositivo. Seguir con el piloto aislado hasta completar esas condiciones.
+5. Una vez autorizado el paso a estable, seguir [publicación y reversión](arquitectura.md). La actualización de la rama de desarrollo no cambia el sitio público.

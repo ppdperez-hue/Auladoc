@@ -1,0 +1,41 @@
+# Pruebas físicas de aceptación · Pablo
+
+El objetivo es decidir si la candidata puede pasar a una prueba con información autorizada. Usá solo datos inventados. Hacé una copia de tu versión de uso habitual antes de cualquier cambio de versión. Esta prueba no requiere tocarla.
+
+## Preparación
+
+- **PC**. Seguí los pasos del [manual](manual.md). Usá un perfil de navegador separado y mantené la dirección `http://127.0.0.1:4173/Auladoc/`. En el primer inicio, elegí un perfil sin otras aplicaciones locales en ese puerto.
+- **Android**. Para conectar el teléfono por USB sin publicar nada, instalá en una PC propia [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). Iniciá AulaDoc en la PC. Habilitá depuración USB solo para la prueba y autorizá esa PC. En una segunda terminal ejecutá `adb reverse tcp:4173 tcp:4173`. En Chrome del teléfono abrí `http://localhost:4173/Auladoc/`. Al terminar, ejecutá `adb reverse --remove tcp:4173`, revocá la autorización y desactivá la depuración. Si el equipo no lo permite, usá una dirección de pruebas HTTPS separada cuando exista.
+- **iOS**. Hace falta una dirección de pruebas HTTPS independiente aprobada. Abrila en Safari y agregala a inicio. WebKit automatizado cubre el motor de navegación, no la gestión de almacenamiento de un iPhone real.
+
+## Recorrido que hay que repetir en PC y celular
+
+Usá la institución **Escuela de Prueba**, materia **Física I**, del 03/03/2025 al 31/03/2025, lunes, 75 % mínimo, clase de 18:00 a 19:20 y hora cátedra de 40 minutos. Los dos alumnos son **Alfa, Ana** y **Beta, Bruno**, con DNI de prueba 00123 y 00456. Creá la segunda base con un JSON ficticio o repetí el alta. Al iniciar una instalación distinta puede estar vacía.
+
+| Paso | Acción | Resultado esperado |
+| --- | --- | --- |
+| 1 | Instalar, cerrar todas las ventanas y abrir desde el icono | Abre AulaDoc RC2. Navegación y menú accesibles en vertical y horizontal. |
+| 2 | Crear el ejemplo y mirar el calendario | Cinco lunes previstos. Al suspender el 17/03 quedan cuatro. No permite pasar lista ese día. |
+| 3 | Registrar para Ana P el 03, A el 10, J el 24 y T el 31. Elegir otro estado para Bruno | Cuatro listas. Ana tiene 1 P, 1 A, 1 J y 1 T. Con J en 0 y T en 1 resulta 50 % y cero faltas enteras disponibles. |
+| 4 | Cambiar J a 100 % y editar una fecha anterior | El porcentaje de Ana pasa a 75 % antes de editar. Cambia una sola fecha, sin duplicación. |
+| 5 | Crear parcial y recuperatorio vinculado. Registrar 0 y 8. Usar la regla de mejor nota, sin más notas | Se conservan ambos valores. El recuperatorio cuenta una vez. El promedio ponderado es 8. Bruno sin calificar figura sin nota. |
+| 6 | Probar guardar y continuar, guardar y volver, fecha inválida y pegar dos filas | El teclado no tapa controles. 31/04 se rechaza. Un bloque con una nota fuera de escala no se pega parcialmente. |
+| 7 | Crear una unidad y una clase de dos horas cátedra. Asignar un recurso y una intervención privada | La planificación reconoce el vínculo y muestra 80 minutos equivalentes. En el informe individual no aparecen la intervención, el DNI ni el compañero. |
+| 8 | Crear un cargo que toque el fin de clase y otro que cruce diez minutos. Elegir luego otro ciclo | Solo el cruce con vigencia común debe avisarse. La semana efectiva descuenta la suspensión. |
+| 9 | Crear una tarea vencida y un evento con recordatorio. Descargar ICS | El tablero y la agenda reflejan el cambio. Abrir el archivo en el calendario y revisar fecha y zona antes de aceptarlo. |
+| 10 | En PC apagar el servidor local y la red. En celular quitar el USB, activar modo avión y cerrar la app. Volver a abrir y modificar una nota | Se puede leer, escribir y descargar Excel sin conexión. Cerrar y abrir conserva el cambio. Los enlaces de terceros pueden quedar inaccesibles. |
+| 11 | Abrir Excel con un lector habitual. Descargar respaldo protegido, probar clave incorrecta y cancelar la vista previa | Ver columnas de T, J, fechas y notas 0. Cancelar no cambia los datos. |
+| 12 | Borrar un alumno ficticio. Recuperar el grupo en Papelera. Cambiar una nota en una pestaña y guardar una edición antigua en otra | Regresan los vínculos. La segunda pestaña advierte del conflicto y conserva la revisión nueva. |
+| 13 | Restaurar el JSON en un perfil vacío y comparar con la primera base | Coinciden matrícula, asistencias, notas, unidades y enlaces. El segundo equipo permanece independiente. |
+| 14 | Cerrar el ciclo con motivo, consultar, reabrir y duplicar la cursada | Los datos archivados no se editan mientras está cerrada. La nueva cursada empieza sin alumnos, notas ni listas. |
+| 15 | Probar teclado, lector de pantalla, tamaño de texto grande e impresión real | Foco identificable, formularios legibles, diálogos cerrables, primera y última fila visibles y PDF sin recortes. |
+
+## Actualización física con dos paquetes
+
+En otro perfil de prueba instalá primero la [revisión anterior de desarrollo](https://github.com/ppdperez-hue/Auladoc/archive/fccb6cc5c1bb5c3b6dfdb30e12cc37c10fd916e8.zip). Cargá el ejemplo y descargá la copia. Dejá un formulario abierto. Detené el servidor y arrancá la revisión actual con idéntica dirección y puerto. Si usás USB, restablecé la redirección tras reconectar.
+
+1. Buscá la actualización. Al intentar aplicarla con el formulario abierto, debe quedar bloqueada. Guardá, volvé a Inicio y aplicala.
+2. Verificá revisión, datos y copia **Antes de actualizar**. Revisá que se pueda abrir sin red.
+3. En **Recuperar versión** elegí la anterior y luego la actual. Usá estas dos revisiones compatibles. No pruebes volver al almacenamiento antiguo con tu base en uso.
+
+Anotá fecha, modelo, sistema, navegador, número de paso, resultado esperado, resultado observado y si persistió tras reiniciar. Si cualquier dato se pierde, detené la prueba, conservá los dos JSON de prueba y evitá borrar el almacenamiento. Usá capturas sin datos identificables. Un fallo de guardado, migración, privacidad, apertura sin red o restauración impide promover la candidata.

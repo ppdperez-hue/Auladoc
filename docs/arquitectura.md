@@ -1,0 +1,55 @@
+# Arquitectura y mantenimiento de RC2
+
+## Aplicación local
+
+AulaDoc sigue siendo una aplicación estática en JavaScript. La página carga scripts clásicos en orden, sin compilación. Los módulos comparten algunas funciones y contexto global. Migrar los manejadores heredados a módulos ES con importaciones explícitas es trabajo pendiente. La separación actual permite evolucionar una función por vez.
+
+| Código | Responsabilidad |
+| --- | --- |
+| `index.html`, `app.css`, `interface.js` | Estructura, estilos petróleo y gris, etiquetas, foco modal, navegación adaptable, avisos de error y arranque. |
+| `app.js` | Vistas y acciones heredadas, formularios, fecha local, filtros y utilidades comunes. |
+| `storage.js` | Validación, normalización, persistencia, cambios por colección, índices, conflictos y papelera. |
+| `recovery.js`, `selective.js` | Copias, cifrado opcional, revisión y recuperación por alcance. |
+| `metrics.js`, `academic.js`, `assessment.js` | Cálculo por cursada, ficha, reglas, rúbricas, resultados y correcciones. |
+| `school.js`, `cycles.js` | Inscripción, movimientos, reportes, cierres, generación de bloques y reprogramación. |
+| `grid.js`, `exchange.js` | Edición paginada, borrador por identificador y columna, importación y exportación. |
+| `teaching.js`, `agenda.js`, `workload.js`, `dashboard.js` | Plan, libro, documentos, comunicaciones, calendario, horarios, tareas e indicadores. |
+| `pwa.js`, `sw.js`, `rescate.html`, `rescate.js` | Instalación, actualización, caché local y selección de versión. |
+| `pilot/` | Entorno institucional de práctica en otro origen, excluido de los recursos de la PWA y del servidor docente. |
+
+## Persistencia y recuperación
+
+La unidad transaccional de trabajo es una operación docente. `db()` devuelve una copia de la última revisión confirmada. `mutate` aplica un cambio síncrono sobre una copia y espera `commit`. Los formularios asíncronos tienen que esperar esa confirmación antes de cerrar. El contrato de migración conserva los campos que desconoce.
+
+- **Arranque**. Abrir `AulaDocLocal`, esquema IndexedDB 2. Si falta `state/main`, leer `auladoc_v061` y luego `auladoc_v05`. Validar fechas, tipos, identificadores, relaciones y duplicados. Mapear `plan` de RC1 a `units` cuando corresponda, sin quitar el campo antiguo. Si existe marcador de migración y falta la base, detener el arranque normal. Una versión futura de esquema se protege contra sobrescritura.
+- **Confirmación**. Verificar en la transacción de escritura la revisión y el contenido de partida. Guardar estado, proyección por registro y cambios auxiliares. Volver a leer el contenido y la revisión antes de confirmar. En la primera migración, leer otra vez después de completar la transacción. El texto fuente en localStorage no se elimina. La igualdad verifica la representación normalizada. Los recorridos históricos además comparan los campos originales sobre datos de prueba.
+- **Almacenes**. `state` contiene el documento canónico, esquema, revisión, dispositivo y hora. `records` contiene filas por colección e ID, con índices por materia, persona y fecha. `backups`, `history` y `trash` guardan los niveles de recuperación. `outbox` se reserva para una conexión futura autenticada y permanece vacío en modo personal.
+- **Concurrencia**. BroadcastChannel avisa a otras pestañas. La comparación dentro de IndexedDB también rechaza escrituras obsoletas si el canal no llega. Error de cuota, validación o aborto conserva la última revisión. Las preferencias visuales siguen en localStorage.
+- **Compatibilidad**. El esquema de la base es distinto del formato operativo 61 y de la versión del sobre de exportación 63. También se aceptan sobres históricos 5, 61 y 70. Hay sobres propios para copias parciales y cifradas. Nunca restaurar una copia nueva sobre una edición antigua sin un ensayo en otro perfil.
+- **Auditoría**. Hasta 1.000 operaciones con hora y cantidades por colección, detalle de campos e ID de hasta 50 elementos por operación. El historial RC1 se muestra por separado del cálculo de cambios. Hasta 100 grupos eliminados, verificación de conflictos y recuperación de asistencias de compañeros que hayan cambiado. Las instantáneas diarias se renuevan con actividad. La copia de un día no equivale a una por clase.
+- **Límite**. Varias vistas todavía deserializan el estado completo. El documento canónico, los índices y las copias consumen espacio adicional. Probar acumulación de varios años, cuotas y equipos de baja memoria antes de aumentar los volúmenes admitidos. No existe garantía de conservación si el navegador limpia el origen.
+
+## Reglas y experiencia de uso
+
+La medición de asistencia usa P más las fracciones asignadas a T y J, dividido por las marcas válidas. Una clase sin marca no produce un cero. La fecha de alta y movimientos determinan qué listas están incompletas. La estimación de faltas toma el piso del margen de la cursada menos ausencias equivalentes, limitado a cero. Una alarma por racha considera la mayor secuencia de A del historial. Una alerta de nota original baja puede mantenerse después de un recuperatorio. La condición sugerida exige datos suficientes, asistencia, trabajos prácticos, obligatorias y promedio. La confirmación manual es independiente.
+
+La identidad académica es la matrícula por cursada. No se presume que dos inscripciones del mismo nombre correspondan a una sola persona. Las fechas se almacenan en ISO y se editan como día, mes y año. Los períodos de los reportes se pueden ajustar. El horario habitual y la semana efectiva distinguen intervalos que se tocan de los que se solapan y comprueban el día efectivo.
+
+Los formularios agrupan los datos frecuentes al principio. Los detalles de horario, escala y corrección de importaciones se despliegan a demanda. Las etiquetas y acciones repetidas facilitan reconocer el destino. El asistente automatiza encabezados sin impedir su corrección. Los estados incluyen texto, los botones frecuentes mantienen posición y el guardado informa su resultado. La paleta clara se mantuvo para controlar legibilidad. Queda pendiente validar un tema oscuro y medir comprensión, rapidez y esfuerzo con docentes.
+
+## PWA
+
+El manifiesto usa alcance y arranque relativos. El worker precarga la lista cerrada `CORE`. El nombre de caché se distingue por dirección y huella de contenido. `scripts/check.mjs` comprueba sintaxis, rutas de la página, dimensiones PNG y huella de archivos. El servidor de prueba solo expone los recursos permitidos y el worker. Excel se entrega localmente. Las páginas de recuperación pueden elegir la versión de recursos anterior disponible. La selección no cambia el esquema de datos.
+
+Las actualizaciones solicitadas en la interfaz bloquean formularios y listas abiertos y requieren instantánea previa. Las otras pestañas reciben aviso y permanecen abiertas. Si el navegador activa un worker en espera tras cerrar todos los clientes, esa activación puede ocurrir sin pasar por el botón. El respaldo diario y el externo siguen siendo necesarios. La conectividad del navegador es una señal de red, no una comprobación de Google Drive.
+
+## Verificación y publicación
+
+1. Partir de una revisión identificada de `dev-v070`. Verificar que la rama principal continúa en la revisión estable. Mantener una copia del [código estable v0.6.8.9](https://github.com/ppdperez-hue/Auladoc/archive/3d8107f8120794a9fa94e5fd35589602d024ce52.zip) y una copia externa de datos del usuario en su poder.
+2. Ejecutar las órdenes del [README](../README.md) en Node 22 actualizado. Tras editar activos regenerar la huella y revisar qué se modificó. `npm test` debe finalizar sin errores, omisiones ni reintentos. Comparar el mismo SHA en Actions. Los fallos conservan traza y captura en el directorio local de resultados.
+3. Revisar [pruebas físicas](pruebas-manuales.md), compatibilidad con copias de producción anonimizadas, permisos, normativa y reversión. Documentar los dispositivos autorizados. Abrir cualquier propuesta hacia producción solo con autorización, resultados y revisión independiente. Configurar un control obligatorio de rama en GitHub antes de permitir publicación normal. La ausencia de despliegue en el workflow evita publicar por ese camino. No se cambiaron las protecciones administrativas.
+4. Si en el futuro se autoriza publicar, preservar el enlace habitual, desplegar de forma coherente el conjunto de activos y validar el manifiesto, arranque, almacenamiento, cambios, descargas y apertura sin red en la dirección final. Conservar el hash liberado y el resultado de la prueba. La versión actual sigue fuera de producción.
+
+## Reversión ante fallos
+
+Detener la distribución. Guardar el último JSON legible y el original de recuperación sin borrar el perfil. Intentar `rescate.html` solo entre compilaciones compatibles. Si falla la base, elegir una instantánea por fecha y comparar la vista previa. Para una reversión pública futura se requiere restaurar el paquete estable, comprobar el alcance y retiro controlado del worker cuando el destino ya no lo utilice y ensayar primero en un origen aislado. El localStorage antiguo quedó congelado al migrar. Retroceder a v0.6.8.9 sin trasladar las operaciones recientes mostraría datos antiguos. Conciliar los cambios posteriores y verificar una copia compatible antes de volver a escribir. Un rollback de código por sí solo nunca certifica la recuperación de datos.
