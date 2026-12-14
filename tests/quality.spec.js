@@ -140,3 +140,38 @@ test('grilla de 12.000 celdas, búsqueda, borrador entre páginas y guardado at�
   d.attendance[20].attendance.p199 = 'A';
   expect(after.attendance).toEqual(d.attendance);
 });
+test('fecha local no acepta un día inexistente y mantiene el ISO al guardar', async ({ page: p }) => {
+  await enter(p);
+  await act(p, 'topics');
+  const input = p.locator('#topicForm .date-local .date-mask').first();
+  await input.fill('31042025');
+  await input.press('Tab');
+  expect(await input.evaluate((el) => el.validity.valid)).toBe(false);
+  await input.fill('30042025');
+  await input.press('Tab');
+  await expect(input).toHaveValue('30/04/2025');
+  await expect(field(p, 'date')).toHaveValue('2025-04-30');
+  await field(p, 'number').fill('4');
+  await field(p, 'content').fill('Mediciones');
+  await submit(p, '#topicForm');
+  expect((await data(p)).topics[0].date).toBe('2025-04-30');
+});
+test('menú completo y regreso al inicio', async ({ page: p }) => {
+  await open(p);
+  for (const [action, text] of [
+    ['dashboard', 'Tablero académico'],
+    ['weekly', 'Mi horario semanal'],
+    ['tasks', 'Tareas'],
+    ['calendar', 'Calendario general'],
+    ['allAlerts', 'Alertas'],
+    ['library', 'Biblioteca'],
+    ['archive', 'Datos y recuperación'],
+    ['archive:trash', 'Papelera'],
+    ['archive:history', 'Historial'],
+  ]) {
+    await act(p, action);
+    await expect(p.locator('#appView')).toContainText(new RegExp(text, 'i'));
+    await act(p, 'home');
+    await expect(p.locator('h1')).toBeVisible();
+  }
+});

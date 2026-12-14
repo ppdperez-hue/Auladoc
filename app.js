@@ -86,7 +86,11 @@ function countScheduledClasses(start, end, weekdays, excluded = []) {
     b = new Date(end + 'T12:00:00'),
     n = 0;
   for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) {
-    const iso = d.toISOString().slice(0, 10);
+    const iso = [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, '0'),
+      String(d.getDate()).padStart(2, '0'),
+    ].join('-');
     if (weekdays.includes(d.getDay()) && !ex.has(iso)) n++;
   }
   return n;
@@ -253,7 +257,7 @@ function home() {
   resetContext();
   const d = db();
   setView(
-    `<div class="hero homeHero"><div><p class="eyebrow">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Mi aula</h1><p>${d.institutions.length} instituciones · ${d.subjects.length} materias · ${d.tasks.filter((x) => !x.done).length} tareas pendientes</p></div>${btn('Ver tablero', 'dashboard')}</div><div class="agenda-gap">${btn('Calendario general', 'calendar')}${btn('Centro de alertas', 'allAlerts')}${btn('Mi horario semanal', 'weekly')}${btn('Exportar Excel general', 'fullExport:all')}${btn('Mis tareas', 'tasks')}${btn('Recuperar último cambio', 'undoLocal')}</div>${agendaHtml()}<div class="section-head"><h2>Instituciones</h2>${btn('+ Nueva institución', 'newInstitution')}</div>${d.institutions.length ? d.institutions.map((i) => `<div class="card item" style="border-left:6px solid ${stripe(i)}"><div class="grow"><b>${esc(i.name)}</b><div class="meta">${esc([i.level, i.place || 'Sin sede cargada'].filter(Boolean).join(' · '))}</div></div><div class="actions">${btn('Entrar', `openInstitution:${i.id}`)}${btn('Editar', `editInstitution:${i.id}`)}${btn('Eliminar', `deleteInstitution:${i.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('🏫', 'Sin instituciones', 'Creá tu primera institución para comenzar.', 'Crear institución', 'newInstitution')}</div>`}`,
+    `<div class="hero homeHero"><div><p class="eyebrow">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Mi aula</h1><p>${d.institutions.length} ${d.institutions.length === 1 ? 'institución' : 'instituciones'} · ${d.subjects.length} ${d.subjects.length === 1 ? 'materia' : 'materias'} · ${d.tasks.filter((x) => !x.done).length} tareas pendientes</p></div>${btn('Ver tablero', 'dashboard')}</div><div class="agenda-gap">${btn('Calendario general', 'calendar')}${btn('Centro de alertas', 'allAlerts')}${btn('Mi horario semanal', 'weekly')}${btn('Exportar Excel general', 'fullExport:all')}${btn('Mis tareas', 'tasks')}${btn('Recuperar último cambio', 'undoLocal')}</div>${agendaHtml()}<div class="section-head"><h2>Instituciones</h2>${btn('+ Nueva institución', 'newInstitution')}</div>${d.institutions.length ? d.institutions.map((i) => `<div class="card item" style="border-left:6px solid ${stripe(i)}"><div class="grow"><b>${esc(i.name)}</b><div class="meta">${esc([i.level, i.place || 'Sin sede cargada'].filter(Boolean).join(' · '))}</div></div><div class="actions">${btn('Entrar', `openInstitution:${i.id}`)}${btn('Editar', `editInstitution:${i.id}`)}${btn('Eliminar', `deleteInstitution:${i.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('🏫', 'Sin instituciones', 'Creá tu primera institución para comenzar.', 'Crear institución', 'newInstitution')}</div>`}`,
   );
 }
 function institutionView() {
@@ -263,7 +267,7 @@ function institutionView() {
   if (!i) return home();
   const subs = db().subjects.filter((s) => s.institutionId === i.id);
   setView(
-    `${btn('← Instituciones', 'home')}<div class="hero"><h2>${esc(i.name)}</h2><p>${esc(i.place || '')}</p></div><div class="section-head"><h2>Materias</h2>${btn('Respaldar institución', 'scopeInstitution:' + i.id)}${btn('Tablero institucional', 'dashboard:' + i.id)}${btn('+ Nueva materia', 'newSubject')}${btn('Exportar institución', 'fullExport:institution')}</div>${subs.length ? subs.map((s) => `<div class="card item"><div class="grow"><b>${esc(s.name)}</b><div class="meta">${s.archived ? 'Archivada · ' : ''}${s.start.slice(0, 4)} · ${esc([s.career, s.course, s.division, s.commission, s.site, s.modality, s.type].filter(Boolean).join(' · '))} · ${esc(s.regime)}${s.semester ? ' · ' + esc(s.semester) : ''} · mínimo ${s.minAttendance}%</div></div><div class="actions">${btn('Abrir', `openSubject:${s.id}`)}${btn('Editar', `editSubject:${s.id}`)}${btn(s.archived ? 'Reabrir' : 'Archivar', 'archiveSubject:' + s.id)}${btn('Nueva cursada', 'cycle:' + s.id)}${btn('Eliminar', `deleteSubject:${s.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('📚', 'Sin materias', 'Agregá una materia para registrar alumnos y clases.', 'Nueva materia', 'newSubject')}</div>`}`,
+    `${btn('← Instituciones', 'home')}<div class="hero"><h2>${esc(i.name)}</h2><p>${esc(i.place || '')}</p></div><div class="section-head"><h2>Materias</h2>${btn('Ciclos lectivos', 'cycles')}${btn('Respaldar institución', 'scopeInstitution:' + i.id)}${btn('Tablero institucional', 'dashboard:' + i.id)}${btn('+ Nueva materia', 'newSubject')}${btn('Exportar institución', 'fullExport:institution')}</div>${subs.length ? subs.map((s) => `<div class="card item"><div class="grow"><b>${esc(s.name)}</b><div class="meta">${s.archived ? 'Archivada · ' : ''}${s.start.slice(0, 4)} · ${esc([s.career, s.course, s.division, s.commission, s.site, s.modality, s.type].filter(Boolean).join(' · '))} · ${esc(s.regime)}${s.semester ? ' · ' + esc(s.semester) : ''} · mínimo ${s.minAttendance}%</div></div><div class="actions">${btn('Abrir', `openSubject:${s.id}`)}${btn('Editar', `editSubject:${s.id}`)}${btn(s.archived ? 'Reabrir' : 'Archivar', 'archiveSubject:' + s.id)}${btn('Nueva cursada', 'cycle:' + s.id)}${btn('Eliminar', `deleteSubject:${s.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('📚', 'Sin materias', 'Agregá una materia para registrar alumnos y clases.', 'Nueva materia', 'newSubject')}</div>`}`,
   );
 }
 function subjectView() {
@@ -328,7 +332,7 @@ function subjectForm(existing = null) {
       )
       .join(
         '',
-      )}</div></div><div class="field"><label>% mínimo de asistencia</label><input type="number" name="minAttendance" min="0" max="100" value="${existing?.minAttendance ?? 75}" required></div>${subjectFields(existing)}<div class="notice" id="estimateBox">Completá fechas y días para calcular clases.</div><button class="btn primary">${existing ? 'Guardar cambios' : 'Crear materia'}</button></form></div>`,
+      )}</div></div><div class="field"><label>% mínimo de asistencia</label><input type="number" name="minAttendance" min="0" max="100" value="${existing?.minAttendance ?? institution().ruleTemplate?.minAttendance ?? 75}" required></div>${subjectFields(existing)}<div class="notice" id="estimateBox">Completá fechas y días para calcular clases.</div><button class="btn primary">${existing ? 'Guardar cambios' : 'Crear materia'}</button></form></div>`,
   );
   const form = $('#subjectForm');
   setupDateFields(form);

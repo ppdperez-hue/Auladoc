@@ -17,7 +17,7 @@ function planView() {
     s = subject(),
     p = progressOf(d, s),
     estimated = countScheduledClasses(s.start, s.end, s.weekdays, excludedDates(s, d));
-  setView(`${btn('← Materia', 'backSubject')}<div class="section-head"><h2>Planificación</h2><div class="actions">${btn('Nueva unidad', 'unitNew', 'primary')}${btn('Excel', 'exportWork:units')}${btn('Libro de temas', 'topics')}${btn('Imprimir / PDF', 'print')}</div></div><p>${esc(s.name)} · ${p.done} de ${p.units.length} unidades completadas · ${p.classes.length} clases registradas de ${estimated} estimadas</p><div class="notice">${p.actual} h cátedra registradas ${s.periodMinutes ? '(' + rounded((p.actual * s.periodMinutes) / 60) + ' h reloj)' : ''} de ${p.planned} previstas. Las clases sin horas informadas no suman horas.</div>
+  setView(`${btn('← Materia', 'backSubject')}<div class="section-head"><h2>Planificación</h2><div class="actions">${btn('Nueva unidad', 'unitNew', 'primary')}${btn('Reprogramar por suspensión', 'replan')}${btn('Excel', 'exportWork:units')}${btn('Libro de temas', 'topics')}${btn('Imprimir / PDF', 'print')}</div></div><p>${esc(s.name)} · ${p.done} de ${p.units.length} unidades completadas · ${p.classes.length} clases registradas de ${estimated} estimadas</p><div class="notice">${p.actual} h cátedra registradas ${s.periodMinutes ? '(' + rounded((p.actual * s.periodMinutes) / 60) + ' h reloj)' : ''} de ${p.planned} previstas. Las clases sin horas informadas no suman horas.</div>
  ${
    p.units
      .map((u) => {

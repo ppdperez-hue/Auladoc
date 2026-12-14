@@ -509,16 +509,14 @@ const localStore = (() => {
           reason,
           details,
           rev,
-          items: edits
-            .slice(0, 50)
-            .map((e) => ({
-              kind: e.k,
-              id: e.id,
-              verb: !e.old ? 'Alta' : !e.next ? 'Baja' : 'Modificación',
-              fields: Object.keys({ ...e.old, ...e.next }).filter(
-                (k) => JSON.stringify(e.old?.[k]) !== JSON.stringify(e.next?.[k]),
-              ),
-            })),
+          items: edits.slice(0, 50).map((e) => ({
+            kind: e.k,
+            id: e.id,
+            verb: !e.old ? 'Alta' : !e.next ? 'Baja' : 'Modificación',
+            fields: Object.keys({ ...e.old, ...e.next }).filter(
+              (k) => JSON.stringify(e.old?.[k]) !== JSON.stringify(e.next?.[k]),
+            ),
+          })),
           total: edits.length,
         });
         prune(audit, '', 1000, step);
@@ -573,6 +571,10 @@ const localStore = (() => {
     required(
       !busy && !stale,
       'Esperá a que termine el guardado o recargá si hay cambios en otra pestaña.',
+    );
+    required(
+      !current || [1, 2].includes(current.schema),
+      'El esquema es de otra versión. Conservá la base y abrí una edición compatible.',
     );
     const raw = JSON.stringify(validateData(d));
     if (!options.snapshot && !options.repair && current) {

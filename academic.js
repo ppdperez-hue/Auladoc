@@ -26,7 +26,9 @@ function rulesView() {
      ([k, label]) =>
        `<label class="check"><input type="checkbox" name="${k}" ${r[k] ? 'checked' : ''}> ${label}</label>`,
    )
-   .join('')}<button class="btn primary">Guardar reglas</button></form></div>`);
+   .join(
+     '',
+   )}<label class="check"><input type="checkbox" name="shared"> Usar estas reglas y el mínimo de asistencia como plantilla para nuevas materias de ${esc(institution().name)}. Las demás cursadas existentes se conservan.</label><button class="btn primary">Guardar reglas</button></form></div>`);
   $('#rulesForm').onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget),
@@ -36,10 +38,15 @@ function rulesView() {
     parseScale(f, r, next);
     if (next.gradeCritical > next.gradeWarning || next.pass > next.promotion)
       return toast('Revisá el orden de los umbrales.');
-    await mutate(
-      (d) => (d.subjects.find((x) => x.id === ctx.subjectId).alertRules = next),
-      'Reglas académicas',
-    );
+    await mutate((d) => {
+      const sub = d.subjects.find((x) => x.id === ctx.subjectId);
+      sub.alertRules = next;
+      if (f.has('shared'))
+        d.institutions.find((x) => x.id === sub.institutionId).ruleTemplate = {
+          minAttendance: sub.minAttendance,
+          alertRules: next,
+        };
+    }, 'Reglas académicas');
     subjectView();
     toast('Reglas guardadas');
   };

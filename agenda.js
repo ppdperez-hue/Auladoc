@@ -174,7 +174,7 @@ function slotPeriod(x, d, year = scheduleYear) {
   const sub = d.subjects.find((y) => y.id === x.subjectId);
   const start = [sub?.start, x.validFrom].filter(Boolean).sort().at(-1) || '',
     end = [sub?.end, x.validTo].filter(Boolean).sort()[0] || '';
-  const y = Number(start.slice(0, 4) || x.year || 0);
+  const y = Number(start.slice(0, 4) || x.year || end.slice(0, 4) || 0);
   const term = sub
     ? sub.regime === 'Anual'
       ? 0

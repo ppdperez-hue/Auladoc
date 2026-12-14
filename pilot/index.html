@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AulaDoc · Práctica institucional</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <h1>Práctica institucional</h1>
+        <p>
+          Datos ficticios · Se borran al detener el servidor. Usá solo los códigos de la consola local.
+        </p>
+      </header>
+      <form class="card" id="login">
+        <label class="field"
+          >Código de un solo uso<input type="password" id="code" autocomplete="off" required
+        /></label>
+        <button class="btn primary">Entrar</button>
+      </form>
+      <p id="status" role="status"></p>
+      <section id="desk" hidden>
+        <h2 id="role"></h2>
+        <div class="actions">
+          <button id="refresh" class="btn">Actualizar</button
+          ><button id="exit" class="btn ghost">Cerrar sesión</button>
+        </div>
+        <div id="pending" aria-live="polite"></div>
+        <section id="list" aria-label="Datos autorizados"></section>
+      </section>
+    </main>
+    <script type="module" src="/client.js"></script>
+  </body>
+</html>

@@ -89,7 +89,11 @@ async function persistSubject(form, payload, existing) {
     (d) => {
       let s = existing
         ? d.subjects.find((x) => x.id === existing.id)
-        : { id: uid('sub'), institutionId: ctx.institutionId };
+        : {
+            id: uid('sub'),
+            institutionId: ctx.institutionId,
+            alertRules: d.institutions.find((i) => i.id === ctx.institutionId)?.ruleTemplate?.alertRules,
+          };
       Object.assign(s, payload);
       if (!existing) d.subjects.push(s);
       generateSlots(d, s);
@@ -328,6 +332,7 @@ function attendanceReport() {
       }
       toast('Fechas orientativas. Ajustalas al calendario de cursada.');
     }
+    for (const picker of [from, to]) picker.dispatchEvent(new Event('input'));
     display();
   };
   from.onchange = to.onchange = () => {

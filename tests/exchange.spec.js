@@ -12,15 +12,13 @@ async function makeExcel(p, rows) {
 }
 async function importSheet(p, module, buf, name = 'archivo.xlsx') {
   await act(p, 'tableImport:' + module);
-  await p
-    .locator('#tableFile')
-    .setInputFiles({
-      name,
-      buffer: buf,
-      mimeType: name.endsWith('.csv')
-        ? 'text/csv'
-        : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
+  await p.locator('#tableFile').setInputFiles({
+    name,
+    buffer: buf,
+    mimeType: name.endsWith('.csv')
+      ? 'text/csv'
+      : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
   await submit(p);
   await expect(p.locator('#dialogTitle')).toContainText('2 de 4');
   await submit(p);
@@ -69,6 +67,9 @@ test('asistencia matricial real XLSX, 233 válidos más 7 errores, bloqueo y cor
   await expect(p.locator('#modalForm')).toContainText('240 duplicados omitidos');
   await submit(p);
   expect((await data(p)).attendance).toEqual(stored.attendance);
+  await act(p, 'students');
+  await act(p, 'studentCard:st0');
+  await expect(p.locator('#studentReport')).toContainText('01/04/2025 · Tardanza');
 });
 test('CSV de alumnos con tildes, ceros, comillas y pegado con duplicados', async ({ page: p }) => {
   await enter(p);
@@ -153,20 +154,18 @@ test('JSON por módulo conserva datos personales, omite repetidos y rechaza refe
   expect((await data(p)).students[1].dni).toBe('00456');
   await act(p, 'grades');
   await act(p, 'importModule:grades');
-  await p
-    .locator('#moduleFile')
-    .setInputFiles({
-      name: 'notas.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(
-        JSON.stringify({
-          app: 'AulaDoc-module',
-          kind: 'grades',
-          students: [],
-          rows: [{ studentId: 'no-existe', eval: 'Prueba', value: 9 }],
-        }),
-      ),
-    });
+  await p.locator('#moduleFile').setInputFiles({
+    name: 'notas.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        app: 'AulaDoc-module',
+        kind: 'grades',
+        students: [],
+        rows: [{ studentId: 'no-existe', eval: 'Prueba', value: 9 }],
+      }),
+    ),
+  });
   await submit(p);
   await expect(p.locator('.snackbar')).toContainText('inválid');
   expect((await data(p)).grades).toHaveLength(0);

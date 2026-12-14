@@ -62,7 +62,10 @@ function reportSheets(d, subs, kinds) {
       st = d.students.filter((x) => x.subjectId === sub.id),
       ar = d.attendance.filter((x) => x.subjectId === sub.id),
       gr = d.grades.filter((x) => x.subjectId === sub.id),
-      nm = (id) => st.find((x) => x.id === id),
+      byId = new Map(st.map((x) => [x.id, x])),
+      attendanceByDay = new Map(ar.map((x) => [x.date, x])),
+      gradeByCell = new Map(gr.map((x) => [JSON.stringify([x.studentId, x.eval]), x.value])),
+      nm = (id) => byId.get(id),
       summary = metrics(d, sub),
       stats = (x) => {
         const z = summary.people.get(x.id);
@@ -125,7 +128,7 @@ function reportSheets(d, subs, kinds) {
         st.map((x) => [
           ...b,
           ...pv(x).slice(0, 5),
-          ...dates.map((dt) => ar.find((a) => a.date === dt)?.attendance?.[x.id] || ''),
+          ...dates.map((dt) => attendanceByDay.get(dt)?.attendance?.[x.id] || ''),
           ...stats(x).slice(0, 4),
           stats(x)[5],
         ]),
@@ -150,7 +153,7 @@ function reportSheets(d, subs, kinds) {
         st.map((x) => [
           ...b,
           ...pv(x).slice(0, 5),
-          ...ev.map((e) => gr.find((g) => g.studentId === x.id && g.eval === e)?.value ?? ''),
+          ...ev.map((e) => gradeByCell.get(JSON.stringify([x.id, e])) ?? ''),
           stats(x)[4],
         ]),
       );
@@ -998,7 +1001,12 @@ function tablePreview(k, sid, rows, update = false) {
         if (!id || !r[1] || !r[2] || !Number.isFinite(v) || v < 0 || v > maxScore)
           throw Error('Alumno, evaluación o nota inválida');
         Object.assign(x, { studentId: id, eval: r[1], value: v });
-        dup = d.grades.some((y) => y.subjectId === sid && y.studentId === id && y.eval === x.eval);
+        const prior = d.grades.find(
+          (y) => y.subjectId === sid && y.studentId === id && y.eval === x.eval,
+        );
+        if (prior && prior.value !== v)
+          throw Error('La nota difiere de la existente. Revisá y corregí en la grilla.');
+        dup = !!prior;
         if (!dup) {
           const pupil = st.find((x) => x.id === id);
           if (pupil.marks) pupil.marks = pupil.marks.filter((y) => y.name !== x.eval);
@@ -1049,6 +1057,8 @@ function tablePreview(k, sid, rows, update = false) {
           throw Error('Clase suspendida');
         const old = d.attendance.find((y) => y.subjectId === sid && y.date === dt);
         if (old) {
+          if (old.attendance[id] !== undefined && old.attendance[id] !== v)
+            throw Error('El estado difiere del registrado. Revisá la grilla.');
           if (old.attendance[id] !== undefined) skipped++;
           else {
             old.attendance[id] = v;

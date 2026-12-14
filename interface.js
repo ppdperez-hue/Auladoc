@@ -1,6 +1,50 @@
 'use strict';
 let returnFocus;
+// La fecha visible tiene formato local incluso en sistemas configurados en inglés.
+// El control nativo sigue siendo el único campo serializado (ISO).
+function localDates(root) {
+  for (const picker of $$('input[type=date][name]', root)) {
+    if (picker.closest('.date-input-row, .date-local')) continue;
+    const box = document.createElement('div'),
+      text = document.createElement('input');
+    const label = picker.parentElement.querySelector('label');
+    box.className = 'date-local';
+    picker.before(box);
+    box.append(text, picker);
+    picker.classList.add('date-picker');
+    text.inputMode = 'numeric';
+    text.autocomplete = 'off';
+    text.placeholder = 'DD/MM/AAAA';
+    text.maxLength = 10;
+    text.className = 'date-mask';
+    text.required = picker.required;
+    const title = label?.textContent.trim() || 'Fecha';
+    text.setAttribute('aria-label', title + ' (día, mes y año)');
+    picker.setAttribute('aria-label', 'Calendario · ' + title);
+    function show() {
+      text.value = formatDate(picker.value);
+      text.setCustomValidity('');
+    }
+    function check() {
+      const iso = dmyToISO(text.value);
+      text.setCustomValidity(text.value && !iso ? 'Revisá la fecha. Usá día, mes y año.' : '');
+      picker.value = iso || '';
+    }
+    show();
+    picker.addEventListener('input', show);
+    picker.addEventListener('change', show);
+    text.addEventListener('input', () => {
+      text.value = maskDate(text.value);
+      check();
+    });
+    text.addEventListener('change', () => {
+      check();
+      if (text.reportValidity()) picker.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+}
 function prepareForms(root) {
+  localDates(root);
   let n = 0;
   for (const label of $$('label', root)) {
     if (label.htmlFor || label.querySelector('input,select,textarea')) continue;
@@ -97,6 +141,12 @@ async function routeExtra(action, args, d) {
     unit = d.units.find((x) => x.id === id),
     msg = d.messages.find((x) => x.id === id);
   switch (action) {
+    case 'cycles':
+      cycleDialog();
+      break;
+    case 'replan':
+      replan();
+      break;
     case 'archiveSubject':
       await toggleArchive(id);
       break;
