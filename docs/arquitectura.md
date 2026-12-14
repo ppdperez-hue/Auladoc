@@ -39,6 +39,14 @@ Los formularios agrupan los datos frecuentes al principio. Los detalles de horar
 
 ## PWA
 
+### Comprobación de los archivos sin red
+
+La instalación lee de nuevo cada recurso tras guardarlo. En la prueba de reinicio con un perfil persistente de WebKit, Cache Storage aceptaba la escritura y luego no devolvía archivos. En ese caso el worker intenta guardar exclusivamente los archivos estáticos de la versión en otra base IndexedDB, separada por alcance y por edición de pruebas. Usa una sola transacción y verifica la copia antes de activar la versión. Si ambas vías fallan, no se confirma la disponibilidad. Cada mecanismo conserva la edición actual y hasta una anterior de ese mecanismo. Al cambiar de mecanismo puede faltar la reversión a la edición previa.
+
+El botón de instalación y la guía consultan al worker mediante `CHECK_OFFLINE` antes de indicar que los archivos están disponibles. La comprobación de recursos se complementa con una prueba de cierre del proceso y reapertura del mismo perfil tras apagar el servidor. La simulación de WebKit mantiene habilitada la red del motor en esa reapertura porque su modo avión simulado intercepta la navegación antes de consultar al worker. El servidor continúa apagado y se comprueba que una URL ajena a la caché sea inaccesible.
+
+### Instalación y actualizaciones
+
 El manifiesto usa alcance y arranque relativos. El worker precarga la lista cerrada `CORE`. El nombre de caché se distingue por dirección y huella de contenido. `scripts/check.mjs` comprueba sintaxis, rutas de la página, dimensiones PNG y huella de archivos. El servidor de prueba solo expone los recursos permitidos y el worker. Excel se entrega localmente. Las páginas de recuperación pueden elegir la versión de recursos anterior disponible. La selección no cambia el esquema de datos.
 
 Las actualizaciones solicitadas en la interfaz bloquean formularios y listas abiertos y requieren instantánea previa. Las otras pestañas reciben aviso y permanecen abiertas. Si el navegador activa un worker en espera tras cerrar todos los clientes, esa activación puede ocurrir sin pasar por el botón. El respaldo diario y el externo siguen siendo necesarios. La conectividad del navegador es una señal de red, no una comprobación de Google Drive.

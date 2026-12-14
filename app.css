@@ -1078,6 +1078,20 @@ progress {
 .snackbar span {
   min-width: 0;
 }
+#modalForm > .snackbar {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  font-size: 0.94rem;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  box-shadow: none;
+}
+#modalForm > .snackbar button {
+  min-height: 44px;
+  flex-shrink: 0;
+}
 @media (min-width: 1000px) {
   #menuToggle {
     display: none;

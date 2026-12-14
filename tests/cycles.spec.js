@@ -76,7 +76,12 @@ test('una nota o asistencia distinta bloquea la importación completa', async ({
   );
   await expect(p.locator('#modalForm')).toContainText('difiere');
   await submit(p);
+  const alert = p.locator('#modalForm > .snackbar');
+  await expect(alert).toContainText('No se guardó ningún registro');
+  const bounds = await alert.boundingBox();
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual((await p.locator('#closeModal').boundingBox()).y);
   await p.locator('#closeModal').click();
+  await expect(alert).toHaveCount(0);
   await p.evaluate(() =>
     tablePreview('grades', 's', [
       ['00456', 'Parcial 1', '10'],

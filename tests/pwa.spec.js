@@ -121,3 +121,16 @@ test('actualización espera, exige cerrar formulario, copia y conserva la base',
     server.close();
   }
 });
+
+test('un archivo ausente impide confirmar el modo sin conexión', async ({ page: p, offlineOrigin }) => {
+  await open(p, null, undefined, offlineOrigin.url);
+  await ready(p);
+  expect(await p.evaluate(() => checkOfflineFiles())).toBe(true);
+  const removed = await p.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    const key = (await caches.keys()).find((k) => k.startsWith('auladoc-070:' + reg.scope + ':'));
+    return key && (await caches.open(key)).delete(new URL('grid.js', reg.scope));
+  });
+  expect(removed).toBe(true);
+  expect(await p.evaluate(() => checkOfflineFiles())).toBe(false);
+});

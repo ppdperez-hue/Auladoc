@@ -157,3 +157,60 @@ test('restaura en otro perfil únicamente la copia ficticia completa y después 
     await second.close();
   }
 });
+
+test('cierre total, arranque del navegador sin servidor y lectura completa del perfil', async ({
+  playwright,
+  browserName,
+  trial,
+}, info) => {
+  test.setTimeout(90000);
+  const root = mkdtempSync(join(tmpdir(), 'auladoc-perfil-'));
+  let context;
+  const launch = (offline) =>
+    playwright[browserName].launchPersistentContext(root, {
+      headless: true,
+      offline,
+      locale: 'es-AR',
+      timezoneId: 'America/Argentina/Mendoza',
+      ...(info.project.name === 'movil'
+        ? { isMobile: true, hasTouch: true, viewport: { width: 360, height: 800 } }
+        : {}),
+    });
+  try {
+    context = await launch(false);
+    const p = await context.newPage();
+    await open(p, null, undefined, trial.url);
+    await expect(p.locator('#ensayo')).toContainText('Listo para usar sin conexión', { timeout: 24000 });
+    await qa(p, 'seed').click();
+    await qa(p, 'browser').click();
+    await expect(p.locator('#ensayo')).toContainText('Desconectá el dispositivo');
+    trial.stop();
+    await context.setOffline(true);
+    if (browserName === 'firefox') await p.reload();
+    await qa(p, 'list').click();
+    await act(p, 'setAttendance:qa:T');
+    await act(p, 'saveAttendance');
+    await expect(p.locator('#ensayo')).toContainText('Lista guardada sin conexión');
+    const before = await data(p);
+    await context.close();
+    // WebKit interrumpe las navegaciones antes del worker con offline=true.
+    context = await launch(browserName !== 'webkit');
+    const reopened = await context.newPage();
+    await open(reopened, null, undefined, trial.url);
+    expect(await data(reopened)).toEqual(before);
+    expect(await reopened.evaluate(() => checkOfflineFiles())).toBe(true);
+    expect(
+      await reopened.evaluate(() =>
+        fetch('./sin-servidor').then(
+          () => false,
+          () => true,
+        ),
+      ),
+    ).toBe(true);
+    if (browserName !== 'webkit')
+      await expect(reopened.locator('#ensayo')).toContainText('Los datos siguen ahí');
+  } finally {
+    await context?.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+});

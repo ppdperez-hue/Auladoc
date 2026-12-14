@@ -366,29 +366,8 @@
   addEventListener('online', draw);
   addEventListener('offline', draw);
   const checkWorker = async () => {
-    try {
-      const sw = navigator.serviceWorker?.controller;
-      if (!sw || new URL(sw.scriptURL).href !== new URL('sw.js', document.baseURI).href) return;
-      const reg = await navigator.serviceWorker.ready;
-      const prefix = 'auladoc-prueba-070:' + reg.scope + ':';
-      const names = (await caches.keys()).filter((n) => n.startsWith(prefix));
-      for (const n of names) {
-        const cache = await caches.open(n);
-        const hits = await Promise.all(
-          ['index.html', 'ensayo.js', 'ensayo.css', 'vendor/xlsx.full.min.js'].map((path) =>
-            cache.match(new URL(path, reg.scope)),
-          ),
-        );
-        if (hits.every((r) => r?.ok)) {
-          ready = true;
-          draw();
-          return;
-        }
-      }
-    } catch {
-      timedOut = true;
-      draw();
-    }
+    ready = await checkOfflineFiles();
+    draw();
   };
   navigator.serviceWorker?.addEventListener('controllerchange', checkWorker);
   setTimeout(() => {

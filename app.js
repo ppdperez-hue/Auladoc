@@ -99,8 +99,9 @@ function toast(msg) {
   snackbar(msg);
 }
 function snackbar(msg, actionLabel = '', action = null) {
-  const area = $('#uiExtras');
-  area.querySelector('.snackbar')?.remove();
+  const form = $('#modalForm');
+  const area = form || $('#uiExtras');
+  document.querySelector('.snackbar')?.remove();
   const bar = document.createElement('div');
   bar.className = 'snackbar';
   bar.setAttribute('role', 'status');
@@ -123,9 +124,15 @@ function snackbar(msg, actionLabel = '', action = null) {
   close.setAttribute('aria-label', 'Cerrar aviso');
   close.onclick = () => bar.remove();
   bar.appendChild(close);
-  area.appendChild(bar);
   clearTimeout(window.__tt);
-  window.__tt = setTimeout(() => bar.remove(), 5500);
+  if (form) {
+    // En un diálogo el aviso ocupa su propia fila y no tapa Cancelar ni Guardar.
+    form.insertBefore(bar, $('#closeModal', form).parentElement);
+    bar.scrollIntoView({ block: 'nearest' });
+  } else {
+    area.appendChild(bar);
+    window.__tt = setTimeout(() => bar.remove(), 5500);
+  }
 }
 function emptyState(icon, title, description, actionLabel = '', action = '') {
   return `<div class="empty-state"><div class="empty-icon" aria-hidden="true">${icon}</div><h3>${esc(title)}</h3><p>${esc(description)}</p>${action ? btn(esc(actionLabel), action, 'primary') : ''}</div>`;

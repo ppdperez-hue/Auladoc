@@ -1,49 +1,192 @@
 "use strict";
-const VERSION = '81cbd09d544c9b40b766';
+const VERSION = 'd31e8fac90471c8f0f3f';
 const CORE = ['./rescate.html','./rescate.js','./index.html','./app.css','./app.js','./academic.js','./teaching.js','./recovery.js','./metrics.js','./agenda.js','./exchange.js','./selective.js','./school.js','./assessment.js','./workload.js','./dashboard.js','./grid.js','./cycles.js','./interface.js','./storage.js','./pwa.js','./manifest.webmanifest','./icons/app.svg','./icons/app-192.png','./icons/app-512.png','./vendor/xlsx.full.min.js'];
-const scope=self.registration.scope;
-const prefix='auladoc-070:'+scope+':',name=prefix+VERSION;
-const resources=new Set(CORE.map(key=>new URL(key,scope).href));
-self.addEventListener('install',event=>event.waitUntil((async()=>{
- const cache=await caches.open(name);
- // addAll aplica el conjunto en una única operación.
- await cache.addAll(CORE.map(path=>new Request(new URL(path,scope),{cache:'reload'})))
-})()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{
- const prior=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==name);
- for(const key of prior.slice(0,-1))await caches.delete(key);
- await self.clients.claim()
-})()));
-const choice=new URL('./__build',scope).href;
-async function builds(action){
- const cache=await caches.open(name);
- const previous=(await caches.keys()).filter(k=>k.startsWith(prefix)&&k!==name).at(-1)?.slice(prefix.length);
- if(action==='CURRENT'||action==='PREVIOUS'&&previous)await cache.put(choice,new Response(action==='CURRENT'?VERSION:previous));
- const preferred=await (await cache.match(choice))?.text();
- return {current:VERSION,previous,selected:preferred&&preferred===previous?preferred:VERSION}
+const scope = self.registration.scope;
+const prefix = 'auladoc-070:' + scope + ':',
+  name = prefix + VERSION;
+const resources = new Set(CORE.map((key) => new URL(key, scope).href));
+const choice = new URL('./__build', scope).href;
+const entry = new URL('./index.html', scope).href;
+
+// Solo recursos estáticos de CORE. Esta base nunca contiene registros docentes.
+async function filesDB(mode, operation) {
+  const db = await new Promise((resolve, reject) => {
+    const req = indexedDB.open(prefix + 'recursos', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('bundles', { keyPath: 'version' });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction('bundles', mode);
+      const request = operation(tx.objectStore('bundles'));
+      tx.oncomplete = () => resolve(request?.result);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
 }
+
+function usable(response, url) {
+  if (!response?.ok) return false;
+  const type = response.headers.get('content-type') || '';
+  return url.endsWith('.html') ? type.includes('text/html') : !type.includes('text/html');
+}
+async function complete(cache) {
+  const results = await Promise.all(
+    [...resources].map(async (url) => usable(await cache.match(url), url)),
+  );
+  return results.every(Boolean);
+}
+async function normalCache() {
+  try {
+    const cache = await caches.open(name);
+    if (usable(await cache.match(entry), entry)) return cache;
+  } catch {}
+  return null;
+}
+const fromBundle = (bundle, url) => {
+  const file = bundle?.files.get(url);
+  return file && new Response(file.bytes, { headers: file.headers });
+};
+const intact = (bundle) => [...resources].every((url) => bundle?.files.get(url)?.bytes.byteLength > 0);
+async function install() {
+  try {
+    const cache = await caches.open(name);
+    await cache.addAll([...resources].map((url) => new Request(url, { cache: 'reload' })));
+    if (await complete(cache)) return;
+  } catch {}
+  // Algunos perfiles WebKit resuelven addAll sin que se pueda leer una sola entrada.
+  // La escritura alternativa es atómica y no sustituye a la versión en uso.
+  try {
+    await caches.delete(name);
+  } catch {}
+  const files = new Map(
+    await Promise.all(
+      [...resources].map(async (url) => {
+        const response = await fetch(url, { cache: 'reload', mode: 'same-origin' });
+        if (!usable(response, url)) throw Error('No se pudo descargar un recurso de AulaDoc');
+        const headers = {};
+        for (const k of [
+          'content-type',
+          'content-security-policy',
+          'x-content-type-options',
+          'referrer-policy',
+        ]) {
+          if (response.headers.has(k)) headers[k] = response.headers.get(k);
+        }
+        return [url, { bytes: await response.arrayBuffer(), headers }];
+      }),
+    ),
+  );
+  const bundle = { version: VERSION, at: Date.now(), files };
+  if (!intact(bundle)) throw Error('Faltan recursos');
+  await filesDB('readwrite', (s) => s.put(bundle));
+  if (!intact(await filesDB('readonly', (s) => s.get(VERSION)))) throw Error('Copia incompleta');
+}
+self.addEventListener('install', (event) => event.waitUntil(install()));
+self.addEventListener('activate', (event) =>
+  event.waitUntil(
+    (async () => {
+      if (await normalCache()) {
+        const prior = (await caches.keys()).filter((k) => k.startsWith(prefix) && k !== name);
+        for (const key of prior.slice(0, -1)) await caches.delete(key);
+      } else {
+        const before = (await filesDB('readonly', (s) => s.getAll()))
+          .filter((b) => b.version !== VERSION)
+          .sort((a, b) => b.at - a.at);
+        if (before.length > 1)
+          await filesDB('readwrite', (s) => before.slice(1).forEach((b) => s.delete(b.version)));
+      }
+      await self.clients.claim();
+    })(),
+  ),
+);
+
+async function builds(action) {
+  const cache = await normalCache();
+  if (cache) {
+    const previous = (await caches.keys())
+      .filter((k) => k.startsWith(prefix) && k !== name)
+      .at(-1)
+      ?.slice(prefix.length);
+    if (action === 'CURRENT' || (action === 'PREVIOUS' && previous))
+      await cache.put(choice, new Response(action === 'CURRENT' ? VERSION : previous));
+    const preferred = await (await cache.match(choice))?.text();
+    const selected = preferred && preferred === previous ? preferred : VERSION;
+    return {
+      current: VERSION,
+      previous,
+      selected,
+      cache: selected === VERSION ? cache : await caches.open(prefix + selected),
+      rescue: cache,
+    };
+  }
+  const all = await filesDB('readonly', (s) => s.getAll());
+  const current = all.find((b) => b.version === VERSION);
+  if (!current) return { current: VERSION, selected: VERSION };
+  const prior = all
+    .filter((b) => b.version !== VERSION && b.at <= current.at)
+    .sort((a, b) => b.at - a.at)[0];
+  if (action === 'CURRENT' || (action === 'PREVIOUS' && prior)) {
+    current.preferPrevious = action === 'PREVIOUS';
+    await filesDB('readwrite', (s) => s.put(current));
+  }
+  const selected = current.preferPrevious && prior ? prior : current;
+  return {
+    current: VERSION,
+    previous: prior?.version,
+    selected: selected.version,
+    bundle: selected,
+    latest: current,
+  };
+}
+
 let selection;
-self.addEventListener('message',event=>{
- if(!event.source?.url?.startsWith(scope))return;
- if(['VERSIONS','CURRENT','PREVIOUS'].includes(event.data)){
-  selection=builds(event.data);
-  event.waitUntil(selection.then(result=>event.ports[0]?.postMessage(result)))
- }
- if(event.data==='ACTIVATE_UPDATE'&&event.source?.url?.startsWith(scope))event.waitUntil(self.skipWaiting())
+self.addEventListener('message', (event) => {
+  if (!event.source?.url?.startsWith(scope)) return;
+  if (['VERSIONS', 'CURRENT', 'PREVIOUS'].includes(event.data)) {
+    selection = builds(event.data);
+    event.waitUntil(
+      selection.then(({ current, previous, selected }) =>
+        event.ports[0]?.postMessage({ current, previous, selected }),
+      ),
+    );
+  }
+  if (event.data === 'CHECK_OFFLINE') {
+    event.waitUntil(
+      (async () => {
+        let ready = false;
+        try {
+          const state = await builds();
+          ready = state.cache ? await complete(state.cache) : intact(state.bundle);
+        } catch {}
+        event.ports[0]?.postMessage({ ready });
+      })(),
+    );
+  }
+  if (event.data === 'ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
 });
-self.addEventListener('fetch',event=>{
- if(event.request.method!=='GET')return;
- const u=new URL(event.request.url);
- u.search='';u.hash='';
- if(u.href===scope)u.pathname+='index.html';
- if(!resources.has(u.href))return;
- event.respondWith((async()=>{
-  const {selected}=await (selection??=builds());
-  const cache=await caches.open(/\/rescate\.(html|js)$/.test(u.pathname)?name:prefix+selected);
-  const hit=await cache.match(u.href);
-  if(hit)return hit;
-  const response=await fetch(event.request);
-  if(response.ok)await cache.put(u.href,response.clone());
-  return response
- })())
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const u = new URL(event.request.url);
+  u.search = '';
+  u.hash = '';
+  if (u.href === scope) u.pathname += 'index.html';
+  if (!resources.has(u.href)) return;
+  event.respondWith(
+    (async () => {
+      const state = await (selection ??= builds().catch(() => ({})));
+      const rescue = /\/rescate\.(html|js)$/.test(u.pathname);
+      const cache = rescue ? state.rescue : state.cache;
+      const hit = cache
+        ? await cache.match(u.href)
+        : fromBundle(rescue ? state.latest : state.bundle, u.href);
+      if (hit) return hit;
+      const response = await fetch(event.request);
+      if (cache && usable(response, u.href)) await cache.put(u.href, response.clone()).catch(() => {});
+      return response;
+    })(),
+  );
 });

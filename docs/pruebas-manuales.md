@@ -46,6 +46,10 @@ Usá la institución **Escuela de Prueba**, materia **Física I**, del 03/03/202
 | 14 | Cerrar el ciclo con motivo, consultar, reabrir y duplicar la cursada | Los datos archivados no se editan mientras está cerrada. La nueva cursada empieza sin alumnos, notas ni listas. |
 | 15 | Probar teclado, lector de pantalla, tamaño de texto grande e impresión real | Foco identificable, formularios legibles, diálogos cerrables, primera y última fila visibles y PDF sin recortes. |
 
+## Control de importación en el celular
+
+En una base de prueba, intentá importar dos asistencias para la misma materia y fecha. Incluí una fila nueva y otra que contradiga una asistencia ya registrada. Confirmá la vista previa. El aviso de bloqueo debe quedar dentro del formulario, encima de los botones. Pulsá **Cancelar** inmediatamente, sin esperar a que se oculte el aviso. Verificá que no se guardó ninguna de las dos filas. Repetí con una nota en conflicto.
+
 ## Actualización física con dos paquetes
 
 En otro perfil de prueba instalá primero la [revisión anterior de desarrollo](https://github.com/ppdperez-hue/Auladoc/archive/fccb6cc5c1bb5c3b6dfdb30e12cc37c10fd916e8.zip). Cargá el ejemplo y descargá la copia. Dejá un formulario abierto. Detené el servidor y arrancá la revisión actual con idéntica dirección y puerto. Si usás USB, restablecé la redirección tras reconectar.

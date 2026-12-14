@@ -1,4 +1,25 @@
 'use strict';
+// El registro activo por sí solo no garantiza que se puedan recuperar los archivos.
+function checkOfflineFiles() {
+  const worker = navigator.serviceWorker?.controller;
+  if (!worker || worker.scriptURL !== new URL('sw.js', document.baseURI).href)
+    return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const finish = (value) => {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish(false), 6500);
+    channel.port1.onmessage = (event) => finish(event.data?.ready === true);
+    try {
+      worker.postMessage('CHECK_OFFLINE', [channel.port2]);
+    } catch {
+      finish(false);
+    }
+  });
+}
 (() => {
   const status = $('#connectStatus'),
     install = $('#install'),
@@ -39,9 +60,13 @@
       '<p>En Chrome o Edge, usá Instalar aplicación desde el menú. En iPhone o iPad, abrí Safari, Compartir y Agregar a inicio.</p><p>Requiere HTTPS o localhost. Antes de desconectarte, verificá que la aplicación indique que está disponible sin conexión.</p><p id="workerState"></p>',
       closeDialog,
     );
-    $('#workerState').textContent = reg?.active
-      ? 'Disponible sin conexión en este navegador.'
-      : 'Todavía no se confirmó la instalación sin conexión.';
+    const message = $('#workerState');
+    message.textContent = 'Comprobando archivos…';
+    checkOfflineFiles().then((available) => {
+      message.textContent = available
+        ? 'Disponible sin conexión en este navegador.'
+        : 'Todavía no se confirmó la instalación sin conexión. Mantené la red activa.';
+    });
     $('#modalForm .primary').textContent = 'Entendido';
   }
   install.onclick = async () => {

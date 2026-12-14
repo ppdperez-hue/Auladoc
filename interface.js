@@ -83,6 +83,7 @@ new MutationObserver(() => {
   if (!active && returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
 }).observe($('#modalRoot'), { childList: true });
 function modal(title, body, onSubmit) {
+  $('#uiExtras .snackbar')?.remove();
   if (!$('#modalForm')) returnFocus = document.activeElement;
   $('#modalRoot').innerHTML =
     `<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle">${title}</h2><form id="modalForm">${body}<div class="actions"><button type="button" class="btn ghost" id="closeModal">Cancelar</button><button class="btn primary">Guardar</button></div></form></div></div>`;
