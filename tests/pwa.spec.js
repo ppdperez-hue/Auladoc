@@ -1,0 +1,4 @@
+import {test,expect} from '@playwright/test';
+test('inicio y recursos locales',async({page})=>{const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/');await expect(page.locator('#appView')).not.toBeEmpty();expect(errors).toEqual([]);});
+test('manifest y worker',async({page})=>{await page.goto('/');await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href','manifest.webmanifest');await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();expect(await page.evaluate(()=>!!navigator.serviceWorker.controller)).toBeTruthy();});
+test('recarga sin conexión',async({page,context})=>{await page.goto('/');await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await context.setOffline(true);await page.reload();await expect(page.locator('#appView')).not.toBeEmpty();await expect(page.getByText('Sin conexión · datos locales')).toBeVisible();});
