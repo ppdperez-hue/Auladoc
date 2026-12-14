@@ -66,3 +66,21 @@ test('papelera institucional, respaldo diario y manual',async({page:p})=>{
  await act(p,'archive:trash');await p.locator('[data-recover]').click();await expect(p.locator('[data-recover]')).toHaveCount(0);expect(await data(p)).toEqual(first);
  await act(p,'archive:backups');await act(p,'snapshot');await expect(p.getByText('Copia manual',{exact:true})).toBeVisible();await expect(p.getByText('Cierre diario')).toHaveCount(1)
 });
+test('respaldo parcial no expone otras instituciones ni reemplaza cambios locales',async({page:p})=>{
+ const d=fixture();d.institutions.push({id:'i2',name:'Otra escuela'});
+ d.subjects.push({...d.subjects[0],institutionId:'i2',id:'s2',name:'No incluir'});
+ d.students.push({id:'f',name:'Docente externo',subjectId:'s2'});
+ await enter(p,d);const file=await download(p,()=>act(p,'scopeSubject:s'));const raw=await readFile(await file.path(),'utf8');
+ expect(raw).not.toMatch(/No incluir|Otra escuela|Docente externo/);
+ await p.evaluate(()=>mutate(d=>{d.students=d.students.filter(s=>s.id!=='a');d.students[0].name='Editado'}));
+ await upload(p,'parcial.json',raw);await field(p,'add').check();await submit(p);
+ const restored=await data(p);expect(restored.students.map(s=>s.name).sort()).toEqual(['Alfa, Ana','Docente externo','Editado']);
+ await act(p,'openInstitution:i');const other=await download(p,()=>act(p,'scopeInstitution:i'));expect(JSON.parse(await readFile(await other.path(),'utf8')).kind).toBe('institutions')
+});
+test('índices de consulta, política configurable y compatibilidad con archivo experimental',async({page:p})=>{
+ const d=fixture();d.attendance=[{id:'r1',subjectId:'s',date:'2025-05-12',attendance:{a:'T'}}];
+ await p.addInitScript(()=>{if(!location.href.startsWith('http'))return;const q=indexedDB.open('AulaDocArchive',1);q.onupgradeneeded=()=>q.result.createObjectStore('snapshots',{keyPath:'id'});q.onsuccess=()=>{q.result.transaction('snapshots','readwrite').objectStore('snapshots').put({id:'latest',raw:localStorage.getItem('auladoc_v061'),at:'2025-05-13T20:00:00Z'});q.result.close()}});
+ await open(p,d);expect(await p.evaluate(()=>localStore.query('attendance','s','2025-05-01','2025-05-31'))).toEqual(d.attendance);
+ await act(p,'archive');await expect(p.getByText('antigua-latest')).toBeVisible();await act(p,'retention');await field(p,'days').fill('5');await submit(p);expect((await data(p)).preferences.days).toBe(5);
+ await p.evaluate(()=>mutate(d=>d.attendance=[]));expect(await p.evaluate(()=>localStore.query('attendance','s'))).toEqual([])
+});

@@ -53,5 +53,10 @@ test('actualización espera, exige cerrar formulario, copia y conserva la base',
   await expect(p.getByText('Conservar')).toBeVisible();
   expect((await data(p)).institutions).toHaveLength(1);
   expect(await p.evaluate(async()=>(await localStore.read('backups')).some(r=>r.label==='Antes de actualizar'))).toBe(true)
+  await p.goto(new URL('rescate.html',p.url()).href);
+  await p.getByRole('button',{name:'Volver a la anterior'}).click();
+  await expect(p.locator('body')).toHaveAttribute('data-build','a');await expect(p.getByText('Conservar')).toBeVisible();
+  await p.goto(new URL('rescate.html',p.url()).href);await p.getByRole('button',{name:'Usar actual'}).click();
+  await expect(p.locator('body')).toHaveAttribute('data-build','b');
  }finally{server.closeAllConnections();server.close()}
 });

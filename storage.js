@@ -1,5 +1,6 @@
 "use strict";
 // Una transacción por operación. La interfaz sólo ve la revisión confirmada.
+const retention=d=>Number.isInteger(d.preferences?.days)&&d.preferences.days>=1&&d.preferences.days<=90?d.preferences.days:14;
 const DB_KEY = 'auladoc_v061';
 const COLLECTIONS = {
  institutions:'Instituciones',subjects:'Materias',students:'Alumnos',attendance:'Asistencias',
@@ -98,14 +99,32 @@ function mergeDeleted(group,d){
  return validateData(d);
 }
 const localStore=(()=>{
- const stores=['state','backups','history','trash','outbox'];
+ const stores=['state','backups','history','trash','outbox','records'];
  let conn, current, busy=false, stale=false, channel, failedRaw=null;
+ function projection(kind,x,rev){return {id:[kind,x.id],kind,rev,subjectId:x.subjectId||'',studentId:x.studentId||'',date:x.date||'',record:x}}
+ function query(kind,subjectId,from='',to='9999-12-31'){
+  return transaction(['records'],'readonly',(get,step,done)=>{
+   get('records').index('byDate').getAll(IDBKeyRange.bound([kind,subjectId,from],[kind,subjectId,to])).onsuccess=step(rows=>done(rows.filter(Boolean).map(r=>r.record)))
+  })
+ }
  const pending=()=>busy;
  const info=()=>({revision:current?.rev??0,ready:!!current,stale,busy});
  function connect(){
   return new Promise((resolve,reject)=>{
-   const req=indexedDB.open('AulaDocLocal',1);
-   req.onupgradeneeded=()=>{for(const n of stores)req.result.createObjectStore(n,{keyPath:'id'})};
+   const req=indexedDB.open('AulaDocLocal',2);
+   req.onupgradeneeded=()=>{
+    const c=req.result;
+    for(const n of stores)if(!c.objectStoreNames.contains(n))c.createObjectStore(n,{keyPath:'id'});
+    const rows=req.transaction.objectStore('records');
+    rows.createIndex('bySubject',['kind','subjectId']);
+    rows.createIndex('byPerson',['kind','studentId']);
+    rows.createIndex('byDate',['kind','subjectId','date']);
+    // En v1 ya existía el documento principal. Se conserva intacto si aborta la actualización.
+    const q=req.transaction.objectStore('state').get('main');
+    q.onsuccess=()=>{if(!q.result)return;let parsed;try{parsed=parseDB(q.result.raw)}catch{return}
+     for(const k of Object.keys(COLLECTIONS))for(const x of parsed[k])rows.put(projection(k,x,q.result.rev))
+    };
+   };
    req.onblocked=()=>reject(Error('Cerrá las otras pestañas de AulaDoc.'));
    req.onerror=()=>reject(req.error);
    req.onsuccess=()=>{conn=req.result;conn.onversionchange=()=>{conn.close();warnStale()};resolve()};
@@ -138,7 +157,8 @@ const localStore=(()=>{
  function write(raw,reason,options={}){
   const at=new Date().toISOString(),base=current?.rev||0;
   const rev=base+1,id=String(rev).padStart(14,'0');
-  const row={id:'main',rev,raw,at,device:current?.device||uid('device'),schema:1};
+  const row={id:'main',rev,raw,at,device:current?.device||uid('device'),schema:2};
+  const data=JSON.parse(raw),days=retention(data);
   const edits=current&&!options.repair?changes(JSON.parse(current.raw),JSON.parse(raw)):[];
   const removed=edits.filter(x=>!x.next);
   const docRemoved=edits.some(x=>x.k==='subjects'&&x.next&&x.old&&(x.old.documents||[]).some(y=>!x.next.documents?.some(z=>y.id===z.id)));
@@ -151,6 +171,13 @@ const localStore=(()=>{
    state.get('main').onsuccess=step(previous=>{
     if((previous?.rev??0)!==base||previous?.raw!==current?.raw){warnStale();throw Error('Otra pestaña guardó cambios. Recargá para continuar.')}
     state.put(row);
+    const records=get('records');
+    if(!current||options.repair||current.schema!==2){
+     records.clear();
+     for(const k of Object.keys(COLLECTIONS))for(const x of data[k])records.put(projection(k,x,rev))
+    }else for(const e of edits){
+     if(e.next)records.put(projection(e.k,e.next,rev));else records.delete([e.k,e.id])
+    }
     if(previous){
      backups.put({id:'previous',at,raw:previous.raw});
      if(options.snapshot){backups.put({id:'before-'+id,at,raw:previous.raw});prune(backups,'before-',10,step)}
@@ -158,12 +185,12 @@ const localStore=(()=>{
      backups.put({id:'initial',at,raw});
      if(options.legacyPrevious)backups.put({id:'previous',at,raw:options.legacyPrevious});
     }
-    backups.put({id:'day-'+today(),at,raw});prune(backups,'day-',14,step);
+    backups.put({id:'day-'+today(),at,raw});prune(backups,'day-',days,step);
     if((removed.length||docRemoved)&&!options.snapshot&&!options.recover){
      get('trash').put({id,at,reason,details,edits});prune(get('trash'),'',100,step)
     }
     if(options.recover)get('trash').delete(options.recover);
-    const audit=get('history');audit.put({id,at,reason,details,rev});prune(audit,'',1000,step);
+    const audit=get('history');audit.put({id,at,reason,details,rev,items:edits.slice(0,50).map(e=>({kind:e.k,id:e.id,verb:!e.old?'Alta':!e.next?'Baja':'Modificación',fields:Object.keys({...e.old,...e.next}).filter(k=>JSON.stringify(e.old?.[k])!==JSON.stringify(e.next?.[k]))})),total:edits.length});prune(audit,'',1000,step);
     // Reservado para transporte autenticado. Sin propietario no se encola ni transmite nada.
 
     state.get('main').onsuccess=step(saved=>{
@@ -178,8 +205,8 @@ const localStore=(()=>{
   if(row){
    current=row;
    failedRaw=row.raw;
-   required(row.schema===1,'Se necesita una versión más nueva');
-   const normalized=JSON.stringify(parseDB(row.raw));if(normalized!==row.raw)current=await write(normalized,'Actualización de esquema',{snapshot:true});
+   required([1,2].includes(row.schema),'Se necesita una versión más nueva');
+   const normalized=JSON.stringify(parseDB(row.raw));if(row.schema===1||normalized!==row.raw)current=await write(normalized,'Actualización de esquema',{snapshot:true});
   }else{
    const raw=localStorage.getItem(DB_KEY)??localStorage.getItem('auladoc_v05');
    failedRaw=raw;
@@ -198,7 +225,12 @@ const localStore=(()=>{
  function copy(){return JSON.parse(current.raw)}
  async function save(d,reason,options={}){
   required(!busy&&!stale,'Esperá a que termine el guardado o recargá si hay cambios en otra pestaña.');
-  const raw=JSON.stringify(validateData(d));if(raw===current?.raw&&!options.recover&&!options.repair)return;
+  const raw=JSON.stringify(validateData(d));
+  if(!options.snapshot&&!options.repair&&current){
+   const old=JSON.parse(current.raw),closed=new Set(old.subjects.filter(x=>x.archived).map(x=>x.id));
+   if(closed.size&&!options.reopen)required(!changes(old,d).some(e=>closed.has(e.k==='subjects'?e.id:(e.old||e.next).subjectId)),'Cursada archivada. Reabrila para modificar registros.');
+  }
+  if(raw===current?.raw&&!options.recover&&!options.repair)return;
   busy=true;
   document.body.setAttribute('aria-busy','true');
   try{
@@ -215,7 +247,7 @@ const localStore=(()=>{
    const b=get('backups');b.put({id:'manual-'+Date.now(),raw:current.raw,at:new Date().toISOString(),label});prune(b,'manual-',10,step)
   });
  }
- return {init,copy,save,read,snapshot,info,pending,original:()=>failedRaw};
+ return {init,query,copy,save,read,snapshot,info,pending,original:()=>failedRaw};
 })();
 function db(){return localStore.copy()}
 async function commit(d,reason='Edición',options){await localStore.save(d,reason,options)}

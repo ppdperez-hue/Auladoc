@@ -11,7 +11,7 @@
     "test:chromium": "npm test -- --project=chromium --project=movil"
   },
   "devDependencies": {
-    "@playwright/test": "1.51.1",
-    "axe-core":"4.10.3"
+    "@playwright/test": "1.56.1",
+    "axe-core": "4.11.1"
   }
 }

@@ -56,6 +56,7 @@ async function chooseBackup(e){
  try{
   required(file.size<=100*1024*1024,'La copia supera 100 MB');
   const raw=await file.text(),p=JSON.parse(raw);
+  if(p?.app==='AulaDoc-scope')return restoreScope(p);
   if(p?.app==='AulaDoc-encrypted')return passwordDialog(p);
   proposeRestore(decodeBackup(raw));
  }catch(e){toast('No se restauró. '+e.message)}
@@ -99,8 +100,8 @@ async function archiveView(tab='backups'){
  function show(){
   const description={backups:'Las copias locales se pierden al borrar los datos del navegador. Descargá también una copia externa.',trash:'Se guardan los últimos 100 grupos eliminados. Recuperar incluye los registros asociados. Se bloquean conflictos con ediciones posteriores.',history:'Últimos 1.000 cambios. Los símbolos +, ~ y − indican altas, modificaciones y bajas.'};
   setView(btn('← Inicio','home')+'<h2>Datos y recuperación</h2><div class="tabs">'+menu.map(([k,title])=>tabButton(title,'archive:'+k,k===tab)).join('')+'</div><p>'+description[tab]+'</p>'+
-   (tab==='backups'?'<div class="actions">'+btn('Crear copia local','snapshot','primary')+btn('Descargar JSON','backup')+btn('Descargar con contraseña','seal')+btn('Restaurar archivo','restoreFile')+'</div>':'')+
-   '<div class="card">'+(rows.slice(0,limit).map((r,i)=>`<div class="item"><div class="grow"><b>${esc(tab==='backups'?archiveName(r):r.reason)}</b><div class="meta">${esc(new Date(r.at).toLocaleString('es-AR'))} ${r.rev?' · revisión '+r.rev:''}</div>${esc((r.details||[]).join(' · '))}</div><div class="actions">${tab==='backups'?`<button type="button" class="btn ghost" data-copy="${i}">Descargar</button><button type="button" class="btn ghost" data-replace="${i}">Restaurar</button>`:tab==='trash'?`<button type="button" class="btn ghost" data-recover="${i}">Recuperar grupo</button>`:''}</div></div>`).join('')||'Sin registros')+'</div>'+(limit<rows.length?'<button class="btn ghost" id="moreRows">Ver más</button>':''));
+   (tab==='backups'?'<div class="actions">'+btn('Crear copia local','snapshot','primary')+btn('Política de copias','retention')+btn('Descargar JSON','backup')+btn('Descargar con contraseña','seal')+btn('Restaurar archivo','restoreFile')+'</div>':'')+
+   '<div class="card">'+(rows.slice(0,limit).map((r,i)=>`<div class="item"><div class="grow"><b>${esc(tab==='backups'?archiveName(r):r.reason)}</b><div class="meta">${esc(new Date(r.at).toLocaleString('es-AR'))} ${r.rev?' · revisión '+r.rev:''}</div>${esc((r.details||[]).join(' · '))}${r.items?.length?`<details><summary>Ver elementos (${r.total})</summary>${r.items.map(it=>esc([it.verb,COLLECTIONS[it.kind],it.id,it.fields.join(', ')].join(' · '))).join('<br>')}${r.total>50?'<p>Se detallan los primeros 50 elementos.</p>':''}</details>`:''}</div><div class="actions">${tab==='backups'?`<button type="button" class="btn ghost" data-copy="${i}">Descargar</button><button type="button" class="btn ghost" data-replace="${i}">Restaurar</button>`:tab==='trash'?`<button type="button" class="btn ghost" data-recover="${i}">Recuperar grupo</button>`:''}</div></div>`).join('')||'Sin registros')+'</div>'+(limit<rows.length?'<button class="btn ghost" id="moreRows">Ver más</button>':''));
   if($('#moreRows'))$('#moreRows').onclick=()=>{limit+=50;show()};
   $$('[data-copy]').forEach(b=>b.onclick=()=>{const r=rows[b.dataset.copy];let raw;try{raw=asBackup(parseDB(r.raw))}catch{raw=r.raw}download('AulaDoc-'+r.id+'.json',raw)});
   $$('[data-replace]').forEach(b=>b.onclick=()=>{try{proposeRestore(parseDB(rows[b.dataset.replace].raw))}catch(e){toast(e.message)}});

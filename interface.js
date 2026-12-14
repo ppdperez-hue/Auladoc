@@ -57,6 +57,9 @@ function openSubjectById(sid){
 async function routeExtra(action,args,d){
  const id=args[0],unit=d.units.find(x=>x.id===id),msg=d.messages.find(x=>x.id===id);
  switch(action){
+  case 'retention':retentionDialog();break;
+  case 'scopeInstitution':saveScope('institutions',id);break;
+  case 'scopeSubject':saveScope('subjects',id);break;
   case 'archive':await archiveView(id);break;
   case 'snapshot':await localStore.snapshot('Copia manual');await archiveView();toast('Copia local guardada');break;
   case 'seal':passwordDialog();break;
