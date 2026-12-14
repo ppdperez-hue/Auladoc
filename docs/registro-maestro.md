@@ -6,9 +6,9 @@ Los números mantienen la correspondencia del plan de Pablo. Los nombres se abre
 
 | Clave | Estado | Requisitos |
 | --- | --- | ---: |
-| V | Implementado y verificado | 509 |
-| F | Implementado pendiente de prueba física | 10 |
-| P | Pendiente de implementación | 57 |
+| V | Implementado y verificado | 518 |
+| F | Implementado pendiente de prueba física | 11 |
+| P | Pendiente de implementación | 47 |
 | B | Bloqueado por una dependencia externa | 19 |
 | J | Postergado justificadamente | 5 |
 | N | No aplicable, con explicación | 0 |
@@ -199,8 +199,8 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 137 | Incidencia de J | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
 | 138 | Mínimo | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
 | 139 | Porcentaje | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
-| 140 | Faltas disponibles | V | Margen estimado sobre la cursada y créditos acumulados. Los ingresos tardíos requieren interpretación docente. |
-| 141 | Última falta | V | Margen estimado sobre la cursada y créditos acumulados. Los ingresos tardíos requieren interpretación docente. |
+| 140 | Faltas disponibles | V | academic y core. El margen se acota por las clases previstas sin marca. Base por cursada o por inscripción. |
+| 141 | Última falta | V | academic y core. Se analiza el margen si quedan encuentros. La inscripción individual se activa en Reglas. |
 | 142 | Ausencias consecutivas | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
 | 143 | Clases sin lista | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
 | 144 | Informes mensuales, cuatrimestrales y anuales | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
@@ -208,7 +208,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 146 | Bloqueo por suspensiones | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
 | 147 | Evitar duplicados | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
 | 148 | Previstas frente a realizadas | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
-| 149 | Coherencia de cálculos | P | Fórmula y umbrales probados para estados y muestras conocidas. Falta prorrateo individual para incorporaciones tardías y criterios institucionales especiales. |
+| 149 | Coherencia de cálculos | V | academic, calendar-range y core. Créditos P/A/J/T, prorrateo optativo desde la inscripción, exclusiones y máximo de faltas contrastado con escenarios enumerados. La normativa particular sigue en 190. |
 | 150 | Importación matricial con P, A, J y T | V | academic, exchange, cycles, quality y followup. Fechas, P/A/J/T, grilla paginada, cálculos, informe temporal e importación. |
 
 ## 151–177 · Calificaciones
@@ -221,7 +221,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 154 | Grilla editable | V | academic y followup, pruebas unitarias y de intercambio. Escalas, grilla, pesos, recuperatorio, estados y rúbricas. |
 | 155 | Carga masiva | V | academic y followup, pruebas unitarias y de intercambio. Escalas, grilla, pesos, recuperatorio, estados y rúbricas. |
 | 156 | Teclado | V | academic y followup, pruebas unitarias y de intercambio. Escalas, grilla, pesos, recuperatorio, estados y rúbricas. |
-| 157 | Copiar y pegar | P | Pegar rangos y copiar texto individual están disponibles. Falta seleccionar y copiar un rectángulo de varias celdas desde la grilla. |
+| 157 | Copiar y pegar | V | followup y manual ` 5. Selección por teclado o esquinas, copiado tabulado de valores visibles y alternativa manual, pegado de bloques y rechazo atómico. |
 | 158 | Tipos de evaluación | V | academic y followup, pruebas unitarias y de intercambio. Escalas, grilla, pesos, recuperatorio, estados y rúbricas. |
 | 159 | Categorías tradicionales y proyectos | V | catalog.spec. Se comprobaron tipos, creación de proyecto, peso y recuperación vinculada. |
 | 160 | Evaluaciones personalizadas | V | academic y followup, pruebas unitarias y de intercambio. Escalas, grilla, pesos, recuperatorio, estados y rúbricas. |
@@ -294,7 +294,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 212 | Estado de avance | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
 | 213 | Enlace al libro | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
 | 214 | Comparación de contenidos | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
-| 215 | Detectar retrasos | P | Se avisa al superar la fecha objetivo. Falta medir retraso de horas frente a lo esperado para la fecha actual. |
+| 215 | Detectar retrasos | V | calendar-range y manual ` 6. Horas a la fecha según días efectivos, avisos sin duplicar y exportación. Las unidades antiguas sin inicio conservan el control por vencimiento. |
 | 216 | Reprogramar por suspensión | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
 | 217 | Indicadores de avance | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
 | 218 | Reutilización en nuevo ciclo | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
@@ -334,7 +334,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 242 | Vista diaria, semanal y mensual | V | workload y academic. Agenda por fecha y alcance, edición de eventos, exportación ICS, tareas, filtros y recordatorios. |
 | 243 | Feriados | V | catalog, workload y academic. Tipos disponibles, tratamiento diferenciado de la suspensión y exportación de un evento. |
 | 244 | Suspensiones | V | catalog, workload y academic. Tipos disponibles, tratamiento diferenciado de la suspensión y exportación de un evento. |
-| 245 | Recesos | P | Receso está disponible como evento por día. Falta administrar un intervalo completo en un solo paso. |
+| 245 | Recesos | V | calendar-range y manual ` 2. Receso en un intervalo inclusivo, alcance, conflictos, edición, borrado, libro, agenda, horario efectivo, ICS y Excel. |
 | 246 | Mesas | V | catalog, workload y academic. Tipos disponibles, tratamiento diferenciado de la suspensión y exportación de un evento. |
 | 247 | Consultas | V | catalog, workload y academic. Tipos disponibles, tratamiento diferenciado de la suspensión y exportación de un evento. |
 | 248 | Reuniones | V | catalog, workload y academic. Tipos disponibles, tratamiento diferenciado de la suspensión y exportación de un evento. |
@@ -407,7 +407,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 300 | Ejemplos de datos | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
 | 301 | Previsualización editable | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
 | 302 | Corregir antes de importar | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
-| 303 | Celda original de error | P | Existe referencia de celda en matrices. Falta equivalencia completa de dirección para filas individuales y planillas con huecos. |
+| 303 | Celda original de error | V | exchange y manual ` 8. Coordenadas originales en planillas por fila y matriciales con filas y columnas vacías. Corrección en la vista previa. |
 | 304 | Duplicados | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
 | 305 | Conflictos de identidad | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
 | 306 | Actualizar existentes | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
@@ -447,10 +447,10 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 335 | Tareas pendientes | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 | 336 | Actividades próximas | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 | 337 | Semáforos configurables | P | Los umbrales varían por materia. Falta definir reglas de semáforo para cada indicador del tablero. |
-| 338 | Gráficos | P | Se muestran porcentajes y barras de avance. Faltan gráficos comparativos de trayectoria. |
+| 338 | Gráficos | P | Barras de avance y comparación visual de asistencia y bajas por períodos. Falta representar la trayectoria individual entre cursadas. |
 | 339 | Filtros | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
-| 340 | Detalle desde indicadores | P | Hay detalle por materia y avisos. Falta enlazar cada indicador agregado con el subconjunto que lo origina. |
-| 341 | Comparar períodos | P | Se puede filtrar y comparar filas anuales. Falta informe de variaciones entre dos períodos seleccionados. |
+| 340 | Detalle desde indicadores | V | dashboard y manual ` 7. Los ocho indicadores muestran el conjunto filtrado que aporta al total y enlaces contextuales. Verificación de acceso a la ficha. |
+| 341 | Comparar períodos | V | dashboard y manual ` 7. Comparación de dos conjuntos de cursadas por ciclo, cuatrimestre declarado o materia. Diferencias en puntos porcentuales, ceros y escalas distintas. |
 | 342 | Abandono y desgranamiento | P | Hay conteo de bajas y abandono. Falta calcular desgranamiento longitudinal por cohorte. |
 | 343 | Exportar tablero | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 
@@ -471,7 +471,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 354 | Tareas vencidas | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 | 355 | Reglas por materia | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 | 356 | Historial de alertas | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
-| 357 | Evitar duplicados | P | Se omiten revisiones idénticas. Falta agrupar automáticamente avisos relacionados con recuperatorios resueltos. |
+| 357 | Evitar duplicados | V | academic y metrics. Los avisos usan la nota efectiva por grupo, mantienen los intentos en la ficha y omiten el aviso anterior cuando se resolvió con recuperatorio. |
 
 ## 358–368 · Comunicaciones
 
@@ -502,7 +502,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 375 | Reutilizar horarios y unidades | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
 | 376 | Excluir notas y asistencias al copiar | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
 | 377 | Reapertura controlada | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
-| 378 | Informe comparativo | P | Se puede filtrar y comparar filas anuales. Falta informe de variaciones entre dos períodos seleccionados. |
+| 378 | Informe comparativo | V | dashboard y manual ` 7. Comparativo de ciclos incluidos los archivados, filtros, diferencias y apertura del Excel generado. La unidad de análisis es la inscripción. |
 
 ## 379–406 · Diseño y uso
 
@@ -724,7 +724,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 552 | Justificadas y faltas restantes | V | Incidencias reproducidas o controles dirigidos sobre datos ficticios. Ver matriz del informe y suite de regresión. |
 | 553 | Tratamiento de T | V | Incidencias reproducidas o controles dirigidos sobre datos ficticios. Ver matriz del informe y suite de regresión. |
 | 554 | Columnas exportadas de T | V | Incidencias reproducidas o controles dirigidos sobre datos ficticios. Ver matriz del informe y suite de regresión. |
-| 555 | Botones laterales | P | Se probaron los accesos de navegación y la recuperación. La invocación del diálogo nativo de instalación depende del dispositivo. |
+| 555 | Botones laterales | F | quality y pwa. Se pulsaron los diez accesos laterales, consulta de actualización, ayuda de instalación, solicitud simulada y rescate. Queda el diálogo nativo en equipo físico. |
 | 556 | Guardar y cerrar formularios | V | Incidencias reproducidas o controles dirigidos sobre datos ficticios. Ver matriz del informe y suite de regresión. |
 | 557 | Asincronía | V | Incidencias reproducidas o controles dirigidos sobre datos ficticios. Ver matriz del informe y suite de regresión. |
 | 558 | Buscar y filtrar alumnos | V | Incidencias reproducidas o controles dirigidos sobre datos ficticios. Ver matriz del informe y suite de regresión. |

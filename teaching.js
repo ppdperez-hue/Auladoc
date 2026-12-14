@@ -12,22 +12,57 @@ function progressOf(d, s) {
     done: units.filter((x) => x.status === 'Completada').length,
   };
 }
+// Corte al cierre del día anterior para no advertir antes de la clase de hoy.
+function unitPace(d, s, u, asOf = today(), excluded = excludedDates(s, d)) {
+  const pastDue = !!u.due && u.due < asOf;
+  let expected = pastDue ? u.hours : null;
+  const cutoff = shiftDay(asOf, -1);
+  if (!pastDue && u.plannedStart && u.due) {
+    const start = u.plannedStart < s.start ? s.start : u.plannedStart;
+    const end = u.due > s.end ? s.end : u.due;
+    const count = countScheduledClasses(start, end, s.weekdays, excluded);
+    if (count) {
+      const completedDays = countScheduledClasses(
+        start,
+        cutoff < end ? cutoff : end,
+        s.weekdays,
+        excluded,
+      );
+      expected = rounded((u.hours * completedDays) / count);
+    }
+  }
+  const recorded = rounded(
+    d.topics.reduce(
+      (n, x) => (x.subjectId === s.id && x.unitId === u.id && x.date <= asOf ? n + (x.hours || 0) : n),
+      0,
+    ),
+  );
+  const gap = expected === null ? null : Math.max(0, rounded(expected - recorded));
+  const warnings = [];
+  if (u.status !== 'Completada') {
+    if (pastDue) warnings.push('Planificación demorada · ' + formatDate(u.due));
+    if (gap > 0) warnings.push('Revisar avance · ' + gap + ' h por debajo de lo previsto');
+  }
+  return { expected, recorded, gap, warning: warnings.join(' · ') };
+}
 function planView() {
   const d = db(),
     s = subject(),
     p = progressOf(d, s),
-    estimated = countScheduledClasses(s.start, s.end, s.weekdays, excludedDates(s, d));
-  setView(`${btn('← Materia', 'backSubject')}<div class="section-head"><h2>Planificación</h2><div class="actions">${btn('Nueva unidad', 'unitNew', 'primary')}${btn('Reprogramar por suspensión', 'replan')}${btn('Excel', 'exportWork:units')}${btn('Libro de temas', 'topics')}${btn('Imprimir / PDF', 'print')}</div></div><p>${esc(s.name)} · ${p.done} de ${p.units.length} unidades completadas · ${p.classes.length} clases registradas de ${estimated} estimadas</p><div class="notice">${p.actual} h cátedra registradas ${s.periodMinutes ? '(' + rounded((p.actual * s.periodMinutes) / 60) + ' h reloj)' : ''} de ${p.planned} previstas. Las clases sin horas informadas no suman horas.</div>
+    excluded = excludedDates(s, d),
+    estimated = countScheduledClasses(s.start, s.end, s.weekdays, excluded);
+  setView(`${btn('← Materia', 'backSubject')}<div class="section-head"><h2>Planificación</h2><div class="actions">${btn('Nueva unidad', 'unitNew', 'primary')}${btn('Reprogramar por suspensión', 'replan')}${btn('Excel', 'exportWork:units')}${btn('Libro de temas', 'topics')}${btn('Imprimir / PDF', 'print')}</div></div><p>${esc(s.name)} · ${p.done} de ${p.units.length} unidades completadas · ${p.classes.length} clases registradas de ${estimated} estimadas</p><div class="notice">${p.actual} h cátedra registradas ${s.periodMinutes ? '(' + rounded((p.actual * s.periodMinutes) / 60) + ' h reloj)' : ''} de ${p.planned} previstas. Las clases sin horas informadas no suman horas. Para estimar el avance, las horas de cada unidad se reparten entre días de cursada sin suspensiones hasta ayer. Se incluyen las horas ya registradas hoy.</div>
  ${
    p.units
      .map((u) => {
+       const pace = unitPace(d, s, u, today(), excluded);
        const hours = p.classes.filter((x) => x.unitId === u.id).reduce((n, x) => n + (x.hours || 0), 0);
        return `<div class="card item"><div class="grow"><h3>${esc(u.title)}</h3><p>${esc(u.content)}</p><p>${esc([u.activities, u.assessments].filter(Boolean).join(' · '))}</p><p>Desarrollado · ${esc(
          p.classes
            .filter((x) => x.unitId === u.id)
            .map((x) => x.content)
            .join(' / ') || 'Sin clases vinculadas',
-       )}</p><b>${esc(u.status)}</b> · ${rounded(hours)} / ${u.hours} h cátedra · ${formatDate(u.due) || 'Sin fecha'} ${u.due && u.due < today() && u.status !== 'Completada' ? '<span class="alert-chip alert-warn">Revisar plazo</span>' : ''}</div><div class="actions">${btn('Editar', 'unitEdit:' + u.id)}${btn('Eliminar', 'unitDelete:' + u.id, 'danger')}</div></div>`;
+       )}</p><b>${esc(u.status)}</b> · ${rounded(hours)} / ${u.hours} h cátedra · ${u.plannedStart ? formatDate(u.plannedStart) + ' al ' : ''}${formatDate(u.due) || 'Sin fecha'}${pace.expected === null ? '' : `<p>Avance a la fecha · ${pace.recorded} h registradas · ${pace.expected} h previstas</p>`}${pace.warning ? `<span class="alert-chip alert-warn">${esc(pace.warning)}</span>` : ''}</div><div class="actions">${btn('Editar', 'unitEdit:' + u.id)}${btn('Eliminar', 'unitDelete:' + u.id, 'danger')}</div></div>`;
      })
      .join('') || '<div class="card">Creá la primera unidad para vincularla con tus clases.</div>'
  }`);
@@ -35,11 +70,15 @@ function planView() {
 function unitForm(x) {
   modal(
     x ? 'Editar unidad' : 'Nueva unidad',
-    `<div class="field"><label>Unidad</label><input name="title" value="${esc(x?.title || '')}" required></div><div class="field"><label>Contenidos y objetivos</label><textarea name="content">${esc(x?.content || '')}</textarea></div>${inputGroup('activities', 'Actividades previstas', x?.activities)}${inputGroup('assessments', 'Evaluaciones previstas', x?.assessments)}<div class="field"><label>Horas cátedra previstas</label><input type="number" min="0" step="0.25" name="hours" value="${x?.hours ?? 1}" required></div><div class="field"><label>Fecha objetivo</label><input type="date" name="due" value="${x?.due || ''}"></div><div class="field"><label>Estado</label><select name="status">${unitStates.map((v) => `<option ${x?.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`,
+    `<div class="field"><label>Unidad</label><input name="title" value="${esc(x?.title || '')}" required></div><div class="field"><label>Contenidos y objetivos</label><textarea name="content">${esc(x?.content || '')}</textarea></div>${inputGroup('activities', 'Actividades previstas', x?.activities)}${inputGroup('assessments', 'Evaluaciones previstas', x?.assessments)}<div class="field"><label>Horas cátedra previstas</label><input type="number" min="0" step="0.25" name="hours" value="${x?.hours ?? 1}" required></div><div class="field"><label>Inicio previsto (opcional)</label><input type="date" name="plannedStart" value="${x?.plannedStart || ''}"><small>Indicá ambas fechas para estimar el avance durante la unidad.</small></div><div class="field"><label>Fecha objetivo</label><input type="date" name="due" value="${x?.due || ''}"></div><div class="field"><label>Estado</label><select name="status">${unitStates.map((v) => `<option ${x?.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`,
     async (f) => {
       const a = Object.fromEntries(f);
       a.title = a.title.trim();
       a.hours = Number(a.hours);
+      required(
+        !a.plannedStart || (a.due && a.plannedStart <= a.due),
+        'La fecha objetivo debe ser igual o posterior al inicio previsto.',
+      );
       await mutate((d) => {
         if (x)
           Object.assign(
@@ -199,7 +238,7 @@ function duplicateCycle(s) {
         d.subjects.push(copy);
         for (const u of d.units.filter((x) => x.subjectId === s.id)) {
           const id = uid('unit');
-          d.units.push({ ...u, id, subjectId: copy.id, due: '', status: 'Pendiente' });
+          d.units.push({ ...u, id, subjectId: copy.id, plannedStart: '', due: '', status: 'Pendiente' });
           for (const doc of copy.documents) if (doc.unitId === u.id) doc.unitId = id;
         }
       }, 'Apertura de ciclo');
@@ -239,8 +278,16 @@ function agendaHtml() {
     items = [];
   const add = (date, time, title, detail, action) =>
     items.push({ date, time: time || '', title, detail, action });
-  for (const e of d.events.filter((e) => e.date >= now))
-    add(e.date, e.time, e.title, (e.cancel ? 'Sin cursado · ' : '') + e.type, 'eventEdit:' + e.id);
+  for (const e of d.events.filter((e) => (e.recessEnd || e.date) >= now))
+    add(
+      e.date < now ? now : e.date,
+      e.time,
+      e.title,
+      (e.cancel ? 'Sin cursado · ' : '') +
+        e.type +
+        (e.recessEnd ? ' hasta el ' + formatDate(e.recessEnd) : ''),
+      'eventEdit:' + e.id,
+    );
   for (const t of d.tasks.filter((t) => !t.done && t.remind && t.remind !== t.due && t.remind >= now))
     add(t.remind, '', t.title, 'Recordatorio de tarea', 'taskEdit:' + t.id);
   for (const t of d.tasks.filter((t) => !t.done && t.due))

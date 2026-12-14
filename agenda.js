@@ -12,11 +12,25 @@ function scheduled(s, date) {
     s && date >= s.start && date <= s.end && s.weekdays.includes(new Date(date + 'T12:00:00').getDay())
   );
 }
+function eventCovers(e, date) {
+  return e.date <= date && date <= (e.recessEnd || e.date);
+}
+function eventDates(e) {
+  if (!e.recessEnd) return [e.date];
+  const count = 1 + (Date.parse(e.recessEnd) - Date.parse(e.date)) / 86400000;
+  return Array.from({ length: count }, (_, i) => shiftDay(e.date, i));
+}
+function recessConflicts(e, d) {
+  const idSet = new Set();
+  for (const rows of [d.topics, d.attendance])
+    for (const t of rows) if (eventCovers(e, t.date)) idSet.add(t.subjectId);
+  return d.subjects.filter((s) => idSet.has(s.id) && applies(e, s));
+}
 function excludedDates(s, d) {
   return [
     ...new Set([
       ...d.holidays.filter((h) => h.subjectId === s.id).map((h) => h.date),
-      ...d.events.filter((e) => e.cancel && applies(e, s)).map((e) => e.date),
+      ...d.events.filter((e) => e.cancel && applies(e, s)).flatMap(eventDates),
     ]),
   ];
 }
@@ -34,7 +48,7 @@ function autoTopics(s, d = db()) {
       automatic: true,
       content: [
         ...d.holidays.filter((h) => h.subjectId === s.id && h.date === date).map((h) => h.reason),
-        ...d.events.filter((e) => e.cancel && e.date === date && applies(e, s)).map((e) => e.title),
+        ...d.events.filter((e) => e.cancel && eventCovers(e, date) && applies(e, s)).map((e) => e.title),
       ].join(' / '),
       activities: 'Registro automático del calendario',
     }));
@@ -48,7 +62,7 @@ function calendarGeneral() {
       .sort((a, b) => a.date.localeCompare(b.date))
       .map(
         (e) =>
-          `<div class="item"><div class="grow"><b>${formatDate(e.date)} ${esc(e.time || '')} · ${esc(e.title)}</b><div class="meta">${esc(e.type)} · ${e.scope === 'all' ? 'Todas las instituciones' : esc(e.targets.map((id) => [...d.institutions, ...d.subjects].find((x) => x.id === id)?.name || 'Eliminada').join(', '))} · ${e.cancel ? 'Sin cursado' : 'Agenda'}</div></div>${btn('Editar', 'eventEdit:' + e.id)}${btn('Calendario .ics', 'eventICS:' + e.id)}${btn('Eliminar', 'eventDelete:' + e.id, 'danger')}</div>`,
+          `<div class="item"><div class="grow"><b>${formatDate(e.date)}${e.recessEnd ? ' al ' + formatDate(e.recessEnd) : ''} ${esc(e.time || '')} · ${esc(e.title)}</b><div class="meta">${esc(e.type)} · ${e.scope === 'all' ? 'Todas las instituciones' : esc(e.targets.map((id) => [...d.institutions, ...d.subjects].find((x) => x.id === id)?.name || 'Eliminada').join(', '))} · ${e.cancel ? 'Sin cursado' : 'Agenda'}</div></div>${btn('Editar', 'eventEdit:' + e.id)}${btn('Calendario .ics', 'eventICS:' + e.id)}${btn('Eliminar', 'eventDelete:' + e.id, 'danger')}</div>`,
       )
       .join(
         '',
@@ -59,7 +73,7 @@ function eventForm(e) {
   const d = db();
   modal(
     e ? 'Editar evento' : 'Nuevo evento',
-    `<div class="field"><label>Tipo</label><select name="type">${['Feriado nacional', 'Feriado provincial', 'Suspensión', 'Asueto', 'Mesa de examen', 'Consulta', 'Receso', 'Actividad institucional', 'Parcial', 'Reunión', 'Otro'].map((t) => `<option ${e?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="field"><label>Título / motivo</label><input name="title" required value="${esc(e?.title || '')}"></div><div class="row wrap"><div class="field"><label>Fecha</label><input name="date" type="date" required value="${e?.date || today()}"></div><div class="field"><label>Hora</label><input name="time" type="time" value="${e?.time || ''}"></div></div><div class="field"><label>Alcance</label><select name="scope"><option value="all">Todas</option><option value="institutions" ${e?.scope === 'institutions' ? 'selected' : ''}>Instituciones</option><option value="subjects" ${e?.scope === 'subjects' ? 'selected' : ''}>Materias</option></select></div><div id="eventTargets"></div><label><input type="checkbox" name="cancel" ${e?.cancel ? 'checked' : ''}> Suspende cursado</label><div class="field"><label>Lugar / rol / observaciones</label><textarea name="notes">${esc(e?.notes || '')}</textarea></div><div class="field"><label>Recordatorios (días antes)</label>${[7, 3, 1, 0].map((n) => `<label><input type="checkbox" name="reminder" value="${n}" ${(e?.reminders || [7, 3, 1, 0]).includes(n) ? 'checked' : ''}> ${n === 0 ? 'Una hora antes' : n + ' días antes'}</label>`).join('')}</div>`,
+    `<div class="field"><label>Tipo</label><select name="type">${['Feriado nacional', 'Feriado provincial', 'Suspensión', 'Asueto', 'Mesa de examen', 'Consulta', 'Receso', 'Actividad institucional', 'Parcial', 'Reunión', 'Otro'].map((t) => `<option ${e?.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="field"><label>Título / motivo</label><input name="title" required value="${esc(e?.title || '')}"></div><div class="row wrap"><div class="field"><label>Fecha</label><input name="date" type="date" required value="${e?.date || today()}"></div><div class="field" id="recessRange"><label>Hasta inclusive (opcional)</label><input type="date" name="recessEnd" value="${e?.recessEnd || ''}"><small>Para varios días, dejá la hora vacía.</small></div><div class="field"><label>Hora</label><input name="time" type="time" value="${e?.time || ''}"></div></div><div class="field"><label>Alcance</label><select name="scope"><option value="all">Todas</option><option value="institutions" ${e?.scope === 'institutions' ? 'selected' : ''}>Instituciones</option><option value="subjects" ${e?.scope === 'subjects' ? 'selected' : ''}>Materias</option></select></div><div id="eventTargets"></div><label><input type="checkbox" name="cancel" ${e?.cancel ? 'checked' : ''}> Suspende cursado</label><div class="field"><label>Lugar / rol / observaciones</label><textarea name="notes">${esc(e?.notes || '')}</textarea></div><div class="field"><label>Recordatorios (días antes)</label>${[7, 3, 1, 0].map((n) => `<label><input type="checkbox" name="reminder" value="${n}" ${(e?.reminders || [7, 3, 1, 0]).includes(n) ? 'checked' : ''}> ${n === 0 ? 'Una hora antes' : n + ' días antes'}</label>`).join('')}</div>`,
     async (f) => {
       const x = {
         id: e?.id || uid('event'),
@@ -75,13 +89,13 @@ function eventForm(e) {
       };
       if (!x.title || (x.scope !== 'all' && !x.targets.length))
         return toast('Completá título y alcance');
-      const conflicts = d.subjects.filter(
-        (s) =>
-          x.cancel &&
-          applies(x, s) &&
-          (d.topics.some((t) => t.subjectId === s.id && t.date === x.date) ||
-            d.attendance.some((t) => t.subjectId === s.id && t.date === x.date)),
-      );
+      if (x.type === 'Receso' && f.get('recessEnd') && f.get('recessEnd') !== x.date) {
+        x.recessEnd = f.get('recessEnd');
+        if (x.time) return toast('Para un receso de varios días, dejá la hora vacía.');
+        if (!validRecess(x))
+          return toast('Revisá el final del receso. Se admiten hasta 366 días desde el inicio.');
+      }
+      const conflicts = x.cancel ? recessConflicts(x, d) : [];
       if (conflicts.length)
         return toast(
           'Hay registros existentes en ' +
@@ -110,7 +124,15 @@ function eventForm(e) {
       .join('');
   };
   scope.onchange = targets;
+  function showRange() {
+    const visible = type.value === 'Receso';
+    const box = $('#recessRange');
+    box.hidden = !visible;
+    for (const el of box.querySelectorAll('input')) el.disabled = !visible;
+  }
+  showRange();
   type.onchange = () => {
+    showRange();
     form.elements.cancel.checked = [
       'Feriado nacional',
       'Feriado provincial',
@@ -149,6 +171,9 @@ function eventICS(e) {
           .replace(/[-:]/g, '')
           .replace(/\.\d+Z/, 'Z'),
       start,
+      ...(e.recessEnd && !e.time
+        ? ['DTEND;VALUE=DATE:' + shiftDay(e.recessEnd, 1).replace(/-/g, '')]
+        : []),
       'SUMMARY:' + clean(e.title),
       'DESCRIPTION:' + clean(e.notes),
       ...(e.reminders || []).flatMap((n) => [

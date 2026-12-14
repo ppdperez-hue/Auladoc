@@ -26,6 +26,8 @@ Necesitás una dirección HTTPS de pruebas o el acceso por USB de la [guía fís
 - En **Reglas** configurá créditos de asistencia, nota de atención, nota crítica, mínimo de aprobación y promoción, ausencias consecutivas, trabajos prácticos y cantidad mínima de evaluaciones. La casilla de plantilla institucional permite reutilizar las reglas en nuevas materias. Las cursadas existentes se conservan.
 - Para registrar **feriados, recesos y suspensiones** entrá a Calendario. Usá el calendario de la materia para excepciones puntuales y el general para afectar varios espacios. Revisá la casilla de suspensión antes de guardar. Una fecha con clase o lista exige corregir la inconsistencia antes de suspender.
 
+Para cargar varios días en un solo evento usá **Calendario → Nuevo evento → Receso**. Indicá fecha inicial y **Hasta inclusive**. Dejá la hora vacía, elegí las instituciones o materias y verificá **Suspende cursado**. Se admiten hasta 366 días por evento. Si una fecha del intervalo ya tiene clase o lista, revisá el calendario y acotá el intervalo. Los datos cargados se conservan. Al acortar o borrar el receso, se habilitan los días que no estén suspendidos por otro motivo. El archivo ICS incluye el último día.
+
 ## 3. Alumnos, ficha y condiciones
 
 Entrá en **Alumnos → Agregar** para escribir apellido, nombre, DNI, legajo, contacto y observaciones. El legajo puede quedar vacío. Para homónimos usá identificadores distintos. Guardá el DNI como texto en las planillas para preservar ceros iniciales. Registrá fecha de inscripción, división, comisión y situación. Para una baja conservá el historial usando la situación correspondiente. Podés marcar varios alumnos y elegir **Modificar seleccionados**.
@@ -49,7 +51,9 @@ Para compartir una copia individual, elegí **Informe para estudiante**, revisá
 | J · Justificada | 0 | En Reglas podés elegir 0, 0,5 o 1 |
 | T · Tardanza | 1 | Conserva la letra T y admite 0, 0,5 o 1 |
 
-El porcentaje usa el crédito acumulado dividido por los estados efectivamente cargados. Una asistencia vacía queda pendiente. Con P, A, J y T una vez cada uno y créditos iniciales, el resultado es 50 %. Si J y T valen media presencia, también da 50 %. La última falta se estima con el calendario completo menos las ausencias equivalentes acumuladas. La cifra puede cambiar con el calendario, las excepciones, las altas tardías y las reglas. No determina por sí sola la regularidad.
+El porcentaje usa el crédito acumulado dividido por los estados efectivamente cargados. Una asistencia vacía queda pendiente. Con P, A, J y T una vez cada uno y créditos iniciales, el resultado es 50 %. Si J y T valen media presencia, también da 50 %. El margen para nuevas faltas resta las ausencias equivalentes al máximo del calendario. Se toma la parte entera del resultado y se limita a las clases previstas sin marca del alumno. La cifra puede cambiar con el calendario, las excepciones, las altas tardías y las reglas. No determina por sí sola la regularidad.
+
+En **Materia → Reglas → Cálculo de asistencia y faltas** podés mantener **Cursada completa** o elegir **Desde la inscripción individual**. Con esta última opción la fecha de inscripción fija el primer día computable. Si falta, rige el inicio de la materia. Los estados anteriores siguen en la lista histórica y la ficha muestra cuántos quedaron fuera del cálculo. El resumen, la ficha y el Excel usan la misma base. Por ejemplo, con tres clases computables, mínimo del 50 %, una J que vale 1 y una T que vale 0,5, el alumno registra 75 % y puede faltar a la clase restante. Verificá el criterio con tu institución.
 
 ## 5. Calificaciones
 
@@ -57,12 +61,16 @@ Configurá primero la escala. El máximo queda protegido una vez cargadas notas.
 
 - **Guardar y seguir cargando** conserva el flujo. **Guardar y volver** sale de la carga. Para corregir una nota, usá la ficha o la grilla.
 - **Resultado sin nota** registra situaciones como ausente, pendiente o un nivel cualitativo. El cero numérico es una calificación real. La rúbrica permite introducir valores por criterio y revisar la nota antes de guardar.
-- El promedio ponderado usa los pesos de evaluaciones con nota y peso positivo. Un recuperatorio se agrupa con su original según la regla elegida. Se usa la mejor nota o la última recuperación con nota según el orden configurado. El promedio simple de la planilla incluye las notas numéricas registradas. Comparalos teniendo en cuenta esa diferencia.
+- El promedio ponderado usa los pesos de evaluaciones con nota y peso positivo. Un recuperatorio se agrupa con su original según la regla elegida. Se usa la mejor nota o la última recuperación con nota según el orden configurado. El promedio simple de la planilla incluye las notas numéricas registradas. Comparalos teniendo en cuenta esa diferencia. Las alertas de nota baja usan la nota efectiva del grupo. La ficha mantiene cada intento y su valor original.
 - En una grilla, pegá un rectángulo desde la planilla dentro de las filas y columnas visibles. Enter baja, Mayús + Enter sube y Alt + flechas desplaza el foco. Un bloque inválido se rechaza entero. Los espacios vacíos conservan el valor guardado. Se muestran hasta 40 filas por 20 columnas. Guardá antes de salir.
+
+**Copiar una grilla de notas o asistencia.** Tocá **Seleccionar bloque**, marcá la primera esquina y la opuesta y usá **Copiar bloque**. En PC también podés seleccionar con Mayús y flechas y copiar con Ctrl+C o Cmd+C. Si el navegador restringe el portapapeles, copiá el texto seleccionado que aparece debajo del botón. Se copian los valores visibles, incluidos ceros y huecos. Se omiten las cabeceras y los nombres. Cambiar la página o filtrar cancela la selección. Copiar conserva los cambios en borrador hasta pulsar **Guardar cambios**.
 
 ## 6. Planificación y libro de temas
 
 Creá unidades con objetivos y contenidos, fecha prevista, horas cátedra, actividades, evaluaciones y estado. Al cargar una clase en el libro, indicá fecha, número, contenido, actividades, modalidad, recursos, unidad y horas efectivas. El historial permite editar y consultar suspensiones. Las horas sin informar no suman tiempo. Verificá el avance real antes de marcar la unidad completada.
+
+Con **Inicio previsto** y **Fecha objetivo**, AulaDoc reparte las horas de la unidad por igual entre los días de cursada del intervalo, descontando suspensiones. Compara las horas previstas al cierre de ayer con las registradas hasta hoy en clases vinculadas. Con 8 horas en cuatro encuentros y dos ya transcurridos, espera 4 horas. Si cargaste 2,5, el aviso indica una diferencia de 1,5. Revisá primero si falta vincular clases o cargar horas. Sin inicio, el control de horas se hace al vencer el plazo. Una unidad completada deja de generar el aviso. El Excel incluye los valores y la diferencia.
 
 Si se suspendió una fecha objetivo, elegí **Reprogramar por suspensión**. Revisá la próxima fecha hábil de cursada y las unidades seleccionadas. Las unidades completadas se conservan. Si falta tiempo al final del período, corregí la planificación manualmente. Para una copia, imprimí el libro o exportá el Excel de planificación.
 
@@ -77,6 +85,10 @@ Si se suspendió una fecha objetivo, elegí **Reprogramar por suspensión**. Rev
 | Comunicaciones | Elegí destinatario individual o curso, plantilla, canal, motivo y fecha. Copiá el borrador. Marcá manualmente el envío después de hacerlo. Los avisos visibles para el alumno pueden aparecer en el informe individual. |
 | Tablero y Alertas | Filtrá por institución, carrera, ciclo y materia. Las inscripciones pueden contar varias veces a la misma persona. Revisá ausencias, riesgo, requisitos, tareas, planificación y bajas. Guardá una revisión de alertas para compararla después. |
 
+En **Tablero**, tocá cualquiera de los ocho indicadores para ver los casos que componen el total. Desde el detalle podés abrir la ficha, la institución, la materia o el libro. El detalle de tareas muestra responsables y vencimientos.
+
+En **Comparar períodos**, elegí A y B. Se conservan la institución y carrera filtradas. Podés comparar ciclos de inicio, materias declaradas cuatrimestrales o cursos concretos, incluso archivados. Las materias anuales se incluyen en su ciclo completo. Cada inscripción con datos tiene igual peso. El informe calcula B menos A. Si la asistencia pasa de 70 % a 80 %, la diferencia es +10 puntos porcentuales. Un guion indica que falta información o que las escalas de notas difieren. Un cero sí cuenta. **Excel comparativo** guarda resultados y criterios sin nombres de alumnos. Los totales permiten comparar cursos, sin inferir que dos inscripciones sean la misma persona.
+
 Los recordatorios se consultan dentro de la aplicación. El funcionamiento con la app cerrada depende de un calendario externo y del dispositivo.
 
 ## 8. Importar y exportar
@@ -84,7 +96,7 @@ Los recordatorios se consultan dentro de la aplicación. El funcionamiento con l
 1. Descargá la **Plantilla** del módulo. También podés pegar un padrón con una fila por alumno y columnas separadas por tabulador en el orden nombre completo, legajo, DNI y correo. Usá comas entre apellido y nombres para evitar ambigüedades.
 2. En **Importar Excel / CSV** seleccioná un archivo de confianza de hasta 5 MB. Elegí hoja y fila de encabezados. Revisá las letras y ejemplos de columnas. Para asistencia matricial usá DNI y fechas por columna. Para calificaciones, una columna por evaluación. También se admiten registros individuales.
 3. Confirmá la identificación y el año de las fechas incompletas. Conservá la equivalencia T si querés distinguir las tardanzas. Revisá el resumen de nuevos, repetidos, actualizaciones y errores. Corregí en la vista previa o en el original. Si indicás actualizar por DNI o legajo, se vuelve a pedir confirmación. Nunca infieras la identidad de un homónimo por posición de fila.
-4. Una nota o asistencia contradictoria requiere revisar el registro existente. Si hay errores, el lote entero queda sin aplicar. Confirmá solo con cero errores. Comprobá una ficha y los totales del resumen.
+4. Una nota o asistencia contradictoria requiere revisar el registro existente. Si hay errores, el lote entero queda sin aplicar. Una referencia como **Celda Excel C7** identifica la columna C y la fila 7 originales aunque la hoja empiece más abajo o tenga filas vacías. En la vista de corrección revisá la referencia junto a cada campo. En los bloques pegados se muestra el número de registro. Confirmá solo con cero errores. Comprobá una ficha y los totales del resumen.
 5. **Exportar informes** genera planillas de trabajo. Los informes generales permiten seleccionar módulos y alcance. Si no hay materias o Excel está indisponible, el formulario conserva la selección y muestra el motivo hasta que se cierre. Horarios, agenda, tareas, tablero y planificación tienen su propia descarga. Para guardar PDF elegí Imprimir y el destino PDF del sistema. Para trasladar todos los datos operativos usá un JSON completo. Una planilla de trabajo puede omitir vínculos o metadatos internos.
 
 ## 9. Respaldos y recuperación

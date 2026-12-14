@@ -14,6 +14,12 @@ Usá el enlace privado de **AulaDoc Pruebas**. Si la pantalla dice únicamente *
 
 **Segundo equipo**. Llevá únicamente el JSON ficticio del paso 5 a la PC. En un perfil vacío, abrí el enlace de prueba y elegí **Ya tengo la copia de otro equipo** antes de generar un ejemplo nuevo. La guía rechaza archivos ajenos al ejemplo. Revisá que haya una institución, una materia, dos alumnos, cuatro listas y dos calificaciones. Cancelá una vez y verificá que permanezca vacío. Repetí, marcá la confirmación y pulsá **Restaurar todo**. Volvé a abrir y verificá los valores de la ficha. Este traslado es manual. Los dos equipos siguen siendo independientes.
 
+**Después del ensayo guiado**, descargá la copia ficticia antes de probar cambios. Para no alterar el ejercicio de transferencia, usá un perfil de prueba separado.
+
+- En el teléfono, tocá **Seleccionar bloque** en la grilla de asistencia y marcá dos esquinas. Pegá el bloque en una planilla vacía y verificá las letras y los huecos. En PC repetí la selección con Mayús y flechas. Si el navegador pide acceso al portapapeles podés usar la alternativa de copiado manual.
+- Creá una materia ficticia que curse los lunes de marzo de 2025. Cargá un receso del viernes 14 al martes 18 con suspensión. El 17 debe quedar bloqueado. Acortalo al domingo 16, verificá que el lunes volvió a habilitarse y abrí el ICS en el calendario del equipo.
+- En el tablero compará dos cursos, revisá la diferencia de asistencia y abrí el Excel en la aplicación habitual. Comprobá que los ceros se ven como ceros y las cifras faltantes quedan vacías. Probá imprimir en PDF y revisar en pantalla vertical y horizontal.
+
 **Alcance de la evidencia**. El navegador puede informar que está sin red y mostrar una pantalla independiente. Solo la observación en el equipo confirma el modo avión, el icono, el cierre físico y la apertura desde cero. Conservá los estados físicos del registro maestro hasta contar con esas comprobaciones. La prueba de actualización requiere el procedimiento específico al final de esta página.
 
 **Preparación técnica**. Desde la raíz del proyecto, con Node 22 o posterior, ejecutá `node scripts/ensayo.mjs ../auladoc-ensayo` con una carpeta de destino vacía. Serví exclusivamente esa carpeta en un origen HTTPS separado o mediante localhost en otro puerto. No la publiques en el sitio habitual. Se preservan los archivos de la candidata. La copia usa otro manifiesto, caché, canal, claves de migración y base IndexedDB. Los casos automatizados están en [ensayo.spec.js](../tests/ensayo.spec.js).

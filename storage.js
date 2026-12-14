@@ -33,6 +33,17 @@ function validDate(x) {
   const day = new Date(x + 'T00:00:00Z');
   return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === x;
 }
+function validRecess(e) {
+  if (!e.recessEnd) return true;
+  return (
+    e.type === 'Receso' &&
+    validDate(e.recessEnd) &&
+    e.date <= e.recessEnd &&
+    (e.date === e.recessEnd || !e.time) &&
+    e.recessEnd < '9999-12-31' &&
+    Date.parse(e.recessEnd) - Date.parse(e.date) <= 365 * 86400000
+  );
+}
 function validId(x) {
   return typeof x === 'string' && /^[\w.-]{1,160}$/.test(x) && !Object.hasOwn(Object.prototype, x);
 }
@@ -89,6 +100,10 @@ function validateData(d) {
           rules.qualitative == null ||
             (Array.isArray(rules.qualitative) && rules.qualitative.every(textValue)),
           'Escala cualitativa inválida',
+        );
+        required(
+          rules.attendanceBasis == null || ['course', 'enrollment'].includes(rules.attendanceBasis),
+          'Base de asistencia inválida',
         );
         required(
           ['late', 'justified'].every((k) => rules[k] == null || [0, 0.5, 1].includes(rules[k])),
@@ -207,8 +222,12 @@ function validateData(d) {
         );
       if (key === 'units')
         required(
-          textValue(x.title) && Number.isFinite(x.hours) && x.hours >= 0 && (!x.due || validDate(x.due)),
-          'Unidad inválida',
+          textValue(x.title) &&
+            Number.isFinite(x.hours) &&
+            x.hours >= 0 &&
+            (!x.due || validDate(x.due)) &&
+            (!x.plannedStart || (validDate(x.plannedStart) && x.due && x.plannedStart <= x.due)),
+          'Unidad inválida. Revisá las horas y el intervalo previsto.',
         );
       if (key === 'messages')
         required(
@@ -221,6 +240,7 @@ function validateData(d) {
       if (key === 'events')
         required(
           textValue(x.title) &&
+            validRecess(x) &&
             ['all', 'institutions', 'subjects'].includes(x.scope) &&
             Array.isArray(x.targets) &&
             x.targets.every(validId) &&
@@ -242,6 +262,10 @@ function validateData(d) {
           'Horario inválido',
         );
     }
+  }
+  for (const e of d.events) {
+    if (e.recessEnd && e.cancel)
+      required(!recessConflicts(e, d).length, 'Receso superpuesto con asistencia o clases registradas');
   }
   for (const [k, field] of [
     ['attendance', (x) => x.date],

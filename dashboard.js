@@ -40,11 +40,13 @@ function dashboard(inst = '', year = '', course = '', career = '') {
   );
   const stats = subs.map((s) => summarise(d, s));
   const sum = (fn) => stats.reduce((n, x) => n + fn(x), 0);
+  const matchingSubjects = new Set(subs.map((s) => s.id));
   const tasks = d.tasks.filter(
     (x) =>
       !x.done &&
       (!inst || x.institutionId === inst) &&
       (!course || x.subjectId === course) &&
+      (!career || matchingSubjects.has(x.subjectId)) &&
       (!year || !x.due || x.due.startsWith(year)),
   );
   const cards = [
@@ -73,11 +75,11 @@ function dashboard(inst = '', year = '', course = '', career = '') {
       return `<p>${y} · ${list.length} materias · ${roster.length} inscripciones · ${left} bajas o abandonos · ${roster.length ? rounded((100 * left) / roster.length) + '%' : 'sin registros'}</p>`;
     })
     .join('');
-  const summary = `<h2>Tablero académico</h2><div class="actions">${btn('Imprimir / PDF', 'print')}<button class="btn ghost" id="summaryXlsx">Excel del tablero</button></div>`;
+  const summary = `<h2>Tablero académico</h2><div class="actions">${btn('Imprimir / PDF', 'print')}<button class="btn ghost" id="comparePeriods">Comparar períodos</button><button class="btn ghost" id="summaryXlsx">Excel del tablero</button></div>`;
   setView(`${btn('← Inicio', 'home')}${summary}<div class="row wrap"><div class="field"><label for="org">Institución</label><select id="org"><option value="">Todas</option>${d.institutions.map((x) => `<option value="${x.id}" ${x.id === inst ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div><div class="field"><label for="cycle">Ciclo lectivo</label><select id="cycle"><option value="">Todos</option>${years.map((y) => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
  <div class="row wrap">${selectGroup('careerFilter', 'Carrera', [['', 'Todas'], ...new Set(all.map((x) => x.career).filter(Boolean))], career)}${selectGroup('courseFilter', 'Materia', [['', 'Todas'], ...all.filter((x) => (!year || x.start.startsWith(year)) && (!career || career === x.career)).map((x) => [x.id, x.name + ' · ' + x.start.slice(0, 4)])], course)}</div>
  <div class="kpis">${cards.map(([v, l], i) => `<button type="button" class="kpi" data-summary="${i}"><b>${v}</b><small>${l}</small></button>`).join('')}</div>
- <div class="ad-grid-scroll" id="stats"><table class="ad-grid"><thead><tr>${['Materia', 'Alumnos', 'Asistencia', 'Promedio', 'Condiciones', 'Avance', 'Bajas y abandonos', 'Alertas'].map((l) => '<th>' + l + '</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+ <section class="card" id="summaryDetail" tabindex="-1" hidden></section><div class="ad-grid-scroll" id="stats"><table class="ad-grid"><thead><tr>${['Materia', 'Alumnos', 'Asistencia', 'Promedio', 'Condiciones', 'Avance', 'Bajas y abandonos', 'Alertas'].map((l) => '<th>' + l + '</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>
  <p class="meta">Una inscripción por materia. Los promedios por materia excluyen faltantes y dan el mismo peso a cada alumno. Los porcentajes de bajas se calculan sobre inscripciones, sin deducir causalidad.</p>
  <details class="card"><summary>Comparar ciclos de la institución y carrera</summary>${yearsComparison}</details>
  <details class="card" id="followTasks"><summary>Acciones, responsables y plazos</summary>${tasks.map((t) => `<p>${esc([t.title, t.owner || 'Sin asignar', formatDate(t.due)].join(' · '))} ${btn('Revisar', 'taskEdit:' + t.id)}</p>`).join('') || 'Sin tareas pendientes'}</details>
@@ -93,11 +95,23 @@ function dashboard(inst = '', year = '', course = '', career = '') {
     (b) =>
       (b.onclick = () => {
         const n = Number(b.dataset.summary);
-        if (n >= 4 && n < 7) return allAlerts(subs.map((x) => x.id));
-        if (n === 7) $('#followTasks').open = true;
-        $(n === 7 ? '#followTasks' : '#stats').scrollIntoView({ block: 'start' });
+        $('#summaryDetail').hidden = true;
+        if (n !== 7) return showBreakdown(stats, n, cards[n][1]);
+        $('#followTasks').open = true;
+        $('#followTasks summary').focus();
+        $('#followTasks').scrollIntoView({ block: 'start' });
       }),
   );
+  $('#comparePeriods').onclick = () =>
+    comparePeriods(
+      d,
+      all.filter((s) => !career || s.career === career),
+      course,
+      (d.institutions.find((i) => i.id === inst)?.name || 'Todas las instituciones') +
+        ' · ' +
+        (career || 'Todas las carreras'),
+      () => dashboard(inst, year, course, career),
+    );
   $('#summaryXlsx').onclick = () =>
     writeReport('AulaDoc-tablero', {
       Tablero: [
@@ -143,16 +157,18 @@ function alertRows(d, ids) {
   for (const s of d.subjects.filter((s) => !ids || ids.includes(s.id))) {
     const title = d.institutions.find((i) => i.id === s.institutionId).name + ' · ' + s.name;
     for (const a of metrics(d, s).alerts) rows.push({ ...a, title, sid: s.id });
-    for (const u of d.units.filter(
-      (u) => u.subjectId === s.id && u.status !== 'Completada' && u.due && u.due < today(),
-    ))
-      rows.push({
-        title,
-        sid: s.id,
-        student: u.title,
-        level: 'warn',
-        message: 'Planificación demorada · ' + formatDate(u.due),
-      });
+    const excluded = excludedDates(s, d);
+    for (const u of d.units.filter((u) => u.subjectId === s.id && u.status !== 'Completada' && u.due)) {
+      const { warning } = unitPace(d, s, u, today(), excluded);
+      if (warning)
+        rows.push({
+          title,
+          sid: s.id,
+          student: u.title,
+          level: 'warn',
+          message: warning,
+        });
+    }
   }
   for (const t of d.tasks.filter(
     (t) => !t.done && t.due && t.due < today() && (!ids || ids.includes(t.subjectId)),
@@ -207,4 +223,244 @@ function allAlerts(ids) {
       toast(err.message);
     }
   };
+}
+
+// Los indicadores y su desglose usan la misma instantánea filtrada.
+function dashboardBreakdown(stats, which) {
+  const rows = [];
+  const seen = new Set();
+  for (const { s, ins, m, p, year } of stats) {
+    const course = [s.name, year, ins.name].join(' · ');
+    function add(title, detail, action = 'goSubject:' + s.id, button = 'Materia') {
+      rows.push({ title, detail, action, button });
+    }
+    if (which === 1) {
+      if (!seen.has(ins.id)) add(ins.name, ins.place, 'openInstitution:' + ins.id, 'Institución');
+      seen.add(ins.id);
+    } else if (which === 2) add(course, s.career);
+    else if (which === 3)
+      for (const c of p.classes)
+        add(formatDate(c.date) + ' · ' + c.content, course, 'bookFromDashboard:' + s.id, 'Libro');
+    else {
+      const risk = new Map();
+      for (const a of m.alerts)
+        if (a.id && a.level === 'danger') {
+          if (!risk.has(a.id)) risk.set(a.id, []);
+          risk.get(a.id).push(a.message);
+        }
+      for (const st of m.students) {
+        const person = m.people.get(st.id);
+        const include = (detail) =>
+          add(st.name, course + ' · ' + detail, 'cardFromDashboard:' + s.id + ':' + st.id, 'Ficha');
+        if (which === 0)
+          include([st.commission, st.division, st.situation || 'Activo'].filter(Boolean).join(' · '));
+        if (which === 4 && risk.has(st.id)) include(risk.get(st.id).join(' / '));
+        if (which === 5) for (const title of person.pending) include(title);
+        if (which === 6) {
+          for (const title of person.missing) include('Obligatoria · ' + title);
+          if (person.gap)
+            for (const r of m.records)
+              if (!r.attendance[st.id] && activeOn(st, r.date)) include('Lista · ' + formatDate(r.date));
+        }
+      }
+    }
+  }
+  return rows;
+}
+function showBreakdown(stats, which, label) {
+  const root = $('#summaryDetail'),
+    rows = dashboardBreakdown(stats, which);
+  const pageSize = 50;
+  function display(offset) {
+    const page = rows.slice(offset, offset + pageSize);
+    root.hidden = false;
+    root.innerHTML = `<div class="section-head"><h3>Detalle · ${label} (${rows.length})</h3><button type="button" class="btn ghost" id="closeDetail">Cerrar detalle</button></div>
+      ${page.map((r) => `<div class="item"><div class="grow"><b>${esc(r.title)}</b><div class="meta">${esc(r.detail || '')}</div></div>${btn(r.button, r.action)}</div>`).join('') || '<p>Sin registros para los filtros elegidos.</p>'}
+      ${rows.length > pageSize ? `<div class="actions"><button type="button" class="btn ghost" id="prevDetail" ${offset ? '' : 'disabled'}>Anterior</button>${offset + 1} a ${offset + page.length} de ${rows.length}<button class="btn ghost" type="button" id="nextDetail" ${offset + page.length >= rows.length ? 'disabled' : ''}>Siguiente</button></div>` : ''}`;
+    $('#closeDetail').onclick = () => {
+      root.hidden = true;
+      root.replaceChildren();
+      $('[data-summary="' + which + '"]').focus();
+    };
+    if (rows.length > pageSize) {
+      $('#prevDetail').onclick = () => display(offset - pageSize);
+      $('#nextDetail').onclick = () => display(offset + pageSize);
+    }
+    root.focus();
+    root.scrollIntoView({ block: 'start' });
+  }
+  display(0);
+}
+function periodOptions(d, subjects) {
+  const org = new Map(d.institutions.map((i) => [i.id, i.name]));
+  const options = [];
+  const years = [...new Set(subjects.map((s) => s.start.slice(0, 4)))].sort();
+  for (const y of years) {
+    const group = subjects.filter((s) => s.start.startsWith(y));
+    options.push({ id: 'year-' + y, label: 'Ciclo ' + y, group });
+    for (const term of ['1', '2']) {
+      const part = group.filter((s) => s.regime !== 'Anual' && s.semester?.startsWith(term));
+      if (part.length)
+        options.push({
+          id: 'term-' + y + '-' + term,
+          label: y + ' · ' + term + '.º cuatrimestre',
+          group: part,
+        });
+    }
+    for (const s of group)
+      options.push({
+        id: 'subject-' + s.id,
+        label: [y, s.name, s.career, s.division, s.commission, org.get(s.institutionId)]
+          .filter(Boolean)
+          .join(' · '),
+        group: [s],
+      });
+  }
+  return options;
+}
+function periodFigures(d, subjects) {
+  const values = {
+    courses: subjects.length,
+    count: 0,
+    sessions: 0,
+    classes: 0,
+    left: 0,
+    critical: 0,
+    pending: 0,
+    hours: 0,
+    planned: 0,
+    attendanceCount: 0,
+    gradeCount: 0,
+  };
+  let attendance = 0,
+    score = 0;
+  const scales = new Set();
+  for (const s of subjects) {
+    const x = summarise(d, s);
+    values.count += x.count;
+    values.sessions += x.m.records.length;
+    values.classes += x.p.classes.length;
+    values.left += x.left;
+    values.critical += x.risk;
+    values.pending += x.recovery;
+    values.planned += x.p.planned;
+    values.hours += x.p.actual;
+    for (const p of x.m.people.values()) {
+      if (Number.isFinite(p.pct)) {
+        attendance += p.pct;
+        values.attendanceCount++;
+      }
+      if (Number.isFinite(p.average)) {
+        score += p.average;
+        values.gradeCount++;
+        scales.add(scaleMax(s));
+      }
+    }
+  }
+  values.leftRate = values.count ? (100 * values.left) / values.count : null;
+  values.attendance = values.attendanceCount ? attendance / values.attendanceCount : null;
+  values.scale = scales.size === 1 ? [...scales][0] : null;
+  values.score = values.gradeCount && values.scale ? score / values.gradeCount : null;
+  return values;
+}
+function comparePeriods(d, subjects, course, scope, back) {
+  const options = periodOptions(d, subjects);
+  const groups = new Map(options.map((o) => [o.id, o]));
+  const labels = options.map((o) => [o.id, o.label]);
+  const years = options.filter((o) => o.id.startsWith('year-'));
+  const current = groups.get('subject-' + course) || years.at(-1);
+  const distinct = (o) =>
+    o.group.length !== current.group.length || o.group.some((s, i) => s.id !== current.group[i].id);
+  const other = [...years].reverse().find(distinct) || options.find(distinct);
+  const backBtn = '<button type="button" class="btn ghost" id="backDashboard">← Tablero</button>';
+  setView(
+    backBtn +
+      `<h2>Comparar períodos</h2><p>${esc(scope)}</p>
+    <p class="meta">Los ciclos agrupan cursadas por año de inicio, incluidas las archivadas. Cada cuatrimestre agrupa las materias declaradas para ese período. Seleccioná dos cursos o conjuntos distintos.</p>
+    <div class="row wrap">${selectGroup('periodA', 'Referencia (A)', labels, other?.id)}${selectGroup('periodB', 'Comparar con (B)', labels, current?.id)}</div>
+    <div id="periodResults" aria-live="polite"></div>`,
+  );
+  $('#backDashboard').onclick = back;
+  const a = $('[name=periodA]'),
+    b = $('[name=periodB]'),
+    root = $('#periodResults');
+  function render() {
+    const left = groups.get(a.value),
+      right = groups.get(b.value);
+    if (
+      !left ||
+      !right ||
+      (left.group.length === right.group.length &&
+        left.group.every((s, i) => s.id === right.group[i].id))
+    ) {
+      root.innerHTML =
+        '<p class="notice">Elegí dos grupos de materias distintos. Para comparar hacen falta al menos dos cursadas.</p>';
+      return;
+    }
+    const x = periodFigures(d, left.group),
+      y = periodFigures(d, right.group);
+    const metricsList = [
+      ['courses', 'Materias'],
+      ['count', 'Inscripciones'],
+      ['classes', 'Clases en el libro'],
+      ['sessions', 'Listas tomadas'],
+      ['attendanceCount', 'Con asistencia registrada'],
+      ['attendance', 'Asistencia media', '%'],
+      ['gradeCount', 'Con promedio'],
+      ['score', 'Promedio ponderado medio'],
+      ['pending', 'Recuperatorios pendientes'],
+      ['critical', 'Con alertas críticas'],
+      ['left', 'Bajas y abandonos'],
+      ['leftRate', 'Tasa de bajas y abandonos', '%'],
+      ['planned', 'Horas cátedra previstas'],
+      ['hours', 'Horas cátedra registradas'],
+    ];
+    const readable = (n) => rounded(n).toLocaleString('es-AR');
+    const table = [['Indicador', left.label, right.label, 'Diferencia B − A', 'Unidad de diferencia']];
+    const draw = (n, unit, scale) => {
+      if (n === null) return '—';
+      const v = readable(n) + (unit || '') + (scale ? ' / ' + readable(scale) : '');
+      return v + (unit ? `<progress value="${n}" max="100" aria-hidden="true"></progress>` : '');
+    };
+    const scaleText = (value) =>
+      value.scale ? '0 a ' + value.scale : value.gradeCount ? 'varias escalas' : 'sin notas';
+    const scaleComparison = scaleText(x) + ' (A) y ' + scaleText(y) + ' (B)';
+    const rows = metricsList
+      .map(([key, title, unit]) => {
+        const v = x[key],
+          w = y[key],
+          isScore = key === 'score';
+        const diff =
+          v === null || w === null || (isScore && x.scale !== y.scale) ? null : rounded(w - v);
+        const change =
+          diff === null ? '—' : (diff > 0 ? '+' : '') + readable(diff) + (unit ? ' pp' : '');
+        table.push([
+          title + (unit ? ' (%)' : ''),
+          v === null ? '' : rounded(v),
+          w === null ? '' : rounded(w),
+          diff ?? '',
+          unit ? 'Puntos porcentuales' : isScore ? 'Puntos de nota' : 'Unidades',
+        ]);
+        return `<tr><th scope="row">${title}</th><td>${draw(v, unit, isScore && x.scale)}</td><td>${draw(w, unit, isScore && y.scale)}</td><td>${change}</td></tr>`;
+      })
+      .join('');
+    const note =
+      'Cada inscripción con datos pesa una vez. Las diferencias porcentuales se indican en puntos porcentuales (pp). El guion indica datos insuficientes o escalas incompatibles. Las tasas describen inscripciones, sin identificar trayectorias individuales.';
+    root.innerHTML = `<div class="actions"><button type="button" class="btn primary" id="periodExport">Excel comparativo</button>${btn('Imprimir / PDF', 'print')}</div>
+      <p><b>A</b> · ${esc(left.label)}<br><b>B</b> · ${esc(right.label)}</p>
+      <div class="ad-grid-scroll"><table class="ad-grid period-table"><thead><tr><th>Indicador</th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p>Escalas de notas · ${esc(scaleComparison)}</p><p class="meta">${note}</p>`;
+    $('#periodExport').onclick = () =>
+      writeReport('AulaDoc-comparacion', {
+        Comparación: table,
+        Alcance: [
+          ['Criterio', 'Detalle'],
+          ['Filtros', scope],
+          ['Escalas', scaleComparison],
+          ['Lectura', note],
+        ],
+      });
+  }
+  a.onchange = b.onchange = render;
+  render();
 }

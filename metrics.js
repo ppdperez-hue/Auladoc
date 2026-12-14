@@ -7,6 +7,7 @@ function defaultRules(s) {
     gradeCritical: 4,
     late: 1,
     justified: 0,
+    attendanceBasis: 'course',
     pass: 6,
     promotion: 8,
     minGrades: 1,
@@ -47,7 +48,8 @@ function gradeStats(grades, tests, rules) {
   const values = new Map(grades.map((g) => [g.eval, g.value])),
     pending = [],
     missing = [],
-    failed = [];
+    failed = [],
+    effective = [];
   let total = 0,
     weight = 0,
     count = 0,
@@ -64,6 +66,7 @@ function gradeStats(grades, tests, rules) {
       rules.recovery === 'replace' && scores.length
         ? scores.at(-1)
         : Math.max(original ?? -1, ...scores);
+    effective.push({ name: test.name, value: v, hasRecovery: !!scores.length });
     if (v < rules.pass && recoveries.length && !scores.length) pending.push(test.name);
     if (test.required && v < rules.pass) failed.push(test.name);
     if ((test.practical || /^(TP\b|Trabajo Práctico)/i.test(test.name)) && v >= rules.pass) passedTP++;
@@ -77,6 +80,7 @@ function gradeStats(grades, tests, rules) {
   const avg = weight ? total / weight : null;
   return {
     pending,
+    effective,
     missing,
     failed,
     count,
@@ -87,6 +91,11 @@ function gradeStats(grades, tests, rules) {
         : avg,
     simple: grades.length ? grades.reduce((n, g) => n + g.value, 0) / grades.length : null,
   };
+}
+function absenceBudget(planned, n, credit, minimum) {
+  const margin = Math.max(0, Math.floor((planned * (100 - minimum)) / 100 - (n - credit) + 1e-8));
+  const slots = Math.max(0, planned - n);
+  return { margin, slots, remaining: Math.min(slots, margin) };
 }
 function metrics(d, s) {
   const students = d.students.filter((x) => x.subjectId === s.id),
@@ -101,18 +110,30 @@ function metrics(d, s) {
     if (!byStudent.has(g.studentId)) byStudent.set(g.studentId, []);
     byStudent.get(g.studentId).push(g);
   }
-  const estimated = countScheduledClasses(s.start, s.end, s.weekdays, excludedDates(s, d));
+  const exclusions = excludedDates(s, d);
+  const estimated = countScheduledClasses(s.start, s.end, s.weekdays, exclusions);
+  const byStart = new Map([[s.start, estimated]]);
   const allowed = Math.floor((estimated * (100 - s.minAttendance)) / 100);
   const alerts = [],
     people = new Map();
   for (const st of students) {
     const counts = { P: 0, A: 0, J: 0, T: 0 },
       list = byStudent.get(st.id) || [];
+    const start =
+      rules.attendanceBasis === 'enrollment' && st.enrolled > s.start ? st.enrolled : s.start;
+    if (!byStart.has(start))
+      byStart.set(start, countScheduledClasses(start, s.end, s.weekdays, exclusions));
+    const planned = byStart.get(start);
+    let prior = 0;
     let streak = 0,
       maxStreak = 0,
       expected = 0;
     for (const row of records) {
       const v = row.attendance[st.id];
+      if (start > s.start && row.date < start) {
+        if (v) prior++;
+        continue;
+      }
       if (!v && !activeOn(st, row.date)) continue;
       expected++;
       if (v) counts[v]++;
@@ -123,10 +144,7 @@ function metrics(d, s) {
       n = P + A + J + T,
       credit = P + T * rules.late + J * rules.justified;
     const pct = n ? (100 * credit) / n : null,
-      remaining = Math.max(
-        0,
-        Math.floor((estimated * (100 - s.minAttendance)) / 100 - (n - credit) + 1e-8),
-      );
+      { remaining, margin, slots } = absenceBudget(planned, n, credit, s.minAttendance);
     const g = gradeStats(list, tests, rules),
       gap = expected - n;
     const note = (message, level = 'warn') =>
@@ -138,19 +156,30 @@ function metrics(d, s) {
       );
     else if (n && pct < s.minAttendance + rules.attendanceWarningMargin)
       note('Asistencia ' + pctLabel(pct) + ' cerca del mínimo.');
-    if (rules.remaining && n && estimated && remaining <= 1)
+    if (rules.remaining && n && slots > 0 && margin <= 1)
       note(remaining ? 'Última falta estimada disponible.' : 'Sin faltas estimadas disponibles.');
     if (rules.incomplete && gap) note('Asistencia sin completar en ' + gap + ' clase(s).');
     if (maxStreak >= rules.consecutiveAbsences)
       note('Registra ' + maxStreak + ' ausencias consecutivas.');
-    for (const item of list)
+    const settled = new Set();
+    for (const item of g.effective) {
+      if (item.hasRecovery) {
+        settled.add(item.name);
+        if (item.value >= rules.pass)
+          for (const t of tests) if (t.parent === item.name) settled.add(t.name);
+      }
       if (item.value < rules.gradeWarning)
         note(
-          item.eval + ' · ' + item.value + ' por debajo del umbral.',
+          item.name +
+            (item.hasRecovery ? ' (con recuperatorio)' : '') +
+            ' · ' +
+            item.value +
+            ' por debajo del umbral.',
           item.value < rules.gradeCritical ? 'danger' : 'warn',
         );
+    }
     for (const mark of st.marks || [])
-      if (['Desaprobado', 'Ausente', 'Pendiente'].includes(mark.status))
+      if (!settled.has(mark.name) && ['Desaprobado', 'Ausente', 'Pendiente'].includes(mark.status))
         note(mark.name + ' · ' + mark.status);
     if (rules.pending && g.pending.length) note('Recuperatorio pendiente de ' + g.pending.join(', '));
     if (rules.incomplete && (g.missing.length || g.count < rules.minGrades))
@@ -165,7 +194,7 @@ function metrics(d, s) {
         status = 'Revisar calificaciones';
       else status = g.average >= rules.promotion ? 'Posible promoción' : 'Posible regularidad';
     }
-    people.set(st.id, { ...counts, n, pct, remaining, gap, ...g, grades: list, status });
+    people.set(st.id, { ...counts, n, pct, remaining, planned, prior, gap, ...g, grades: list, status });
   }
   if (rules.incomplete)
     for (const x of d.topics.filter(

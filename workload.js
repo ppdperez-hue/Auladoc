@@ -227,7 +227,7 @@ function agendaRange() {
       const date = shiftDay(start, i);
       const list = [
         ...d.events
-          .filter((x) => x.date === date)
+          .filter((x) => eventCovers(x, date))
           .map((x) => [x.time, x.title, x.cancel ? 'Sin cursado' : x.type, 'eventEdit:' + x.id]),
         ...d.holidays
           .filter((x) => x.date === date)
@@ -310,11 +310,21 @@ function exportWork(k) {
     ];
   if (k === 'events')
     sheets.Agenda = [
-      ['Evento', 'Fecha', 'Hora', 'Tipo', 'Suspensión', 'Observaciones'],
-      ...d.events.map((x) => [x.title, x.date, x.time, x.type, x.cancel ? 'Sí' : 'No', x.notes]),
-      ...d.holidays.map((h) => [h.reason, h.date, '', 'Excepción', 'Sí', course(h)]),
+      ['Evento', 'Fecha', 'Hora', 'Tipo', 'Suspensión', 'Observaciones', 'Hasta inclusive'],
+      ...d.events.map((x) => [
+        x.title,
+        x.date,
+        x.time,
+        x.type,
+        x.cancel ? 'Sí' : 'No',
+        x.notes,
+        x.recessEnd || '',
+      ]),
+      ...d.holidays.map((h) => [h.reason, h.date, '', 'Excepción', 'Sí', course(h), '']),
     ];
-  if (k === 'units')
+  if (k === 'units') {
+    const s = subject(),
+      excluded = excludedDates(s, d);
     sheets.Planificación = [
       [
         'Unidad',
@@ -325,17 +335,31 @@ function exportWork(k) {
         'Horas dictadas',
         'Fecha objetivo',
         'Estado',
+        'Inicio previsto',
+        'Horas previstas hasta ayer',
+        'Horas registradas hasta hoy',
+        'Diferencia pendiente (h)',
+        'Aviso',
       ],
-      ...moduleRows('units').map((x) => [
-        x.title,
-        x.content,
-        x.activities,
-        x.assessments,
-        x.hours,
-        d.topics.filter((t) => t.unitId === x.id).reduce((n, t) => n + (t.hours || 0), 0),
-        x.due,
-        x.status,
-      ]),
+      ...moduleRows('units').map((x) => {
+        const pace = unitPace(d, s, x, today(), excluded);
+        return [
+          x.title,
+          x.content,
+          x.activities,
+          x.assessments,
+          x.hours,
+          d.topics.filter((t) => t.unitId === x.id).reduce((n, t) => n + (t.hours || 0), 0),
+          x.due,
+          x.status,
+          x.plannedStart || '',
+          pace.expected ?? '',
+          pace.recorded,
+          pace.gap ?? '',
+          pace.warning,
+        ];
+      }),
     ];
+  }
   writeReport('AulaDoc-' + k, sheets);
 }

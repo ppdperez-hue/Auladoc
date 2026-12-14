@@ -214,6 +214,14 @@ async function routeExtra(action, args, d) {
     case 'restoreFile':
       $('#btnRestore').click();
       break;
+    case 'cardFromDashboard':
+      openSubjectById(id);
+      studentCard(args[1]);
+      break;
+    case 'bookFromDashboard':
+      openSubjectById(id);
+      topicsView('history');
+      break;
     case 'goSubject':
       openSubjectById(id);
       subjectView();

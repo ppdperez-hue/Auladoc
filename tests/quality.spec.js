@@ -169,9 +169,15 @@ test('menú completo y regreso al inicio', async ({ page: p }) => {
     ['archive:trash', 'Papelera'],
     ['archive:history', 'Historial'],
   ]) {
-    await act(p, action);
+    const fromMenu = async (id) => {
+      const button = p.locator('#menu [data-action="' + id + '"]');
+      if (!(await button.isVisible())) await p.locator('#menuToggle').click();
+      await button.click();
+      await expect(p.locator('#menuToggle')).toHaveAttribute('aria-expanded', 'false');
+    };
+    await fromMenu(action);
     await expect(p.locator('#appView')).toContainText(new RegExp(text, 'i'));
-    await act(p, 'home');
+    await fromMenu('home');
     await expect(p.locator('h1')).toBeVisible();
   }
 });

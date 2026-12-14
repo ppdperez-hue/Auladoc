@@ -1,7 +1,7 @@
 # AulaDoc · Informe de consolidación v0.7.0 RC2
 
 **Fecha de corte** · 14 de diciembre de 2026  
-**Resultado** · Candidata funcional para pruebas con datos ficticios en [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070). La rama de producción conserva [v0.6.8.9](https://github.com/ppdperez-hue/Auladoc/commit/3d8107f8120794a9fa94e5fd35589602d024ce52). No se realizó un despliegue.
+**Resultado** · Candidata funcional para pruebas con datos ficticios en [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070). La rama de producción conserva [v0.6.8.9](https://github.com/ppdperez-hue/Auladoc/commit/3d8107f8120794a9fa94e5fd35589602d024ce52). La copia de ensayo es privada y está separada de producción.
 
 [Manual e instalación](manual.md) · [Pruebas físicas](pruebas-manuales.md) · [Matriz de 600 requisitos](registro-maestro.md) · [Arquitectura y reversión](arquitectura.md) · [Protección de datos](seguridad.md) · [Piloto institucional](sync-design.md)
 
@@ -11,15 +11,15 @@ Es posible probar el circuito docente completo con una base local de ejemplo, in
 
 | Estado del registro | Cantidad |
 | --- | ---: |
-| Implementado y verificado en el alcance indicado | 509 |
-| Implementado pendiente de prueba física | 10 |
-| Pendiente de implementación o de completar la evidencia | 57 |
+| Implementado y verificado en el alcance indicado | 518 |
+| Implementado pendiente de prueba física | 11 |
+| Pendiente de implementación o de completar la evidencia | 47 |
 | Bloqueado por una dependencia externa | 19 |
 | Postergado justificadamente | 5 |
 | No aplicable | 0 |
 | **Total** | **600** |
 
-Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. No equivale a 509 pruebas independientes ni mide un porcentaje de aptitud para publicar. Las 91 filas restantes identifican qué falta. Los antecedentes H01 a H05 se conservan fuera del total.
+Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. Las 518 filas verificadas incluyen controles de distinto alcance y no representan una tasa de aptitud para publicar. Las otras 82 indican trabajo o validación pendiente. Los antecedentes H01 a H05 se conservan fuera del total.
 
 ## 2. Punto de partida y recuperación
 
@@ -50,8 +50,11 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [d541a77](https://github.com/ppdperez-hue/Auladoc/commit/d541a77c08a3a585befd8fa8aa40dcde0dd66e3e) | 112 casos locales superados. La [ejecución remota](https://github.com/ppdperez-hue/Auladoc/actions/runs/49208172648) falló al iniciar Firefox en el contenedor. Se corrigió el directorio de usuario sin omitir ese motor. |
 | [e5f4b2c](https://github.com/ppdperez-hue/Auladoc/commit/e5f4b2cf11b7f4a6d75b0c5516ba1acec6e63616) | [120 de 120](https://github.com/ppdperez-hue/Auladoc/actions/runs/49208639505) en cuatro perfiles. |
 | [fccb6cc](https://github.com/ppdperez-hue/Auladoc/commit/fccb6cc5c1bb5c3b6dfdb30e12cc37c10fd916e8) | [164 de 164](https://github.com/ppdperez-hue/Auladoc/actions/runs/49210298593). Se reproducen también localmente. |
-| [7015315](https://github.com/ppdperez-hue/Auladoc/commit/70153150f0adc4d3365e573d7323d4a576ee89db) | [196 pruebas de navegador y 10 de Node aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49257972260). Esta revisión contiene el código de la aplicación y del piloto utilizado para la entrega. |
-| Documentación y cobertura adicional | Se agregaron cuatro recorridos de catálogo que pasaron inicialmente en Chromium. El conjunto final incluye 53 escenarios de navegador en cuatro perfiles y 10 controles de Node. Verificar el resultado de la revisión exacta en [Actions de dev-v070](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
+| [7015315](https://github.com/ppdperez-hue/Auladoc/commit/70153150f0adc4d3365e573d7323d4a576ee89db) | [196 pruebas de navegador y 10 de Node aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49257972260). Primera línea de referencia del piloto y la aplicación dividida en módulos. |
+| Documentación y cobertura adicional | Se agregaron cuatro recorridos de catálogo que pasaron inicialmente en Chromium. Esa revisión incluía 53 escenarios de navegador en cuatro perfiles y 10 controles de Node. |
+| [d3fda44](https://github.com/ppdperez-hue/Auladoc/commit/d3fda44444520470026372f98bf3d48a97b2b624) | [227 de 232 en navegadores](https://github.com/ppdperez-hue/Auladoc/actions/runs/49271512817). El aviso de exportación quedaba oculto y en WebKit la guía podía sustituir el botón durante la pulsación. |
+| [cc09201](https://github.com/ppdperez-hue/Auladoc/commit/cc09201f0b49292f8cc80577f0e396b8de5528af) | [232 pruebas de navegador y 10 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49351191960). Se conserva el aviso del formulario abierto y se actualiza el estado sin reemplazar el control. |
+| Continuación de RC2 | 71 escenarios de navegador en cuatro perfiles y 11 casos de Node configurados. Consultar el resultado del commit exacto en [Actions de dev-v070](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
 
@@ -77,7 +80,21 @@ Con el mismo padrón ficticio de 200 alumnos y 60 listas se midió la llamada de
 
 Se ejecutó axe-core con reglas WCAG A y AA sobre pantallas principales y se realizó un recorrido ampliado en Chromium móvil emulado. Se revisaron capturas de escritorio y celular. No se detectaron infracciones en las verificaciones automáticas seleccionadas. Las pruebas con teclado físico, lector, brillo, orientación y texto ampliado siguen siendo necesarias.
 
-## 5. Condiciones para avanzar
+## 5. Continuación del trabajo sobre la RC2
+
+Se revisaron los cambios ya persistidos en la rama y las fallas de la última ejecución. La verificación local de las nuevas funciones se hizo con alumnos ficticios en Chromium, Firefox, WebKit y Chromium móvil simulado. Para reproducirla, ejecutar `npm test` en el entorno indicado en el README. Cada revisión debe superar además su propia ejecución remota.
+
+| Requisitos | Cómo se comprobó |
+| --- | --- |
+| 149 y 357 | `academic.spec.js` compara ficha, estadísticas y datos de exportación. Se conserva el resultado anterior del recuperatorio, se agrupan avisos por evaluación y se admite calcular desde la fecha de alta. `core.test.mjs` contrasta el margen de faltas con la enumeración de asistencias futuras posibles. |
+| 157 y 303 | `followup.spec.js` prueba teclado, selección por esquinas, ceros y campos vacíos. `exchange.spec.js` prueba direcciones Excel en filas y matrices, bloqueo antes de guardar y corrección en la vista previa. Se mantiene el caso de 233 válidas y siete errores. |
+| 215 y 245 | `calendar-range.spec.js` comprueba un receso por materia, el bloqueo sobre registros previos, la edición y eliminación, el fin exclusivo de ICS y la lectura real de los Excel de agenda y planificación. Simula una unidad de 8 horas con un faltante de 1,5 horas a la fecha de corte. |
+| 340, 341 y 378 | `dashboard.spec.js` comprueba los ocho indicadores y sus filtros, el salto a una ficha, ciclos archivados, diferencias porcentuales y lectura del Excel comparativo. Se omite la diferencia de calificación si las escalas difieren. |
+| 555 | `quality.spec.js` y `pwa.spec.js` prueban el menú y la solicitud de instalación simulada. El resultado del diálogo nativo requiere el dispositivo. |
+
+El historial y los datos permanecen locales. Continúan pendientes el traslado entre padrones, las trayectorias entre años, las sesiones múltiples por fecha, la sincronización real, las cuentas institucionales y la validación física. Las evaluaciones en línea permanecen pausadas.
+
+## 6. Condiciones para avanzar
 
 1. Probar los pasos del [protocolo físico](pruebas-manuales.md) con una copia ficticia. Registrar equipo, versión del navegador y resultado. Una pérdida, fuga de datos o fallo de recuperación impide promover la revisión.
 2. Cerrar los pendientes del [registro](registro-maestro.md) según su riesgo. Priorizar integridad de históricos y cierres, datos de varios años, prorrateos, conciliación entre libro y lista, variantes de importación y protección de publicación.

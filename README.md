@@ -2,6 +2,8 @@
 
 Aplicación de gestión docente para PC y celular. La rama [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070) contiene la candidata para pruebas. [El sitio habitual](https://ppdperez-hue.github.io/Auladoc/) conserva v0.6.8.9. La versión 1.0 sigue pendiente de validación.
 
+La actualización de RC2 incluye selección y copiado de bloques, referencias de celdas en importaciones, asistencia desde la inscripción como opción, recesos por intervalo, avance por horas y comparación de ciclos en el tablero. Consultá el [detalle de verificación](docs/informe.md) y el [resultado de la rama](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070).
+
 ## Probar en cinco minutos
 
 1. Descargá el [ZIP de desarrollo](https://github.com/ppdperez-hue/Auladoc/archive/refs/heads/dev-v070.zip) y extraelo. Para reproducir una auditoría elegí el ZIP del commit concreto.

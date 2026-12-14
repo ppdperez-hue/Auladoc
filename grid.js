@@ -1,4 +1,131 @@
 'use strict';
+// Los límites son coordenadas de la vista filtrada. No copiar cabeceras ni identificadores.
+function gridSelection(form) {
+  const mode = $('#gridSelect', form),
+    copy = $('#gridCopy', form);
+  const label = $('#gridRange', form),
+    manual = $('#gridText', form);
+  let start,
+    end,
+    marked = [];
+  const rows = () => $$('tbody tr', form);
+  const point = (cell) => [cell.parentElement.sectionRowIndex, cell.cellIndex];
+  function clear() {
+    for (const row of marked) for (const cell of row) cell.classList.remove('grid-picked');
+    start = end = null;
+    marked = [];
+    label.textContent = '';
+    copy.disabled = true;
+    manual.value = '';
+    manual.hidden = true;
+    mode.setAttribute('aria-pressed', 'false');
+    mode.textContent = 'Seleccionar bloque';
+    form.classList.remove('grid-selecting');
+  }
+  function choose(cell, extend = false) {
+    const table = rows();
+    const anchor = extend && start ? start : cell;
+    clear();
+    start = anchor;
+    end = cell;
+    const [y, x] = point(start),
+      [r, c] = point(end);
+    marked = table
+      .slice(Math.min(y, r), Math.max(y, r) + 1)
+      .map((tr) => Array.from(tr.cells).slice(Math.min(x, c), Math.max(x, c) + 1));
+    for (const row of marked) for (const td of row) td.classList.add('grid-picked');
+    copy.disabled = false;
+    mode.textContent = 'Cancelar selección';
+    label.textContent = 'Selección de ' + marked.length + ' × ' + marked[0].length + ' celdas.';
+  }
+  function textBlock() {
+    return marked
+      .map((row) => row.map((td) => td.querySelector('input,select').value).join('\t'))
+      .join('\n');
+  }
+  function selecting() {
+    form.classList.add('grid-selecting');
+    mode.setAttribute('aria-pressed', 'true');
+    mode.textContent = 'Cancelar selección';
+  }
+  mode.onclick = () => {
+    const cancel = form.classList.contains('grid-selecting') || marked.length;
+    clear();
+    if (!cancel) {
+      selecting();
+      label.textContent = 'Elegí la primera esquina y después la opuesta.';
+    }
+  };
+  function corner(cell) {
+    const first = !start;
+    choose(cell, !first);
+    if (first) {
+      selecting();
+      label.textContent = 'Elegí la esquina opuesta. Podés repetir la misma celda.';
+    }
+  }
+  form.addEventListener('click', (e) => {
+    const cell = e.target.closest('td');
+    if (!cell) return;
+    if (form.classList.contains('grid-selecting')) {
+      e.preventDefault();
+      corner(cell);
+    } else if (marked.length) clear();
+  });
+  form.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape') {
+        clear();
+        return;
+      }
+      const cell = e.target.closest('td');
+      if (!cell) return;
+      if (form.classList.contains('grid-selecting') && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        corner(cell);
+        return;
+      }
+      if (e.shiftKey && !e.altKey && e.key.startsWith('Arrow')) {
+        e.preventDefault();
+        const [y, x] = point(cell);
+        const next =
+          rows()[y + Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')]?.cells[
+            x + Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')
+          ];
+        if (next?.tagName !== 'TD') return;
+        if (!start || cell !== end) choose(cell);
+        choose(next, true);
+        next.querySelector('input,select').focus();
+      }
+    },
+    true,
+  );
+  form.addEventListener('copy', (e) => {
+    if (!marked.length || !e.target.closest('td') || !e.clipboardData) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', textBlock());
+    label.textContent = 'Bloque copiado.';
+  });
+  copy.onclick = async () => {
+    if (!marked.length) return;
+    const block = textBlock(),
+      range = marked;
+    try {
+      await navigator.clipboard.writeText(block);
+      if (range === marked) label.textContent = 'Bloque copiado.';
+    } catch {
+      if (range !== marked) return;
+      manual.hidden = false;
+      manual.value = block;
+      manual.focus();
+      manual.select();
+      label.textContent = 'Usá la opción Copiar del dispositivo sobre el texto seleccionado.';
+    }
+  };
+  return clear;
+}
 // One draft covers all pages of a matrix. Only mounted cells participate in a paste.
 function academicGrid(kind) {
   const sid = ctx.subjectId,
@@ -34,11 +161,16 @@ function academicGrid(kind) {
       `<h2>Grilla de ${isGrade ? 'calificaciones' : 'asistencia'}</h2>
  <p>Pegá un bloque dentro de la página visible. Enter baja, Mayús + Enter sube y Alt + flechas cambia de celda. Las celdas vacías conservan el valor anterior.</p>
  <div class="field"><label>Buscar alumno por nombre, DNI o legajo</label><input type="search" id="gridSearch"></div>
- <form id="academicGrid"><div id="paging" class="actions"></div><div class="ad-grid-scroll"></div>
+ <form id="academicGrid"><div id="paging" class="actions"></div>
+ <div class="actions"><button type="button" class="btn ghost" id="gridSelect" aria-pressed="false">Seleccionar bloque</button><button type="button" class="btn ghost" id="gridCopy" disabled>Copiar bloque</button></div>
+ <p class="meta">Marcá dos esquinas o usá Mayús y las flechas. Esc cancela la selección.</p>
+ <div id="gridRange" role="status"></div><textarea id="gridText" aria-label="Texto para copiar" hidden readonly></textarea>
+ <div class="ad-grid-scroll"></div>
  <p id="gridChanges" role="status"></p><button class="btn primary" type="submit">Guardar cambios</button></form>`,
   );
   const form = $('#academicGrid'),
     search = $('#gridSearch');
+  const clearSelection = gridSelection(form);
   function read() {
     if (!form.reportValidity()) return false;
     for (const [coord, v] of new FormData(form)) {
@@ -50,6 +182,7 @@ function academicGrid(kind) {
     return true;
   }
   function draw() {
+    clearSelection();
     const q = studentNorm(search.value),
       filtered = roster.filter((r) => !q || r.label.includes(q));
     const part = filtered.slice(row, row + rowSize),

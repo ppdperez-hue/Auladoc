@@ -1044,6 +1044,16 @@ textarea::placeholder {
 .ad-grid-scroll {
   border-radius: 12px;
 }
+.grid-selecting .ad-grid td { cursor: crosshair; }
+.grid-selecting .ad-grid td :is(select,input) { pointer-events:none; }
+.ad-grid .grid-picked, .ad-grid .grid-picked :is(select,input),
+#gridSelect[aria-pressed="true"] {
+  background:#d7f5ee;
+  box-shadow:inset 0 0 0 2px #075e5b;
+  color:#143b39;
+}
+#gridRange:not(:empty) {font-weight:600;margin:.75rem 0}
+#gridText {min-height:6rem;width:100%;white-space:pre}
 .ad-grid thead th {
   background: #e1efef;
 }
@@ -1283,6 +1293,22 @@ progress {
 }
 .date-picker:focus-visible {
   outline: 3px solid #075e5b;
+}
+.period-table td {
+  min-width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.period-table progress {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  min-width: 60px;
+  height: .85rem;
+  accent-color: var(--primary);
+}
+#summaryDetail, #followTasks {
+  scroll-margin-top: 90px;
 }
 @media print {
   .app {

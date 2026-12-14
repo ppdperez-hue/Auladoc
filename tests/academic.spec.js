@@ -293,3 +293,78 @@ test('agenda, tareas, exportación de evento ICS y horario anual sin cruces fals
   await act(p, 'home');
   await expect(p.getByText('Mesa modificada')).toBeVisible();
 });
+
+test('inscripción tardía opcional, fracciones y suspensión conservan la lista original y coinciden en ficha y Excel', async ({
+  page: p,
+}) => {
+  const d = fixture();
+  Object.assign(d.subjects[0], { end: '2025-03-31', weekdays: [1], minAttendance: 50 });
+  d.students[0].enrolled = '2025-03-10';
+  d.holidays = [{ id: 'h', subjectId: 's', date: '2025-03-17', reason: 'Asueto' }];
+  d.attendance = [
+    { id: 'a1', subjectId: 's', date: '2025-03-03', attendance: { a: 'A', b: 'P' } },
+    { id: 'a2', subjectId: 's', date: '2025-03-10', attendance: { a: 'J', b: 'P' } },
+    { id: 'a3', subjectId: 's', date: '2025-03-24', attendance: { a: 'T', b: 'P' } },
+  ];
+  await enter(p, d);
+  const statsNow = () =>
+    p.evaluate(() => {
+      const d = db(),
+        s = subject(),
+        m = metrics(d, s);
+      return [
+        m.people.get('a'),
+        m.people.get('b'),
+        reportSheets(d, [s], ['summary'])['Resumen académico'][1],
+      ];
+    });
+  expect((await statsNow())[0]).toMatchObject({ n: 3, planned: 4, remaining: 0, prior: 0 });
+  await act(p, 'rules');
+  await field(p, 'attendanceBasis').selectOption('enrollment');
+  await field(p, 'late').selectOption('0.5');
+  await field(p, 'justified').selectOption('1');
+  await submit(p, '#rulesForm');
+  const [a, b, excel] = await statsNow();
+  expect(a).toMatchObject({ pct: 75, remaining: 1, planned: 3, n: 2, prior: 1 });
+  expect(b).toMatchObject({ pct: 100, remaining: 1, planned: 4, n: 3, prior: 0 });
+  expect(excel[11]).toBe(75);
+  expect(excel.slice(-3)).toEqual([3, 1, 1]);
+  await act(p, 'attendance');
+  await act(p, 'attendanceSummary');
+  await expect(p.locator('#appView')).toContainText('3 clases previstas · 1 falta estimada restante');
+  await act(p, 'studentCard:a');
+  await expect(p.locator('#studentReport')).toContainText('75%');
+  await expect(p.locator('#studentReport')).toContainText('fuera del cálculo');
+  expect((await data(p)).attendance).toEqual(d.attendance);
+});
+test('una alerta de nota por grupo y conservación del historial al resolver un recuperatorio', async ({
+  page: p,
+}) => {
+  const d = fixture();
+  d.grades = [
+    { id: 'g1', subjectId: 's', studentId: 'a', eval: 'Parcial 1', value: 0 },
+    { id: 'g2', subjectId: 's', studentId: 'a', eval: 'Recuperatorio 1', value: 9 },
+    { id: 'g3', subjectId: 's', studentId: 'b', eval: 'Parcial 1', value: 2 },
+    { id: 'g4', subjectId: 's', studentId: 'b', eval: 'Recuperatorio 1', value: 5 },
+    { id: 'g5', subjectId: 's', studentId: 'a', eval: 'Recuperatorio 2', value: 6 },
+  ];
+  d.students[0].marks = [{ name: 'Parcial 2', status: 'Ausente' }];
+  await enter(p, d);
+  await act(p, 'allAlerts');
+  await expect(p.locator('#appView')).not.toContainText('Alfa, Ana');
+  await expect(p.locator('#appView')).toContainText('Parcial 1 (con recuperatorio) · 5');
+  await expect(p.locator('#appView').getByText(/por debajo del umbral/)).toHaveCount(1);
+  expect(
+    await p.evaluate(() => {
+      const d = db();
+      d.subjects[0].alertRules = { recovery: 'replace' };
+      d.grades[0].value = 8;
+      d.grades[1].value = 1;
+      return metrics(d, d.subjects[0])
+        .alerts.filter((a) => a.level === 'danger' && a.id === 'a')
+        .map((a) => a.message);
+    }),
+  ).toEqual(['Parcial 1 (con recuperatorio) · 1 por debajo del umbral.']);
+  expect((await data(p)).grades).toEqual(d.grades);
+  expect((await data(p)).students[0].marks).toEqual(d.students[0].marks);
+});

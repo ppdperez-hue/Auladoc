@@ -198,3 +198,54 @@ test('libro desde planilla y Excel general con las ocho hojas', async ({ page: p
     'Resumen académico',
   ]);
 });
+
+test('errores de filas individuales señalan la celda original al corregir filas y columnas vacías', async ({
+  page: p,
+}) => {
+  await enter(p);
+  await act(p, 'grades');
+  const file = await makeExcel(p, [
+    [],
+    [],
+    [null, null, 'Nota', null, 'DNI', null, 'Evaluación'],
+    [],
+    [null, null, '0', null, '00123', null, 'Parcial 1'],
+    [],
+    [null, null, '11', null, '00456', null, 'Parcial 1'],
+    [null, null, '8', null, '00000', null, 'TP'],
+  ]);
+  await importSheet(p, 'grades', file);
+  const form = p.locator('#modalForm');
+  await expect(form).toContainText('Celda Excel C7: Nota inválida');
+  await expect(form).toContainText('Celda Excel E8: Alumno no encontrado');
+  await submit(p);
+  expect((await data(p)).grades).toEqual([]);
+  await p.locator('#rowEditor summary').click();
+  await field(p, 'review2').fill('6');
+  await p.locator('#applyRow').click();
+  await expect(form).not.toContainText('Celda Excel C7');
+  await expect(form).toContainText('Celda Excel E8');
+  await p.locator('#rowEditor summary').click();
+  await field(p, 'review0').fill('00456');
+  await p.locator('#applyRow').click();
+  await submit(p);
+  expect((await data(p)).grades.map((x) => x.value)).toEqual([0, 6, 8]);
+});
+test('errores matriciales distinguen la celda de identidad de la celda de asistencia', async ({
+  page: p,
+}) => {
+  await enter(p);
+  await act(p, 'attendance');
+  const file = await makeExcel(p, [
+    [],
+    [null, 'DNI', null, '03/03/2025'],
+    [],
+    [null, '999', null, 'T'],
+    [null, '00123', null, 'X'],
+  ]);
+  await importSheet(p, 'attendance', file);
+  await expect(p.locator('#modalForm')).toContainText('Celda Excel B4: Alumno no encontrado');
+  await expect(p.locator('#modalForm')).toContainText('Celda Excel D5: Estado no admitido');
+  await submit(p);
+  expect((await data(p)).attendance).toEqual([]);
+});

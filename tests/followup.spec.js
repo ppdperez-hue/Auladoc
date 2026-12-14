@@ -178,3 +178,58 @@ test('institución, sedes, horario generado y reapertura de la materia', async (
   await act(p, 'archiveSubject:s');
   expect((await data(p)).subjects[0].archived).toBe(false);
 });
+
+test('copiar rectángulo de notas con cero y huecos desde teclado, sin copiar identidades', async ({
+  page: p,
+}) => {
+  await enter(p);
+  await act(p, 'grades');
+  await act(p, 'gradesGrid');
+  await field(p, '0_0').fill('0');
+  await field(p, '1_0').fill('7');
+  await field(p, '1_1').fill('8.5');
+  await field(p, '0_0').focus();
+  await p.keyboard.press('Shift+ArrowRight');
+  await p.keyboard.press('Shift+ArrowDown');
+  await expect(p.locator('.grid-picked')).toHaveCount(4);
+  const txt = await field(p, '1_1').evaluate((el) => {
+    const event = new Event('copy', { bubbles: true, cancelable: true });
+    let payload;
+    Object.defineProperty(event, 'clipboardData', {
+      value: { setData: (type, t) => (payload = [type, t]) },
+    });
+    el.dispatchEvent(event);
+    return payload;
+  });
+  expect(txt).toEqual(['text/plain', '0\t\n7\t8.5']);
+  await p.keyboard.press('Escape');
+  await expect(p.locator('#gridCopy')).toBeDisabled();
+  expect((await data(p)).grades).toHaveLength(0);
+  await submit(p, '#academicGrid');
+  expect((await data(p)).grades.map((g) => g.value)).toEqual([0, 7, 8.5]);
+});
+test('copiar asistencia por dos esquinas sin permiso de portapapeles y limpiar al filtrar', async ({
+  page: p,
+}) => {
+  const d = fixture();
+  d.attendance = [
+    { id: 'r', date: '2025-03-03', subjectId: 's', attendance: { a: 'T', b: 'A' } },
+    { id: 'r2', date: '2025-03-04', subjectId: 's', attendance: { a: 'J', b: 'P' } },
+  ];
+  await enter(p, d);
+  await act(p, 'attendance');
+  await act(p, 'attendanceGrid');
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }),
+  );
+  await p.locator('#gridSelect').click();
+  const cell = (n) => p.locator('.ad-grid tbody td').nth(n);
+  await cell(3).click();
+  await cell(0).click();
+  await p.locator('#gridCopy').click();
+  await expect(p.locator('#gridText')).toHaveValue('T\tJ\nA\tP');
+  await p.locator('#gridSearch').fill('Alfa');
+  await expect(p.locator('#gridCopy')).toBeDisabled();
+  await expect(p.locator('#gridText')).toBeHidden();
+  expect((await data(p)).attendance).toEqual(d.attendance);
+});

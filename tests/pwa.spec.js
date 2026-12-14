@@ -137,3 +137,36 @@ test('un archivo ausente impide confirmar el modo sin conexión', async ({ page:
   expect(removed).toBe(true);
   expect(await p.evaluate(() => checkOfflineFiles())).toBe(false);
 });
+
+test('menú de actualización, recuperación, ayuda offline y solicitud de instalación simulada', async ({
+  page: p,
+}) => {
+  await open(p);
+  await ready(p);
+  const menu = p.locator('#menu');
+  const go = async (selector) => {
+    if (!(await menu.locator(selector).isVisible())) await p.locator('#menuToggle').click();
+    await menu.locator(selector).click();
+  };
+  await expect(menu.locator('button:not([data-action]),a')).toHaveCount(3);
+  await go('#checkVersion');
+  await expect(p.locator('.snackbar')).toContainText('No se encontraron cambios');
+  // Se prueba el manejo de una decisión del usuario, sin instalar en la máquina de CI.
+  await p.evaluate(() => {
+    window.promptRequests = 0;
+    const e = new Event('beforeinstallprompt', { cancelable: true });
+    e.prompt = async () => {
+      window.promptRequests++;
+    };
+    e.userChoice = Promise.resolve({ outcome: 'dismissed' });
+    window.dispatchEvent(e);
+  });
+  await expect(p.locator('#install')).toHaveText('Instalar AulaDoc');
+  await go('#install');
+  expect(await p.evaluate(() => window.promptRequests)).toEqual(1);
+  await go('#install');
+  await expect(p.locator('#workerState')).toContainText('Disponible sin conexión', { timeout: 9000 });
+  await p.locator('#closeModal').click();
+  await go('a[href="rescate.html"]');
+  await expect(p.locator('h1')).toHaveText('Recuperar la aplicación');
+});

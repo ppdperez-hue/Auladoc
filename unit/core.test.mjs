@@ -142,3 +142,19 @@ test('Código de un uso, sesión revocada y orígenes separados', async () => {
     p.close();
   }
 });
+
+test('el margen admite solo ausencias completas compatibles con la asistencia mínima y las clases restantes', () => {
+  // Oráculo independiente. Probar cada cantidad de faltas futuras y suponer asistencia al resto.
+  for (const planned of [0, 1, 3, 10, 21, 100])
+    for (const minimum of [0, 50, 66.67, 75, 80, 100]) {
+      for (let n = 0; n <= planned + 1; n++)
+        for (let credit = 0; credit <= n; credit += 0.5) {
+          let expected = 0;
+          for (let absent = 1; absent <= planned - n; absent++) {
+            const final = credit + planned - n - absent;
+            if (final * 100 >= planned * minimum) expected = absent;
+          }
+          assert.equal(core.absenceBudget(planned, n, credit, minimum).remaining, expected);
+        }
+    }
+});

@@ -214,6 +214,9 @@ function reportSheets(d, subs, kinds) {
           'Promedio ponderado',
           'Orientación',
           'Condición informada',
+          'Clases previstas',
+          'Faltas estimadas restantes',
+          'Registros previos excluidos',
         ],
         st.map((x) => {
           const z = stats(x);
@@ -229,6 +232,9 @@ function reportSheets(d, subs, kinds) {
             summary.people.get(x.id).average == null ? '' : rounded(summary.people.get(x.id).average),
             summary.people.get(x.id).status,
             x.condition || '',
+            summary.people.get(x.id).planned,
+            summary.people.get(x.id).remaining,
+            summary.people.get(x.id).prior,
           ];
         }),
       );
@@ -517,7 +523,7 @@ function guessHeader(k, rows) {
   });
   return best + 1;
 }
-function matrixGradeRows(h, rows, id, cols) {
+function matrixGradeRows(h, rows, id, cols, headerRow = 1) {
   return rows.flatMap((r) =>
     cols.flatMap((j) => {
       const v = String(r[j] ?? '').trim();
@@ -525,7 +531,11 @@ function matrixGradeRows(h, rows, id, cols) {
         ? []
         : [
             Object.assign([String(r[id] ?? '').trim(), String(h[j] ?? '').trim(), v], {
-              sourceCell: importColumn(j) + r.sourceRow,
+              sourceCells: [
+                importColumn(id) + r.sourceRow,
+                importColumn(j) + headerRow,
+                importColumn(j) + r.sourceRow,
+              ],
             }),
           ];
     }),
@@ -570,7 +580,7 @@ function matrixAttendanceDate(v, year) {
   const d = new Date(iso + 'T00:00:00Z');
   return iso && Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === iso ? iso : '';
 }
-function matrixAttendanceRows(h, rows, id, cols, year, codes) {
+function matrixAttendanceRows(h, rows, id, cols, year, codes, headerRow = 1) {
   return rows.flatMap((r, i) =>
     cols.flatMap((j) => {
       const v = String(r[j] ?? '')
@@ -578,11 +588,12 @@ function matrixAttendanceRows(h, rows, id, cols, year, codes) {
         .toUpperCase();
       if (!v || /^[-–—]+$/.test(v)) return [];
       const state = Object.prototype.hasOwnProperty.call(codes, v) ? codes[v] : v;
+      const row = r.sourceRow ?? i + 2;
       return state === 'skip'
         ? []
         : [
             Object.assign([matrixAttendanceDate(h[j], year), String(r[id] ?? '').trim(), state], {
-              sourceCell: importColumn(j) + (r.sourceRow ?? i + 2),
+              sourceCells: [importColumn(j) + headerRow, importColumn(id) + row, importColumn(j) + row],
             }),
           ];
     }),
@@ -619,7 +630,8 @@ function tableImport(k) {
       defval: '',
       raw: false,
       blankrows: true,
-      range: 0,
+      // Conservar columnas y filas vacías incluso antes del primer dato de la hoja.
+      range: { s: { r: 0, c: 0 }, e: range.e },
     });
     for (const key of Object.keys(sh)) {
       const c = sh[key];
@@ -734,6 +746,7 @@ function tableImport(k) {
             .filter((r) => sidCol < 0 || String(r[sidCol]) === sid),
           id,
           cols,
+          offset + 1,
         );
         if (!mapped.length) return toast('No hay notas para importar');
         tablePreview(k, sid, mapped);
@@ -804,6 +817,7 @@ function tableImport(k) {
           cols,
           y,
           codes,
+          offset + 1,
         );
         if (!mapped.length) return toast('No hay asistencias para importar');
         tablePreview(k, sid, mapped);
@@ -867,10 +881,8 @@ function tableImport(k) {
             Object.assign(
               ix.map((i) => (i < 0 ? '' : String(r[i] ?? '').trim())),
               {
-                sourceCell: ix
-                  .map((i) => (i < 0 ? '' : importColumn(i) + r.sourceRow))
-                  .filter(Boolean)
-                  .join(', '),
+                sourceRow: r.sourceRow,
+                sourceCells: ix.map((i) => (i < 0 ? '' : importColumn(i) + r.sourceRow)),
               },
             ),
           );
@@ -960,7 +972,7 @@ function tablePreview(k, sid, rows, update = false) {
     },
     date = (v) => {
       const x = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : dmyToISO(v);
-      return x && new Date(x + 'T00:00:00Z').toISOString().slice(0, 10) === x ? x : null;
+      return validDate(x) ? x : null;
     };
   let added = 0,
     skipped = 0,
@@ -968,11 +980,20 @@ function tablePreview(k, sid, rows, update = false) {
   const affected = new Set(),
     firstErrors = [];
   rows.forEach((r, i) => {
+    const reject = (message, ...fields) => {
+      const cells = fields.map((j) => r.sourceCells?.[j]).filter(Boolean);
+      const source = cells.length
+        ? 'Celda Excel ' + cells.join(', ')
+        : r.sourceRow
+          ? 'Fila Excel ' + r.sourceRow
+          : '';
+      throw Object.assign(Error(message), { source });
+    };
     try {
       let x = { id: uid(k), subjectId: sid },
         dup = false;
       if (k === 'students') {
-        if (!r[0]) throw Error('Nombre vacío');
+        if (!r[0]) reject('Nombre vacío', 0, 2, 3);
         Object.assign(x, {
           name: r[0],
           legajo: r[1],
@@ -992,9 +1013,9 @@ function tablePreview(k, sid, rows, update = false) {
             (x.dni && y.dni && x.dni !== y.dni) ||
             (x.legajo && y.legajo && x.legajo !== y.legajo)
           )
-            throw Error('Conflicto entre DNI y legajo');
+            reject('Conflicto entre DNI y legajo', 4, 1);
           if (update && ((x.dni && x.dni === y.dni) || (x.legajo && x.legajo === y.legajo))) {
-            if (affected.has(y.id)) throw Error('Dos filas intentan modificar al mismo alumno');
+            if (affected.has(y.id)) reject('Dos filas intentan modificar al mismo alumno', 4, 1);
             affected.add(y.id);
             for (const field of importStudentKeys) if (x[field]) y[field] = x[field];
             updated++;
@@ -1004,14 +1025,15 @@ function tablePreview(k, sid, rows, update = false) {
       } else if (k === 'grades') {
         const id = find(r[0]),
           v = Number(r[2].replace(',', '.'));
-        if (!id || !r[1] || !r[2] || !Number.isFinite(v) || v < 0 || v > maxScore)
-          throw Error('Alumno, evaluación o nota inválida');
+        if (!id) reject('Alumno no encontrado o ambiguo', 0);
+        if (!r[1]) reject('Falta la evaluación', 1);
+        if (!r[2] || !Number.isFinite(v) || v < 0 || v > maxScore) reject('Nota inválida', 2);
         Object.assign(x, { studentId: id, eval: r[1], value: v });
         const prior = d.grades.find(
           (y) => y.subjectId === sid && y.studentId === id && y.eval === x.eval,
         );
         if (prior && prior.value !== v)
-          throw Error('La nota difiere de la existente. Revisá y corregí en la grilla.');
+          reject('La nota difiere de la existente. Revisá y corregí en la grilla.', 2);
         dup = !!prior;
         if (!dup) {
           const pupil = st.find((x) => x.id === id);
@@ -1020,28 +1042,25 @@ function tablePreview(k, sid, rows, update = false) {
       } else if (k === 'topics') {
         const dt = date(r[0]),
           n = Number(r[1]);
-        if (
-          !dt ||
-          !Number.isInteger(n) ||
-          n < 1 ||
-          !r[2] ||
-          (r[5] && !(Number(r[5].replace(',', '.')) >= 0))
-        )
-          throw Error('Fecha, clase o contenido inválido');
+        if (!dt) reject('Fecha inválida', 0);
+        if (!Number.isInteger(n) || n < 1) reject('Número de clase inválido', 1);
+        if (!r[2]) reject('Falta el contenido', 2);
+        const hours = r[5] ? Number(r[5].replace(',', '.')) : null;
+        if (hours !== null && (!Number.isFinite(hours) || hours < 0)) reject('Horas inválidas', 5);
         if (
           excludedDates(
             d.subjects.find((s) => s.id === sid),
             d,
           ).includes(dt)
         )
-          throw Error('Clase suspendida');
+          reject('Clase suspendida', 0);
         Object.assign(x, {
           date: dt,
           number: n,
           content: r[2],
           activities: r[3],
           unitId: d.units.find((u) => u.subjectId === sid && u.title === r[4])?.id || '',
-          hours: r[5] ? Number(r[5].replace(',', '.')) : null,
+          hours,
           modality: r[6] || '',
           resources: r[7] || '',
         });
@@ -1050,21 +1069,21 @@ function tablePreview(k, sid, rows, update = false) {
         const dt = date(r[0]),
           id = find(r[1]),
           v = r[2].toUpperCase();
-        if (!dt || dt > today()) throw Error('Fecha inválida o futura: ' + r[0]);
-        if (!id) throw Error('Alumno no encontrado o ambiguo: ' + r[1]);
+        if (!dt || dt > today()) reject('Fecha inválida o futura · ' + r[0], 0);
+        if (!id) reject('Alumno no encontrado o ambiguo · ' + r[1], 1);
         if (!['P', 'A', 'J', 'T'].includes(v))
-          throw Error('Estado no admitido: ' + v + ' (elegí su equivalencia al volver)');
+          reject('Estado no admitido · ' + v + ' (elegí su equivalencia al volver)', 2);
         if (
           excludedDates(
             d.subjects.find((s) => s.id === sid),
             d,
           ).includes(dt)
         )
-          throw Error('Clase suspendida');
+          reject('Clase suspendida', 0);
         const old = d.attendance.find((y) => y.subjectId === sid && y.date === dt);
         if (old) {
           if (old.attendance[id] !== undefined && old.attendance[id] !== v)
-            throw Error('El estado difiere del registrado. Revisá la grilla.');
+            reject('El estado difiere del registrado. Revisá la grilla.', 2);
           if (old.attendance[id] !== undefined) skipped++;
           else {
             old.attendance[id] = v;
@@ -1085,7 +1104,7 @@ function tablePreview(k, sid, rows, update = false) {
         'Fila de revisión ' +
           (i + 1) +
           ' · ' +
-          (r.sourceCell ? 'Celda Excel ' + r.sourceCell : 'Registro ' + (i + 1)) +
+          (e.source || 'Registro ' + (i + 1)) +
           ': ' +
           e.message +
           (k === 'attendance' ? ' · Fecha ' + r[0] + ' · Alumno ' + r[1] : ''),
@@ -1176,10 +1195,16 @@ function reviewEditor(k, sid, rows, update, start) {
     const row = rows[Number(index.value) - 1];
     $('#cells').innerHTML = row
       ? '<p>' +
-        esc(row.sourceCell || 'Fila pegada') +
+        esc(row.sourceCells?.filter(Boolean).join(' · ') || 'Fila pegada') +
         '</p>' +
         importFields(k)
-          .map((v, j) => inputGroup('review' + j, v, row[j]))
+          .map((v, j) =>
+            inputGroup(
+              'review' + j,
+              v + (row.sourceCells?.[j] ? ' · ' + row.sourceCells[j] : ''),
+              row[j],
+            ),
+          )
           .join('') +
         (k === 'students'
           ? '<button class="btn ghost" type="button" id="splitName">Separar por la primera coma</button>'
