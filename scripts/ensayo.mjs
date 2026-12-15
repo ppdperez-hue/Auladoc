@@ -48,6 +48,8 @@ export function buildTrial(destination) {
         .replace('</body>', '<script src="ensayo.js"></script>\n</body>');
       assert(html.includes('id="ensayo"') && html.includes('Pruebas RC2'));
       bytes = html;
+      // Mismo origen y datos. Permite abrir el ensayo aunque falle la portada en caché.
+      writeFileSync(resolve(out, 'acceso.html'), html);
     }
     // Aislar también el almacenamiento en un puerto de pruebas reutilizado.
     if (path.endsWith('.js') && !path.startsWith('vendor/'))
@@ -62,7 +64,7 @@ export function buildTrial(destination) {
   }
   sw = sw.replace(pattern, "const VERSION = '" + hash.digest('hex').slice(0, 20) + "';");
   writeFileSync(resolve(out, 'sw.js'), sw);
-  return list;
+  return [...list, 'acceso.html'];
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   console.log('Recursos de prueba preparados', buildTrial(process.argv[2]).length);

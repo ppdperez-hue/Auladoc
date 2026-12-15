@@ -226,3 +226,23 @@ test('cierre total, arranque del navegador sin servidor y lectura completa del p
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('la entrada alternativa conserva los datos de ensayo entre rutas y sin servidor', async ({
+  page: p,
+  trial,
+}) => {
+  await open(p, null, undefined, trial.url + 'acceso.html');
+  const panel = p.locator('#ensayo');
+  await expect(panel).toContainText('Listo para usar sin conexión', { timeout: 15000 });
+  await qa(p, 'seed').click();
+  await expect(panel).toContainText('Instalá AulaDoc Pruebas');
+  const before = await data(p);
+  expect(before.students).toHaveLength(2);
+  trial.stop();
+  for (const path of ['', 'acceso', 'acceso.html?volver=1', 'index.html']) {
+    await p.goto(trial.url + path);
+    await expect(panel).toContainText('Instalá AulaDoc Pruebas');
+    expect(await data(p)).toEqual(before);
+    expect(await p.evaluate(() => checkOfflineFiles())).toBe(true);
+  }
+});

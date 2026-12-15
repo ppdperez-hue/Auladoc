@@ -112,7 +112,9 @@ function checkOfflineFiles() {
     controlled = true;
   });
   function inspect() {
-    waiting = reg.waiting && navigator.serviceWorker.controller ? reg.waiting : null;
+    // Firefox puede abrir una ruta redirigida sin controlador en esta pestaña,
+    // aun cuando otra pestaña mantiene activa la versión anterior.
+    waiting = reg.active ? reg.waiting : null;
     render();
   }
   function watch() {

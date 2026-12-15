@@ -6,6 +6,8 @@ El objetivo es decidir si la candidata puede pasar a una prueba con información
 
 Usá el enlace privado de **AulaDoc Pruebas**. Si la pantalla dice únicamente **AulaDoc** y no ves **Pruebas RC2 · Solo datos ficticios**, no cargues nada. Evitá el modo incógnito. No se necesitan permisos de Google, acceso al USB ni una lista de alumnos real.
 
+**Si aparece ERR_FAILED al volver a abrir**. Usá el mismo navegador con conexión y la sesión de la cuenta propietaria. Abrí la dirección del ensayo con `/acceso.html` al final. Si aparece **Actualizar AulaDoc**, terminá los formularios abiertos, volvé al inicio y aceptá la actualización con respaldo. Si la app abre, usá **Backup** antes de seguir. Volvé a abrir la dirección inicial dos veces y comprobá el ejemplo. No borres los datos del sitio, no desinstales y no cambies los permisos. La copia HTML descargada tiene su propio almacenamiento.
+
 1. En el celular, abrí el enlace con conexión en Chrome o en Safari para iPhone. Tocá **Empezar prueba**. Se crea la escuela del ejemplo en una base vacía con tres listas, una suspensión, el parcial con 0 y el recuperatorio con 8.
 2. Intentá instalar la app y abrir **AulaDoc QA** desde su icono. Si solo podés elegir **Seguir en el navegador**, anotá que la instalación sigue pendiente. Si falta el aviso **Listo para usar sin conexión**, conservá la conexión y copiá el resultado del paso.
 3. Cuando lo indique la guía, activá el modo avión y apagá el wifi. Entrá en **Abrir lista del 31/03**. Seleccioná **T** para Ana y dejá **P** para Bruno. Guardá. Esperá **Lista guardada sin conexión**.

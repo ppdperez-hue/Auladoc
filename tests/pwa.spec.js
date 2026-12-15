@@ -1,4 +1,5 @@
 import { test, expect, open, act, data, field, submit, disconnect } from './base.js';
+import { localServer } from '../scripts/serve.mjs';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 async function ready(p) {
@@ -62,7 +63,8 @@ test('recarga y escritura sin red, incluso con subruta y parámetros', async ({
 test('actualización espera, exige cerrar formulario, copia y conserva la base', async ({ page: p }) => {
   let version = 'a';
   const server = createServer((req, res) => {
-    const name = req.url === '/' ? 'index.html' : req.url.slice(1);
+    if (req.url === '/acceso.html') return res.writeHead(301, { Location: '/acceso' }).end();
+    const name = ['/', '/acceso'].includes(req.url) ? 'index.html' : req.url.slice(1);
     if (!/^[a-z0-9./-]+$/.test(name) || name.includes('..')) return res.writeHead(404).end();
     try {
       let file = readFileSync(name);
@@ -99,6 +101,11 @@ test('actualización espera, exige cerrar formulario, copia y conserva la base',
     });
     const b = p.locator('#connectStatus button');
     await expect(b).toBeVisible({ timeout: 9000 });
+    // En Firefox la segunda pestaña puede quedar sin controlador tras la redirección.
+    const second = await p.context().newPage();
+    await second.goto(new URL('acceso.html', p.url()).href);
+    await expect(second.locator('#connectStatus button')).toHaveText('Actualizar AulaDoc');
+    await second.close();
     await b.click();
     await expect(field(p, 'name')).toHaveValue('Conservar');
     await submit(p, '#institutionForm');
@@ -169,4 +176,50 @@ test('menú de actualización, recuperación, ayuda offline y solicitud de insta
   await p.locator('#closeModal').click();
   await go('a[href="rescate.html"]');
   await expect(p.locator('h1')).toHaveText('Recuperar la aplicación');
+});
+
+test('las direcciones sin extensión permiten reabrir, rescatar y volver sin servidor', async ({
+  page: p,
+}) => {
+  const app = localServer();
+  const server = createServer((req, res) => {
+    if (['/Auladoc/index.html', '/Auladoc/redirigir-inicio'].includes(req.url))
+      return res.writeHead(308, { Location: '/Auladoc/' }).end();
+    if (req.url === '/Auladoc/rescate.html')
+      return res.writeHead(301, { Location: '/Auladoc/rescate' }).end();
+    if (req.url === '/Auladoc/rescate') req.url += '.html';
+    app.emit('request', req, res);
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const root = 'http://127.0.0.1:' + server.address().port + '/Auladoc/';
+  try {
+    await open(p, null, undefined, root);
+    await ready(p);
+    expect(await p.evaluate(() => checkOfflineFiles())).toBe(true);
+    await p.reload();
+    await expect(p.locator('body')).toHaveAttribute('data-ready', 'true');
+    // Reproducir una entrada antigua guardada con redirección, como al revertir versión.
+    const legacy = await p.evaluate(async () => {
+      const key = (await caches.keys()).find((x) => x.startsWith('auladoc-070:'));
+      if (!key) return false; // WebKit también admite el paquete alternativo de IndexedDB.
+      const cache = await caches.open(key);
+      const url = new URL('index.html', location.href);
+      const resp = await fetch('redirigir-inicio');
+      if (resp.redirected) await cache.put(url, resp);
+      return resp.redirected;
+    });
+    if (await p.evaluate(async () => (await caches.keys()).some((k) => k.startsWith('auladoc-070:'))))
+      expect(legacy).toBe(true);
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+  await p.goto(root + '?volver=1');
+  await expect(p.locator('body')).toHaveAttribute('data-ready', 'true');
+  for (const path of ['rescate', 'rescate.html']) {
+    await p.goto(root + path);
+    await expect(p.locator('h1')).toHaveText('Recuperar la aplicación');
+    await p.getByRole('link', { name: 'Abrir AulaDoc' }).click();
+    await expect(p.locator('body')).toHaveAttribute('data-ready', 'true');
+  }
 });

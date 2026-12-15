@@ -1,5 +1,5 @@
 "use strict";
-const VERSION = '890686d2c636b5d5423b';
+const VERSION = '3c2cb83a4fadfcdd6f39';
 const CORE = ['./rescate.html','./rescate.js','./index.html','./app.css','./app.js','./academic.js','./teaching.js','./recovery.js','./metrics.js','./agenda.js','./exchange.js','./selective.js','./school.js','./assessment.js','./workload.js','./dashboard.js','./grid.js','./cycles.js','./interface.js','./storage.js','./pwa.js','./manifest.webmanifest','./icons/app.svg','./icons/app-192.png','./icons/app-512.png','./vendor/xlsx.full.min.js'];
 const scope = self.registration.scope;
 const prefix = 'auladoc-070:' + scope + ':',
@@ -7,6 +7,14 @@ const prefix = 'auladoc-070:' + scope + ':',
 const resources = new Set(CORE.map((key) => new URL(key, scope).href));
 const choice = new URL('./__build', scope).href;
 const entry = new URL('./index.html', scope).href;
+const routes = new Map([
+  [scope, entry],
+  [new URL('./rescate', scope).href, new URL('./rescate.html', scope).href],
+]);
+// La puerta alternativa del ensayo queda fuera del alcance de los workers anteriores.
+if (CORE.includes('./ensayo.js')) {
+  for (const path of ['./acceso', './acceso.html']) routes.set(new URL(path, scope).href, entry);
+}
 
 // Solo recursos estáticos de CORE. Esta base nunca contiene registros docentes.
 async function filesDB(mode, operation) {
@@ -30,8 +38,21 @@ async function filesDB(mode, operation) {
 
 function usable(response, url) {
   if (!response?.ok) return false;
+  if (response.redirected && routes.get(response.url) !== url) return false;
   const type = response.headers.get('content-type') || '';
   return url.endsWith('.html') ? type.includes('text/html') : !type.includes('text/html');
+}
+// Una navegación no admite una Response que ya siguió una redirección.
+// El cuerpo que entrega fetch ya está descomprimido. Conservamos CSP y tipo.
+function direct(response) {
+  if (!response.redirected) return response;
+  const headers = new Headers(response.headers);
+  for (const key of ['content-encoding', 'content-length', 'transfer-encoding']) headers.delete(key);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 async function complete(cache) {
   const results = await Promise.all(
@@ -54,7 +75,11 @@ const intact = (bundle) => [...resources].every((url) => bundle?.files.get(url)?
 async function install() {
   try {
     const cache = await caches.open(name);
-    await cache.addAll([...resources].map((url) => new Request(url, { cache: 'reload' })));
+    await cache.addAll([...resources].map((url) => new Request(url, { cache: 'reload', mode: 'same-origin' })));
+    for (const url of new Set(routes.values())) {
+      const saved = await cache.match(url);
+      if (saved?.redirected && usable(saved, url)) await cache.put(url, direct(saved));
+    }
     if (await complete(cache)) return;
   } catch {}
   // Algunos perfiles WebKit resuelven addAll sin que se pueda leer una sola entrada.
@@ -173,19 +198,25 @@ self.addEventListener('fetch', (event) => {
   const u = new URL(event.request.url);
   u.search = '';
   u.hash = '';
-  if (u.href === scope) u.pathname += 'index.html';
-  if (!resources.has(u.href)) return;
+  const url = routes.get(u.href) || u.href;
+  if (!resources.has(url)) return;
   event.respondWith(
     (async () => {
-      const state = await (selection ??= builds().catch(() => ({})));
-      const rescue = /\/rescate\.(html|js)$/.test(u.pathname);
-      const cache = rescue ? state.rescue : state.cache;
-      const hit = cache
-        ? await cache.match(u.href)
-        : fromBundle(rescue ? state.latest : state.bundle, u.href);
-      if (hit) return hit;
+      let cache;
+      try {
+        const state = await (selection ??= builds());
+        const rescue = /\/rescate\.(html|js)$/.test(url);
+        cache = rescue ? state.rescue : state.cache;
+        const hit = cache
+          ? await cache.match(url)
+          : fromBundle(rescue ? state.latest : state.bundle, url);
+        // Las copias de reversión pueden proceder de la versión sin corregir.
+        if (usable(hit, url)) return direct(hit);
+      } catch {
+        selection = undefined;
+      }
       const response = await fetch(event.request);
-      if (cache && usable(response, u.href)) await cache.put(u.href, response.clone()).catch(() => {});
+      if (cache && usable(response, url)) await cache.put(url, direct(response.clone())).catch(() => {});
       return response;
     })(),
   );

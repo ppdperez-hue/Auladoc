@@ -1,6 +1,6 @@
 # AulaDoc · Informe de consolidación v0.7.0 RC2
 
-**Fecha de corte** · 14 de diciembre de 2026  
+**Fecha de corte** · 15 de diciembre de 2026
 **Resultado** · Candidata funcional para pruebas con datos ficticios en [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070). La rama de producción conserva [v0.6.8.9](https://github.com/ppdperez-hue/Auladoc/commit/3d8107f8120794a9fa94e5fd35589602d024ce52). La copia de ensayo es privada y está separada de producción.
 
 [Manual e instalación](manual.md) · [Pruebas físicas](pruebas-manuales.md) · [Matriz de 600 requisitos](registro-maestro.md) · [Arquitectura y reversión](arquitectura.md) · [Protección de datos](seguridad.md) · [Piloto institucional](sync-design.md)
@@ -55,11 +55,14 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [d3fda44](https://github.com/ppdperez-hue/Auladoc/commit/d3fda44444520470026372f98bf3d48a97b2b624) | [227 de 232 en navegadores](https://github.com/ppdperez-hue/Auladoc/actions/runs/49271512817). El aviso de exportación quedaba oculto y en WebKit la guía podía sustituir el botón durante la pulsación. |
 | [cc09201](https://github.com/ppdperez-hue/Auladoc/commit/cc09201f0b49292f8cc80577f0e396b8de5528af) | [232 pruebas de navegador y 10 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49351191960). Se conserva el aviso del formulario abierto y se actualiza el estado sin reemplazar el control. |
 | [9852f8d](https://github.com/ppdperez-hue/Auladoc/commit/9852f8d9e2de1c73af8a047123da4886cda0ef55) | [284 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49354447129). En el ensayo físico se detectó la compresión del tablero en vertical. |
-| RC2 · Tablero en celular | 73 escenarios en cuatro perfiles y 11 controles de Node configurados. [Resultado por revisión](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). Queda pendiente la comprobación en el teléfono después de la corrección. |
+| [4ed9eba](https://github.com/ppdperez-hue/Auladoc/commit/4ed9ebab4b5ca121d48dc782383292d030c77684) · Tablero en celular | [292 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49449570639). La comprobación física sigue abierta. |
+| RC2 · Reapertura | 44 pruebas específicas de PWA y ensayo aprobadas localmente en cuatro perfiles. En tres motores se verificó además la transición desde 4ed9eba, con respaldo previo, reversión y vuelta a la nueva versión sin servidor. Los datos sintéticos coincidieron en cada etapa. |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
 
 ### Qué problemas se comprobaron
+
+La prueba con redirecciones del servidor de `index.html` a la portada y de `rescate.html` a `rescate` reprodujo el fallo en la segunda carga de Chromium y WebKit aunque el control de archivos daba positivo. Ahora se reconstituyen únicamente las respuestas redirigidas a las rutas previstas, incluso al volver a una caché anterior. El ensayo agrega la entrada alternativa `acceso.html` en el mismo origen. En Firefox, una pestaña redirigida sin controlador propio ocultaba el botón de actualización. Se comprueba la versión activa del registro. Se mantienen la confirmación, el bloqueo con formularios abiertos y el respaldo local. Queda por confirmar la reapertura desde el icono de un teléfono físico.
 
 | Riesgo o defecto | Prueba y resultado |
 | --- | --- |
