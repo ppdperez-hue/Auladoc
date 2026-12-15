@@ -126,7 +126,92 @@ function gridSelection(form) {
   };
   return clear;
 }
-// One draft covers all pages of a matrix. Only mounted cells participate in a paste.
+// La cabecera y el nombre permanecen fijos. Al retroceder con el teclado, el
+// navegador por sí solo puede dejar la celda activa debajo de uno de ellos.
+function gridViewport(form) {
+  const box = $('.ad-grid-scroll', form);
+  const bar = $('#gridMove', form);
+  const prev = $('#gridLeft', form);
+  const next = $('#gridRight', form);
+  const label = $('#gridPosition', form);
+  function columns() {
+    const heads = [...box.querySelectorAll('thead th')];
+    const first = heads.shift()?.getBoundingClientRect().right;
+    const right = box.getBoundingClientRect().left + box.clientWidth;
+    return { heads, first, right };
+  }
+  function refresh() {
+    bar.hidden = box.scrollWidth <= box.clientWidth + 1;
+    if (bar.hidden) return;
+    const { heads, first, right } = columns();
+    const shown = heads.flatMap((h, i) => {
+      const r = h.getBoundingClientRect();
+      return r.right > first + 1 && r.left < right - 1 ? [i + 1] : [];
+    });
+    const start = shown[0];
+    const end = shown.at(-1);
+    label.textContent =
+      (start === end ? 'Columna ' + start : 'Columnas ' + start + '–' + end) + ' de ' + heads.length;
+    prev.disabled = box.scrollLeft < 1;
+    next.disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
+  }
+  // Reservar espacio para columnas enteras, incluso si la barra vertical
+  // consume parte del ancho. No se cambian ni desmontan los campos editados.
+  function fit() {
+    const table = box.querySelector('table');
+    if (table && box.clientWidth) {
+      const corner = table.tHead.rows[0].cells[0];
+      const count = table.tHead.rows[0].cells.length - 1;
+      const roster = box.clientWidth < 580 ? 110 : 166;
+      const free = box.clientWidth - roster;
+      const minimum = table.classList.contains('grid-dates') ? 112 : 162;
+      const visible = Math.max(1, Math.min(count, Math.floor(free / minimum)));
+      corner.style.width = roster + 'px';
+      table.style.width = roster + Math.max(minimum, free / visible) * count + 'px';
+    }
+    refresh();
+  }
+  function move(back) {
+    const { heads, first, right } = columns();
+    const target = back
+      ? heads.reverse().find((h) => h.getBoundingClientRect().left < first - 1)
+      : heads.find((h) => h.getBoundingClientRect().right > right + 1);
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    // Avanzar también dentro de una columna excepcionalmente ancha.
+    const step = Math.max(1, right - first);
+    box.scrollLeft += back ? Math.max(-step, r.left - first) : Math.min(step, r.right - right);
+    refresh();
+  }
+  prev.onclick = () => move(true);
+  next.onclick = () => move(false);
+  box.onscroll = refresh;
+  box.addEventListener('focusin', (event) => {
+    const cell = event.target.closest('td');
+    if (!cell) return;
+    const { first, right } = columns();
+    const r = cell.getBoundingClientRect();
+    const top = box.querySelector('thead th').getBoundingClientRect().bottom;
+    const bottom = box.getBoundingClientRect().top + box.clientHeight;
+    if (r.left < first) box.scrollLeft += r.left - first;
+    else if (r.right > right) box.scrollLeft += r.right - right;
+    if (r.top < top) box.scrollTop += r.top - top;
+    else if (r.bottom > bottom) box.scrollTop += r.bottom - bottom;
+  });
+  let width;
+  const observer = new ResizeObserver(() => {
+    if (!box.isConnected) return observer.disconnect();
+    if (width === box.clientWidth) return;
+    width = box.clientWidth;
+    // Cambiar las columnas también puede cambiar el alto de la cabecera.
+    requestAnimationFrame(() => {
+      if (box.isConnected) fit();
+    });
+  });
+  observer.observe(box);
+  return fit;
+}
+// Un borrador reúne todas las páginas. El pegado se limita a las celdas de la página.
 function academicGrid(kind) {
   const sid = ctx.subjectId,
     st = subjectStudents(),
@@ -165,12 +250,18 @@ function academicGrid(kind) {
  <div class="actions"><button type="button" class="btn ghost" id="gridSelect" aria-pressed="false">Seleccionar bloque</button><button type="button" class="btn ghost" id="gridCopy" disabled>Copiar bloque</button></div>
  <p class="meta">Marcá dos esquinas o usá Mayús y las flechas. Esc cancela la selección.</p>
  <div id="gridRange" role="status"></div><textarea id="gridText" aria-label="Texto para copiar" hidden readonly></textarea>
- <div class="ad-grid-scroll"></div>
+ <div id="gridMove" hidden>
+   <button type="button" id="gridLeft" class="btn ghost" aria-label="Ver columna anterior">←</button>
+   <span class="meta" id="gridPosition"></span>
+   <button type="button" id="gridRight" class="btn ghost" aria-label="Ver columna siguiente">→</button>
+ </div>
+ <div class="ad-grid-scroll" role="region" aria-label="Grilla editable de ${isGrade ? 'calificaciones' : 'asistencia'}" tabindex="0"></div>
  <p id="gridChanges" role="status"></p><button class="btn primary" type="submit">Guardar cambios</button></form>`,
   );
   const form = $('#academicGrid'),
     search = $('#gridSearch');
   const clearSelection = gridSelection(form);
+  const refreshViewport = gridViewport(form);
   function read() {
     if (!form.reportValidity()) return false;
     for (const [coord, v] of new FormData(form)) {
@@ -216,8 +307,12 @@ function academicGrid(kind) {
     $('.ad-grid-scroll', form).innerHTML =
       !part.length || !columns.length
         ? '<p>Sin filas o columnas. Revisá el filtro o cargá la primera clase o evaluación.</p>'
-        : '<table class="ad-grid"><thead><tr><th>Alumno</th>' +
-          columns.map((c) => '<th scope="col">' + esc(isGrade ? c : formatDate(c)) + '</th>').join('') +
+        : '<table class="ad-grid ' +
+          (isGrade ? 'grid-grades' : 'grid-dates') +
+          '"><thead><tr><th scope="col">Alumno</th>' +
+          columns
+            .map((c) => '<th scope="col">' + esc(isGrade ? c : formatDate(c)) + '</th>')
+            .join('') +
           '</tr></thead><tbody>' +
           part
             .map(
@@ -238,7 +333,9 @@ function academicGrid(kind) {
                           attrs +
                           '>' +
                           ['', 'P', 'A', 'J', 'T']
-                            .map((a) => '<option ' + (a === v ? 'selected' : '') + '>' + a + '</option>')
+                            .map(
+                              (a) => '<option ' + (a === v ? 'selected' : '') + '>' + a + '</option>',
+                            )
                             .join('') +
                           '</select>') +
                       '</td>'
@@ -249,6 +346,7 @@ function academicGrid(kind) {
             )
             .join('') +
           '</tbody></table>';
+    refreshViewport();
     $('#gridChanges').textContent = draft.size
       ? draft.size + ' cambios pendientes al cambiar de página. Guardá antes de salir.'
       : 'Guardar aplica los cambios de todas las páginas.';
@@ -264,7 +362,8 @@ function academicGrid(kind) {
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (!read()) return;
-    if (JSON.stringify(db()) !== snapshot) return toast('Los datos cambiaron. Volvé a abrir la grilla.');
+    if (JSON.stringify(db()) !== snapshot)
+      return toast('Los datos cambiaron. Volvé a abrir la grilla.');
     const next = cloneData(d),
       blocked = new Set(excludedDates(s, next));
     const dates = new Map(next.attendance.filter((x) => x.subjectId === sid).map((x) => [x.date, x]));

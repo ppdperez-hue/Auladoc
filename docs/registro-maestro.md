@@ -1,4 +1,4 @@
-# Registro maestro de AulaDoc · 14/12/2026
+# Registro maestro de AulaDoc · 15/12/2026
 
 Los números mantienen la correspondencia del plan de Pablo. Los nombres se abrevian para facilitar la consulta. Una fila representa un requisito, no una prueba. Se diferencia entre evaluar o diseñar un mecanismo y habilitarlo para usuarios reales. Una comprobación con datos sintéticos acredita únicamente el alcance indicado. La categoría pendiente también abarca trabajo parcial cuando el requisito completo no está acreditado.
 
@@ -508,7 +508,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 
 | ID | Requisito | Estado | Evidencia o límite |
 | ---: | --- | :---: | --- |
-| 379 | Auditoría visual completa | P | 33 vistas revisadas en cuatro anchos. Faltan casos extremos de todos los diálogos y validación visual sobre equipos reales. |
+| 379 | Auditoría visual completa | P | 54 vistas y formularios con mediciones de ancho en layout.spec.js. Faltan estados condicionales y revisión de equipos físicos. |
 | 380 | Sistema de diseño | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 381 | Paleta petróleo y gris | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 382 | Tipografía y jerarquía | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
@@ -535,7 +535,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 403 | Alternativa al color | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 404 | Evaluar modo oscuro | V | Se evaluó mantener el tema claro. Se aplaza la activación de otro tema hasta validar contraste en todos los componentes. |
 | 405 | Impresión | F | Validación automática y emulada realizada. Falta prueba con lector, orientación, impresión o interacción en dispositivos físicos. |
-| 406 | Pruebas visuales de módulos | P | Se probaron pantallas principales de los módulos. Falta una comparación visual automatizada de todos sus estados. |
+| 406 | Pruebas visuales de módulos | P | Mediciones automatizadas en 54 vistas y formularios, letras grandes, fechas y foco. Falta completar todos los estados condicionales y comparar capturas. |
 
 ## 407–421 · Principios de diseño
 

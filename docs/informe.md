@@ -56,9 +56,13 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [cc09201](https://github.com/ppdperez-hue/Auladoc/commit/cc09201f0b49292f8cc80577f0e396b8de5528af) | [232 pruebas de navegador y 10 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49351191960). Se conserva el aviso del formulario abierto y se actualiza el estado sin reemplazar el control. |
 | [9852f8d](https://github.com/ppdperez-hue/Auladoc/commit/9852f8d9e2de1c73af8a047123da4886cda0ef55) | [284 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49354447129). En el ensayo físico se detectó la compresión del tablero en vertical. |
 | [4ed9eba](https://github.com/ppdperez-hue/Auladoc/commit/4ed9ebab4b5ca121d48dc782383292d030c77684) · Tablero en celular | [292 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49449570639). La comprobación física sigue abierta. |
-| RC2 · Reapertura | 44 pruebas específicas de PWA y ensayo aprobadas localmente en cuatro perfiles. En tres motores se verificó además la transición desde 4ed9eba, con respaldo previo, reversión y vuelta a la nueva versión sin servidor. Los datos sintéticos coincidieron en cada etapa. |
+| [a94a920](https://github.com/ppdperez-hue/Auladoc/commit/a94a920c28c81d8011713655663366c3a337cc4a) · Reapertura | [300 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49553519567). 44 pruebas específicas de PWA y ensayo aprobadas localmente en cuatro perfiles. En tres motores se verificó además la transición desde 4ed9eba, con respaldo previo, reversión y vuelta a la nueva versión sin servidor. Los datos sintéticos coincidieron en cada etapa. |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
+
+### Revisión visual del 15/12
+
+Se reprodujeron cortes de fechas, del título Comunicaciones y de palabras como Recuperatorio en 320 a 390 px. La grilla reserva columnas enteras y mantiene el foco delante de la columna fija. Se corrigió un ciclo de redimensionamiento en WebKit. La prueba [layout](../tests/layout.spec.js) recorre 54 vistas y formularios a 320 y 1280 px en cuatro perfiles, y mide cortes de palabras en ocho vistas a cinco anchos y con texto al 200 % en 320 px. Se verificó el guardado después de mover y girar la grilla. Falta validar interacción en teléfonos reales.
 
 ### Qué problemas se comprobaron
 
