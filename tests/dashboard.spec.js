@@ -170,7 +170,12 @@ test('tablero en vertical, al girar y en escritorio conserva cada palabra, cada 
   ]);
   await expect(first.locator('.stat-value').nth(1)).toContainText('0%');
   await expect(first.locator('.stat-value').nth(2)).toHaveText(/^0\s*1 recuperatorio/);
-  for (const width of [320, 360, 388, 412, 800, 1024, 1280]) {
+  const widths = [320, 360, 388, 412, 800, 1024, 1280];
+  const sizes = [...widths.map((width) => [width, 100]), [320, 200]];
+  for (const [width, zoom] of sizes) {
+    await p.locator('html').evaluate((el, size) => {
+      el.style.fontSize = size + '%';
+    }, zoom);
     await p.setViewportSize({ width, height: width === 800 ? 360 : 800 });
     const narrow = width < 1280;
     await expect(labels.first()).toBeVisible({ visible: narrow });
@@ -197,8 +202,9 @@ test('tablero en vertical, al girar y en escritorio conserva cada palabra, cada 
       }
       return errors;
     }, narrow);
-    expect(defects, width + ' px').toEqual([]);
+    expect(defects, width + ' px, letra al ' + zoom + '%').toEqual([]);
   }
+  await p.locator('html').evaluate((el) => el.style.removeProperty('font-size'));
   await p.setViewportSize({ width: 360, height: 800 });
   await first.getByRole('button', { name: /^Detalle · Física I/ }).click();
   await expect(p.locator('#appView')).toContainText('Alfa, Ana');
