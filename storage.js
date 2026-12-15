@@ -83,7 +83,9 @@ function validateData(d) {
         'Identificador ausente, inválido o repetido en ' + label,
       );
       ids.set(x.id, x);
-      if (['students', 'grades', 'attendance', 'holidays', 'topics', 'units', 'messages'].includes(key))
+      if (
+        ['students', 'grades', 'attendance', 'holidays', 'topics', 'units', 'messages'].includes(key)
+      )
         required(keys.subjects.has(x.subjectId), label + ' sin materia asociada');
       if (['attendance', 'topics', 'holidays', 'events'].includes(key))
         required(validDate(x.date), 'Fecha inválida en ' + label);
@@ -121,7 +123,8 @@ function validateData(d) {
           'Período de materia inválido',
         );
         required(
-          Array.isArray(x.weekdays) && x.weekdays.every((n) => Number.isInteger(n) && n >= 0 && n <= 6),
+          Array.isArray(x.weekdays) &&
+            x.weekdays.every((n) => Number.isInteger(n) && n >= 0 && n <= 6),
           'Días de cursada inválidos',
         );
         required(
@@ -148,6 +151,7 @@ function validateData(d) {
             new Set(ev.map((a) => a.name)).size === ev.length,
           'Evaluación inválida o repetida',
         );
+        if (x.alertRules?.panelLimits != null) validatePanel(x.alertRules.panelLimits);
         for (const [k, v] of Object.entries(x.alertRules || {})) {
           if (
             [
@@ -175,7 +179,8 @@ function validateData(d) {
         required(
           (!x.enrolled || validDate(x.enrolled)) &&
             ['movements', 'notes', 'conditionLog'].every(
-              (k) => x[k] == null || (Array.isArray(x[k]) && x[k].every((y) => y && validDate(y.date))),
+              (k) =>
+                x[k] == null || (Array.isArray(x[k]) && x[k].every((y) => y && validDate(y.date))),
             ),
           'Historial de alumno inválido',
         );
@@ -265,7 +270,10 @@ function validateData(d) {
   }
   for (const e of d.events) {
     if (e.recessEnd && e.cancel)
-      required(!recessConflicts(e, d).length, 'Receso superpuesto con asistencia o clases registradas');
+      required(
+        !recessConflicts(e, d).length,
+        'Receso superpuesto con asistencia o clases registradas',
+      );
   }
   for (const [k, field] of [
     ['attendance', (x) => x.date],
@@ -311,6 +319,15 @@ function changes(before, after) {
     }
   }
   return edits;
+}
+// También reconoce grupos de la RC2 anterior, sin reescribir la base.
+function protectedGroup(group) {
+  return group.edits?.some(
+    ({ k, old, next }) =>
+      old &&
+      !next &&
+      (['students', 'grades', 'attendance'].includes(k) || (k === 'messages' && old.studentId)),
+  );
 }
 // La restauración selectiva sólo toca las filas del grupo y nunca reemplaza una edición posterior.
 function mergeDeleted(group, d) {
@@ -459,6 +476,18 @@ const localStore = (() => {
       for (const key of keys.slice(0, -max)) store.delete(key);
     });
   }
+  function trimTrash(store, step) {
+    // Solo inspeccionar los grupos que podrían exceder el límite ordinario.
+    store.count().onsuccess = step((total) => {
+      if (total <= 100) return;
+      let ordinary = 0;
+      store.openCursor(null, 'prev').onsuccess = step((cursor) => {
+        if (!cursor) return;
+        if (!protectedGroup(cursor.value) && ++ordinary > 100) cursor.delete();
+        cursor.continue();
+      });
+    });
+  }
   function write(raw, reason, options = {}) {
     const at = new Date().toISOString(),
       base = current?.rev || 0;
@@ -517,13 +546,14 @@ const localStore = (() => {
           }
         } else {
           backups.put({ id: 'initial', at, raw });
-          if (options.legacyPrevious) backups.put({ id: 'previous', at, raw: options.legacyPrevious });
+          if (options.legacyPrevious)
+            backups.put({ id: 'previous', at, raw: options.legacyPrevious });
         }
         backups.put({ id: 'day-' + today(), at, raw });
         prune(backups, 'day-', days, step);
         if ((removed.length || docRemoved) && !options.snapshot && !options.recover) {
           get('trash').put({ id, at, reason, details, edits });
-          prune(get('trash'), '', 100, step);
+          trimTrash(get('trash'), step);
         }
         if (options.recover) get('trash').delete(options.recover);
         const audit = get('history');

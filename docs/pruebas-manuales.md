@@ -18,6 +18,8 @@ Usá el enlace privado de **AulaDoc Pruebas**. Si la pantalla dice únicamente *
 
 **Grillas en el teléfono**. Abrí **Calificaciones → Grilla editable** con varias evaluaciones. Escribí una nota ficticia. Usá ambas flechas, girá el teléfono y comprobá que sigan visibles la nota y el nombre correcto. En **Asistencia → Grilla editable**, verificá que las fechas estén completas. Probá ambas vistas con letra grande y con el teclado abierto. Anotá si un control tapa una celda.
 
+**Trayectoria y tablero**. En un perfil solo de práctica, creá dos comisiones y trasladá un alumno ficticio con DNI y una nota igual a cero. Comprobá que la nota quede en origen, que la nueva lista lo muestre a partir de la fecha elegida y que en la ficha se puedan consultar ambas cursadas. Comprobá que el informe individual no incluya la trayectoria completa. Revisá una lista sin clase desde el historial. Definí dos límites en Reglas y verificá las etiquetas del tablero y del archivo Excel.
+
 **Después del ensayo guiado**, descargá la copia ficticia antes de probar cambios. Para no alterar el ejercicio de transferencia, usá un perfil de prueba separado.
 
 - En el teléfono, tocá **Seleccionar bloque** en la grilla de asistencia y marcá dos esquinas. Pegá el bloque en una planilla vacía y verificá las letras y los huecos. En PC repetí la selección con Mayús y flechas. Si el navegador pide acceso al portapapeles podés usar la alternativa de copiado manual.

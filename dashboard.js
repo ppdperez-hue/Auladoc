@@ -57,6 +57,7 @@ function dashboardTable(stats) {
         : m.alerts.length
           ? ['warn', 'Atención']
           : ['info', 'Sin alertas'];
+      const signals = panelSignals(stat);
       const values = [
         count,
         `${pctLabel(percent)}<div class="meta">${m.records.length} de ${m.estimated} listas</div>`,
@@ -71,7 +72,7 @@ function dashboardTable(stats) {
         .map(
           (value, i) => `<td role="cell">
         <span class="stat-label" aria-hidden="true">${labels[i + 1]}</span>
-        <div class="stat-value">${value}</div>
+        <div class="stat-value">${value}${signalHTML(signals[i])}</div>
         ${i === values.length - 1 ? action('Detalle', 'focusAlerts', 'ghost') : ''}
       </td>`,
         )
@@ -132,11 +133,13 @@ function dashboard(inst = '', year = '', course = '', career = '') {
  <div class="row wrap">${selectGroup('careerFilter', 'Carrera', [['', 'Todas'], ...new Set(all.map((x) => x.career).filter(Boolean))], career)}${selectGroup('courseFilter', 'Materia', [['', 'Todas'], ...all.filter((x) => (!year || x.start.startsWith(year)) && (!career || career === x.career)).map((x) => [x.id, x.name + ' · ' + x.start.slice(0, 4)])], course)}</div>
  <div class="kpis">${cards.map(([v, l], i) => `<button type="button" class="kpi" data-summary="${i}"><b>${v}</b><small>${l}</small></button>`).join('')}</div>
  <section class="card" id="summaryDetail" tabindex="-1" hidden></section>
- <section id="stats"><h3>Resumen por materia</h3>${dashboardTable(stats)}</section>
+ <section id="stats"><h3>Resumen por materia</h3><p class="meta">Configurá los indicadores desde la materia en Reglas → Semáforos del tablero.</p>${dashboardTable(stats)}</section>
  <p class="meta">Una inscripción por materia. Los promedios por materia excluyen faltantes y dan el mismo peso a cada alumno. Los porcentajes de bajas se calculan sobre inscripciones, sin deducir causalidad.</p>
  <details class="card"><summary>Comparar ciclos de la institución y carrera</summary>${yearsComparison}</details>
+ <details class="card" id="cohortPanel"><summary>Seguimiento por cohorte de ingreso</summary><div id="cohort"></div></details>
  <details class="card" id="followTasks"><summary>Acciones, responsables y plazos</summary>${tasks.map((t) => `<p>${esc([t.title, t.owner || 'Sin asignar', formatDate(t.due)].join(' · '))} ${btn('Revisar', 'taskEdit:' + t.id)}</p>`).join('') || 'Sin tareas pendientes'}</details>
  <details class="card"><summary>Agenda general y próximas clases</summary>${agendaHtml()}</details>`);
+  cohortPanel(d, inst, career);
   const org = $('#org'),
     cycle = $('#cycle'),
     car = $('[name=careerFilter]'),
@@ -184,6 +187,7 @@ function dashboard(inst = '', year = '', course = '', career = '') {
           'Horas previstas',
           'Horas dictadas',
           'Documentos',
+          ...panelMeasures.map(([, title])=>'Semáforo · '+title),
         ],
         ...stats.map((x) => [
           x.ins.name,
@@ -201,6 +205,7 @@ function dashboard(inst = '', year = '', course = '', career = '') {
           x.p.planned,
           x.p.actual,
           x.s.documents?.length || 0,
+          ...panelSignals(x).map(v=>v?.label||''),
         ]),
       ],
     });

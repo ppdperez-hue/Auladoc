@@ -38,6 +38,14 @@ En **Condiciones** revisá la sugerencia y sus requisitos. Registrá la decisió
 
 Para compartir una copia individual, elegí **Informe para estudiante**, revisá el destinatario, las calificaciones y los avisos marcados como visibles. Descargá el HTML individual o imprimí esa vista como PDF. Nunca compartas el respaldo, la ficha docente completa, el tablero o el Excel del curso con un alumno. El archivo descargado se puede reenviar y no se revoca automáticamente.
 
+### Trayectoria y cambio de comisión
+
+En **Alumnos → Ficha → Ver trayectoria** se muestran las cursadas de la misma institución, incluidas las archivadas. Se exige nombre coincidente y DNI coincidente, o el mismo legajo cuando ambos registros carecen de DNI. Se conservan los ceros iniciales. Si falta la identificación o hay una contradicción, se limita la vista a la inscripción actual. Las barras muestran asistencia y promedio en la escala de cada materia. Abrí **Evaluaciones y recuperatorios** para ver notas y correcciones. La fecha de carga puede diferir de la del examen. La vista de trayectoria es privada y queda fuera del informe individual.
+
+Para pasar a otra división o comisión, creá antes la otra cursada en la misma institución, con igual materia, carrera, curso, año de inicio, régimen y cuatrimestre. Indicá comisiones o divisiones distintas. Desde la ficha activa tocá **Cambiar de comisión**. Revisá el destino, indicá la fecha efectiva dentro de ambas cursadas y el motivo. Marcá la confirmación y seleccioná **Confirmar traslado**. Una asistencia ya tomada en origen desde la fecha elegida, un movimiento posterior o un duplicado en destino bloquean la operación.
+
+La inscripción de origen pasa a **Traslado**. Las listas anteriores y sus notas permanecen allí. En destino aparece una inscripción nueva con identidad y contacto. Verificá las dos fichas antes de cargar notas. Las observaciones, condiciones y notas no se copian.
+
 ## 4. Asistencia
 
 1. Abrí **Asistencia → Tomar lista**. Verificá fecha y padrón antes de marcar. La lista nueva propone presentes. Para una fecha atrasada, seleccioná el día. Si ya existe, se precargan sus estados. En Historial podés corregirla.
@@ -76,7 +84,15 @@ Con **Inicio previsto** y **Fecha objetivo**, AulaDoc reparte las horas de la un
 
 Si se suspendió una fecha objetivo, elegí **Reprogramar por suspensión**. Revisá la próxima fecha hábil de cursada y las unidades seleccionadas. Las unidades completadas se conservan. Si falta tiempo al final del período, corregí la planificación manualmente. Para una copia, imprimí el libro o exportá el Excel de planificación.
 
+En **Historial** de asistencia o de libro, **Revisar libro y listas** compara las fechas de la materia. **Completar libro** abre una clase con la fecha de la lista. **Preparar lista** abre la toma de asistencia para el día de la clase. Revisá cada marca antes de guardar. La consulta por sí sola no registra presencias ni contenidos. Los días suspendidos sin actividad no generan diferencias. Un conflicto con una suspensión se revisa en el calendario. La RC2 admite una sola jornada por día y materia.
+
 ## 7. Trabajo semanal y seguimiento
+
+### Semáforos y seguimiento de cohortes
+
+Abrí **Materia → Reglas → Semáforos del tablero**. Completá los dos límites de cada indicador que quieras usar. Dejá el par vacío para desactivarlo. Inscripciones, asistencia, promedio y avance usan mínimos. Condiciones sin confirmar, bajas y alertas usan máximos. Con mínimos de asistencia de 80 y 70, un 80 queda en rango, un 70 genera atención y un 69 se considera crítico. El promedio se expresa como porcentaje de la escala. Las etiquetas se guardan en el Excel del tablero. Estos indicadores no deciden la condición del alumno.
+
+En **Tablero académico**, filtrá una institución y una carrera. Abrí **Seguimiento por cohorte de ingreso** y elegí dos ciclos. Se considera ingreso el primer año en los padrones disponibles. Varias materias de un estudiante cuentan una sola vez. El cálculo incluye las materias archivadas y excluye identificaciones contradictorias o ausentes. Si los padrones históricos están incompletos, también lo estará el análisis. Una persona sin reinscripción observada pudo egresar o cambiar de carrera. **Excel de la cohorte** contiene indicadores agrupados, sin datos de identificación personal.
 
 | Acceso | Uso |
 | --- | --- |
@@ -111,7 +127,7 @@ Los recordatorios se consultan dentro de la aplicación. El funcionamiento con l
 - **Crear copia local** guarda una instantánea en el mismo navegador. **Política de copias** conserva entre 1 y 90 días de actividad, 14 inicialmente. Se actualiza al guardar cambios. Se conservan hasta 10 instantáneas manuales y 10 anteriores a restauraciones, además del estado inicial y la revisión anterior.
 - **Respaldar institución** y **Respaldar materia** generan JSON parciales. Al restaurarlos se agregan registros nuevos y se conservan los existentes. Si un identificador corresponde a otro alumno o materia, revisá la copia antes de seguir.
 - En **Restaurar** elegí el archivo, ingresá la contraseña si corresponde, compará las cantidades y confirmá. Una copia completa reemplaza la base operativa. Con **Recuperar último cambio** revisá la versión inmediata anterior antes de aceptarla. Guardá antes una copia externa del estado vigente.
-- **Papelera** conserva hasta 100 grupos. Recuperá el grupo completo para mantener relaciones. Los conflictos con ediciones posteriores se bloquean. **Historial de cambios** conserva un resumen local. El JSON completo incluye los datos de trabajo y sus historiales internos. Las instantáneas, la papelera y el historial técnico de IndexedDB quedan en el dispositivo.
+- **Papelera** conserva los 100 grupos ordinarios más recientes. Las eliminaciones de alumnos, notas, listas y mensajes individuales quedan además protegidas de esa limpieza. Tocá **Solo protegidos** para encontrarlas. La protección es local y no recupera grupos ya depurados en versiones anteriores. Recuperá el grupo completo para mantener relaciones. Los conflictos con ediciones posteriores se bloquean. **Historial de cambios** conserva un resumen local. El JSON completo incluye los datos de trabajo y sus historiales internos. Las instantáneas, la papelera y el historial técnico de IndexedDB quedan en el dispositivo.
 - Si aparece un aviso de otra pestaña, preservá cualquier texto sin guardar y recargá. Si hay un error de almacenamiento o una base dañada, evitá borrar el navegador. Descargá el original y revisá los respaldos. Si la versión del esquema es más nueva, usá la versión compatible.
 
 **Antes de cambiar de PC o celular**, descargá la copia protegida, abrila en un perfil de prueba y compará alumnos, fechas, notas y documentos. Cada equipo trabaja por separado. Para esta candidata seguí usando datos ficticios.

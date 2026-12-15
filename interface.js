@@ -173,6 +173,15 @@ async function routeExtra(action, args, d) {
     case 'conditions':
       conditionsView();
       break;
+    case 'trajectory':
+      trajectoryView(id);
+      break;
+    case 'transfer':
+      transferForm(id);
+      break;
+    case 'reconcile':
+      reconcileView(id);
+      break;
     case 'note':
       noteForm(d.students.find((x) => x.id === id));
       break;

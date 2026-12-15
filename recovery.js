@@ -1,7 +1,13 @@
 'use strict';
 function asBackup(data) {
   return JSON.stringify(
-    { app: 'AulaDoc', version: 63, release: '0.7.0-rc.2', exportedAt: new Date().toISOString(), data },
+    {
+      app: 'AulaDoc',
+      version: 63,
+      release: '0.7.0-rc.2',
+      exportedAt: new Date().toISOString(),
+      data,
+    },
     null,
     2,
   );
@@ -22,7 +28,8 @@ function decodeBackup(raw) {
 }
 const bytes64 = (bytes) => {
   let s = '';
-  for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  for (let i = 0; i < bytes.length; i += 8192)
+    s += String.fromCharCode(...bytes.subarray(i, i + 8192));
   return btoa(s);
 };
 const from64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -184,17 +191,24 @@ async function archiveView(tab = 'backups') {
     rows.push(
       ...db()
         .audit.filter((x) => x && typeof x.at === 'string')
-        .map((x, i) => ({ id: 'rc1-' + i, at: x.at, reason: 'RC1 · ' + String(x.action || 'Cambio') })),
+        .map((x, i) => ({
+          id: 'rc1-' + i,
+          at: x.at,
+          reason: 'RC1 · ' + String(x.action || 'Cambio'),
+        })),
     );
   if (tab === 'backups') rows.push(...(await legacyArchives().catch(() => [])));
   rows.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
-  let limit = 50;
+  let limit = 50,
+    protectedOnly = false;
+  const kept = tab === 'trash' ? rows.filter(protectedGroup) : [];
   function show() {
+    const visible = protectedOnly ? kept : rows;
     const description = {
       backups:
         'Las copias locales se pierden al borrar los datos del navegador. Descargá también una copia externa.',
       trash:
-        'Se guardan los últimos 100 grupos eliminados. Recuperar incluye los registros asociados. Se bloquean conflictos con ediciones posteriores.',
+        'Las eliminaciones de alumnos, notas, listas y comunicaciones individuales quedan protegidas del límite de 100 grupos ordinarios en este navegador. Recuperar incluye los registros asociados y comprueba conflictos. Descargá también copias antes de eliminar.',
       history: 'Últimos 1.000 cambios. Los símbolos +, ~ y − indican altas, modificaciones y bajas.',
     };
     setView(
@@ -204,6 +218,13 @@ async function archiveView(tab = 'backups') {
         '</div><p>' +
         description[tab] +
         '</p>' +
+        (kept.length
+          ? '<button id="protectedTrash" type="button" class="btn ghost" aria-pressed="' +
+            protectedOnly +
+            '">' +
+            (protectedOnly ? 'Ver todos' : 'Solo protegidos · ' + kept.length) +
+            '</button>'
+          : '') +
         (tab === 'backups'
           ? '<div class="actions">' +
             btn('Crear copia local', 'snapshot', 'primary') +
@@ -214,7 +235,7 @@ async function archiveView(tab = 'backups') {
             '</div>'
           : '') +
         '<div class="card">' +
-        (rows
+        (visible
           .slice(0, limit)
           .map(
             (r, i) =>
@@ -222,8 +243,15 @@ async function archiveView(tab = 'backups') {
           )
           .join('') || 'Sin registros') +
         '</div>' +
-        (limit < rows.length ? '<button class="btn ghost" id="moreRows">Ver más</button>' : ''),
+        (limit < visible.length ? '<button class="btn ghost" id="moreRows">Ver más</button>' : ''),
     );
+    if ($('#protectedTrash'))
+      $('#protectedTrash').onclick = () => {
+        protectedOnly = !protectedOnly;
+        limit = 50;
+        show();
+        $('#protectedTrash').focus();
+      };
     if ($('#moreRows'))
       $('#moreRows').onclick = () => {
         limit += 50;
@@ -255,7 +283,7 @@ async function archiveView(tab = 'backups') {
     $$('[data-recover]').forEach(
       (b) =>
         (b.onclick = async () => {
-          const group = rows[b.dataset.recover];
+          const group = visible[b.dataset.recover];
           try {
             const d = mergeDeleted(group, db());
             if (!confirm('¿Recuperar estos registros con sus vínculos?')) return;

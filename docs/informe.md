@@ -11,15 +11,15 @@ Es posible probar el circuito docente completo con una base local de ejemplo, in
 
 | Estado del registro | Cantidad |
 | --- | ---: |
-| Implementado y verificado en el alcance indicado | 518 |
+| Implementado y verificado en el alcance indicado | 525 |
 | Implementado pendiente de prueba física | 11 |
-| Pendiente de implementación o de completar la evidencia | 47 |
+| Pendiente de implementación o de completar la evidencia | 40 |
 | Bloqueado por una dependencia externa | 19 |
 | Postergado justificadamente | 5 |
 | No aplicable | 0 |
 | **Total** | **600** |
 
-Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. Las 518 filas verificadas incluyen controles de distinto alcance y no representan una tasa de aptitud para publicar. Las otras 82 indican trabajo o validación pendiente. Los antecedentes H01 a H05 se conservan fuera del total.
+Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. Las 525 filas verificadas incluyen controles de distinto alcance y no representan una tasa de aptitud para publicar. Las otras 75 indican trabajo o validación pendiente. Los antecedentes H01 a H05 se conservan fuera del total.
 
 ## 2. Punto de partida y recuperación
 
@@ -35,7 +35,7 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | 1. Base | Evolución de los archivos existentes. Separación funcional, validadores, cola de escrituras por operación, errores visibles y entorno Playwright reproducible. | Se conservan funciones globales y manejadores heredados. |
 | 2. PWA | Manifiesto, iconos, recursos esenciales locales, Excel sin conexión, búsqueda de actualizaciones, bloqueo durante carga, copia previa y selector de versión. | Faltan instalación nativa, reinicio del sistema y comportamiento con caché restringida en equipos reales. |
 | 3. Datos | IndexedDB como fuente principal, versión de esquema, índices y transacciones. Copia completa o parcial, cifrado opcional, restauración validada, papelera y registro de cambios. | Las copias del mismo navegador pueden perderse con el perfil. El historial local es modificable. |
-| 4. Gestión académica | Padrón y movimientos, estados P/A/J/T, grillas, notas y rúbricas, recuperatorios, ficha individual, condiciones justificadas, informes, plan y libro vinculados. Asistente XLSX/CSV y JSON con controles de identidad. | Reglas orientativas. Falta validarlas por institución, ampliar los formatos especiales y consolidar trayectorias entre ciclos. |
+| 4. Gestión académica | Padrón y movimientos, estados P/A/J/T, grillas, notas y rúbricas, recuperatorios, ficha individual, condiciones justificadas, informes, plan y libro vinculados. Asistente XLSX/CSV y JSON con controles de identidad. | Reglas orientativas. Falta validarlas por institución, ampliar los formatos especiales y registrar varias sesiones en la misma fecha. |
 | 5. Trabajo docente | Agenda por día, semana y mes, excepciones, ICS, cargos y rangos, tareas, tablero, biblioteca de enlaces, comunicaciones preparadas, reapertura, duplicación y cierre por año con respaldo. | Sin envío automático, archivos adjuntos locales ni notificaciones garantizadas con la app cerrada. |
 | 6. Diseño y velocidad | Navegación lateral y móvil, contraste, foco, teclado, fechas, impresión y edición por páginas de 40 × 20. Índices de búsqueda en informes. | Sin validación humana de percepción, lector de pantalla o equipos con poco almacenamiento. |
 | 7. Sincronización | Diseño de datos, permisos, análisis de opciones y prueba de reintentos, versiones, eliminaciones y conflictos. | Sin conexión remota ni cola persistente entre dispositivos. |
@@ -57,6 +57,7 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [9852f8d](https://github.com/ppdperez-hue/Auladoc/commit/9852f8d9e2de1c73af8a047123da4886cda0ef55) | [284 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49354447129). En el ensayo físico se detectó la compresión del tablero en vertical. |
 | [4ed9eba](https://github.com/ppdperez-hue/Auladoc/commit/4ed9ebab4b5ca121d48dc782383292d030c77684) · Tablero en celular | [292 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49449570639). La comprobación física sigue abierta. |
 | [a94a920](https://github.com/ppdperez-hue/Auladoc/commit/a94a920c28c81d8011713655663366c3a337cc4a) · Reapertura | [300 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49553519567). 44 pruebas específicas de PWA y ensayo aprobadas localmente en cuatro perfiles. En tres motores se verificó además la transición desde 4ed9eba, con respaldo previo, reversión y vuelta a la nueva versión sin servidor. Los datos sintéticos coincidieron en cada etapa. |
+| [d496c27](https://github.com/ppdperez-hue/Auladoc/commit/d496c27440ddad6bad53c65bf41664ab05b09f4a) · Grillas y formularios | [312 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49554561353). |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
 
@@ -101,7 +102,9 @@ Se revisaron los cambios ya persistidos en la rama y las fallas de la última ej
 | 340, 341 y 378 | `dashboard.spec.js` comprueba los ocho indicadores y sus filtros, el salto a una ficha, ciclos archivados, diferencias porcentuales y lectura del Excel comparativo. Se omite la diferencia de calificación si las escalas difieren. |
 | 555 | `quality.spec.js` y `pwa.spec.js` prueban el menú y la solicitud de instalación simulada. El resultado del diálogo nativo requiere el dispositivo. |
 
-El historial y los datos permanecen locales. Continúan pendientes el traslado entre padrones, las trayectorias entre años, las sesiones múltiples por fecha, la sincronización real, las cuentas institucionales y la validación física. Las evaluaciones en línea permanecen pausadas.
+La revisión del 15/12 incorporó los traslados y la trayectoria docente, la comparación de listas y libro por fecha, la protección de grupos en papelera y los semáforos y cohortes del tablero. Se probaron 101 eliminaciones sucesivas, cancelación por conflicto, cambio de padrón con fecha efectiva, escalas 10 y 100, casos de homonimia y relectura de Excel. Ver [trayectoria](../tests/trajectory.spec.js), [papelera](../tests/storage.spec.js) e [indicadores](../tests/indicators.spec.js).
+
+El historial y los datos permanecen locales. Continúan pendientes las sesiones múltiples por fecha, la sincronización real, las cuentas institucionales y la validación física. Las evaluaciones en línea permanecen pausadas.
 
 ## 6. Condiciones para avanzar
 

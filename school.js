@@ -122,7 +122,7 @@ function activeOn(st, date) {
   const log = st.movements || [];
   const movement = [...log].reverse().find((x) => x.date <= date);
   const status = movement?.situation || (!log.length && st.situation) || 'Activo';
-  return !['Baja', 'Abandono', 'Inactivo'].includes(status);
+  return !['Baja', 'Abandono', 'Inactivo', 'Traslado'].includes(status);
 }
 function enrollmentFields(x) {
   return `<div class="grid">${inputGroup('enrolled', 'Fecha de inscripción', x?.enrolled, 'date')}${inputGroup('situation', 'Situación', x?.situation || 'Activo', 'text', 'list="situations" required')}<datalist id="situations"><option>Activo</option><option>Baja</option><option>Abandono</option><option>Inactivo</option></datalist>${inputGroup('commission', 'Comisión', x?.commission ?? subject().commission)}${inputGroup('division', 'División', x?.division ?? subject().division)}</div>`;
@@ -191,7 +191,7 @@ function multiStatus() {
 function interventions(st) {
   const notes = st.notes || [],
     history = st.conditionLog || [];
-  return `<section class="card"><h3>Trayectoria y seguimiento privado</h3><p>${esc(st.situation || 'Activo')} · Inscripción ${formatDate(st.enrolled) || 'sin fecha'} · Comisión ${esc(st.commission || '—')} · División ${esc(st.division || '—')}</p>${btn('Registrar intervención', 'note:' + st.id)}
+  return `<section class="card"><h3>Trayectoria y seguimiento privado</h3><p>${esc(st.situation || 'Activo')} · Inscripción ${formatDate(st.enrolled) || 'sin fecha'} · Comisión ${esc(st.commission || '—')} · División ${esc(st.division || '—')}</p><div class="actions">${btn('Registrar intervención', 'note:' + st.id)}${btn('Ver trayectoria', 'trajectory:' + st.id)}${!subject().archived && activeOn(st, today()) ? btn('Cambiar de comisión', 'transfer:' + st.id) : ''}</div>
  ${notes.map((n) => `<p>${formatDate(n.date)} · ${esc(n.kind)} · ${esc(n.body)}</p>`).join('')}
  ${moduleRows('messages')
    .filter((x) => x.studentId === st.id || !x.studentId)
@@ -199,7 +199,7 @@ function interventions(st) {
    .join('')}
  <details><summary>Cambios de comisión y condición</summary>${
    [
-     ...(st.movements || []).map((x) => [x.date, x.situation, x.commission, x.division]),
+     ...(st.movements || []).map((x) => [x.date, x.situation, x.commission, x.division, x.reason]),
      ...history.map((x) => [x.date, x.value, x.reason]),
    ]
      .sort((a, b) => b[0].localeCompare(a[0]))

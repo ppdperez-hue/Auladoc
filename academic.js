@@ -25,7 +25,7 @@ function rulesView() {
  )}
  ${fields.map(([k, label, min, max]) => `<div class="field"><label>${label}</label><input name="${k}" type="number" min="${min}" max="${max === 10 ? 1000 : max}" step="${max === 10 ? '0.01' : 1}" value="${r[k]}" required></div>`).join('')}
  <div class="field"><label>Recuperatorio</label><select name="recovery"><option value="best">Mejor nota del grupo</option><option value="replace" ${r.recovery === 'replace' ? 'selected' : ''}>Reemplazar por el último de la lista con nota</option></select></div></div>
- ${scaleFields(r)}<h3>Avisos adicionales</h3>${[
+ ${scaleFields(r)}${panelFields(r.panelLimits)}<h3>Avisos adicionales</h3>${[
    ['incomplete', 'Registros incompletos'],
    ['remaining', 'Última falta o límite agotado'],
    ['pending', 'Recuperatorios pendientes'],
@@ -38,6 +38,7 @@ function rulesView() {
    .join(
      '',
    )}<label class="check"><input type="checkbox" name="shared"> Usar estas reglas y el mínimo de asistencia como plantilla para nuevas materias de ${esc(institution().name)}. Las demás cursadas existentes se conservan.</label><button class="btn primary">Guardar reglas</button></form></div>`);
+  $('#signalRules').addEventListener('invalid', e => { e.currentTarget.open = true; }, true);
   $('#rulesForm').onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget),
@@ -45,6 +46,7 @@ function rulesView() {
     for (const k of [...fields.map((a) => a[0]), 'late', 'justified']) next[k] = Number(f.get(k));
     for (const k of ['incomplete', 'remaining', 'pending', 'average']) next[k] = f.has(k);
     parseScale(f, r, next);
+    next.panelLimits = readPanel(f);
     if (next.gradeCritical > next.gradeWarning || next.pass > next.promotion)
       return toast('Revisá el orden de los umbrales.');
     await mutate((d) => {

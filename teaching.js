@@ -33,7 +33,8 @@ function unitPace(d, s, u, asOf = today(), excluded = excludedDates(s, d)) {
   }
   const recorded = rounded(
     d.topics.reduce(
-      (n, x) => (x.subjectId === s.id && x.unitId === u.id && x.date <= asOf ? n + (x.hours || 0) : n),
+      (n, x) =>
+        x.subjectId === s.id && x.unitId === u.id && x.date <= asOf ? n + (x.hours || 0) : n,
       0,
     ),
   );
@@ -56,7 +57,9 @@ function planView() {
    p.units
      .map((u) => {
        const pace = unitPace(d, s, u, today(), excluded);
-       const hours = p.classes.filter((x) => x.unitId === u.id).reduce((n, x) => n + (x.hours || 0), 0);
+       const hours = p.classes
+         .filter((x) => x.unitId === u.id)
+         .reduce((n, x) => n + (x.hours || 0), 0);
        return `<div class="card item"><div class="grow"><h3>${esc(u.title)}</h3><p>${esc(u.content)}</p><p>${esc([u.activities, u.assessments].filter(Boolean).join(' · '))}</p><p>Desarrollado · ${esc(
          p.classes
            .filter((x) => x.unitId === u.id)
@@ -92,8 +95,8 @@ function unitForm(x) {
     },
   );
 }
-function topicFields(t, units) {
-  return `<div class="row wrap"><div class="field"><label>Fecha</label><input name="date" type="date" value="${t?.date || today()}" required></div><div class="field"><label>N.º clase</label><input name="number" type="number" min="1" required value="${t?.number ?? ''}"></div></div>
+function topicFields(t, units, date = today()) {
+  return `<div class="row wrap"><div class="field"><label>Fecha</label><input name="date" type="date" value="${t?.date || date}" required></div><div class="field"><label>N.º clase</label><input name="number" type="number" min="1" required value="${t?.number ?? ''}"></div></div>
  <div class="field"><label>Unidad</label><select name="unitId"><option value="">Sin vincular</option>${units.map((u) => `<option value="${u.id}" ${u.id === t?.unitId ? 'selected' : ''}>${esc(u.title)}</option>`).join('')}</select></div><div class="field"><label>Horas cátedra dictadas</label><input type="number" name="hours" min="0" step="0.25" value="${t?.hours ?? ''}"></div>
  ${selectGroup('modality', 'Modalidad', modalities, t?.modality || subject().modality)}${inputGroup('resources', 'Recursos utilizados', t?.resources)}<div class="field"><label>Contenido</label><textarea name="content" required>${esc(t?.content || '')}</textarea></div><div class="field"><label>Actividades / observaciones</label><textarea name="activities">${esc(t?.activities || '')}</textarea></div>`;
 }
@@ -122,10 +125,10 @@ async function saveTopic(f, t) {
   closeDialog();
   topicsView('history');
 }
-function topicsView(tab = 'new') {
+function topicsView(tab = 'new', date = today()) {
   const units = moduleRows('units');
   setView(
-    `${btn('← Materia', 'backSubject')}<h2>Libro de temas</h2>${exchangeBar('topics')}<div class="tabs">${tabButton('Nueva clase', 'topicsNew', tab === 'new')}${tabButton('Historial', 'topicsHistory', tab === 'history')}${btn('Planificación', 'plan')}${btn('Imprimir', 'print')}</div>${tab === 'new' ? '<div class="card"><form id="topicForm">' + topicFields(null, units) + '<button class="btn primary">Guardar</button></form></div>' : topicsHistoryHtml()}`,
+    `${btn('← Materia', 'backSubject')}<h2>Libro de temas</h2>${exchangeBar('topics')}<div class="tabs">${tabButton('Nueva clase', 'topicsNew', tab === 'new')}${tabButton('Historial', 'topicsHistory', tab === 'history')}${btn('Planificación', 'plan')}${btn('Imprimir', 'print')}</div>${tab === 'new' ? '<div class="card"><form id="topicForm">' + topicFields(null, units, date) + '<button class="btn primary">Guardar</button></form></div>' : topicsHistoryHtml()}`,
   );
   if (tab === 'new')
     $('#topicForm').onsubmit = (e) => {
@@ -217,11 +220,14 @@ function duplicateCycle(s) {
         required(
           !d.subjects.some(
             (x) =>
-              x.institutionId === copy.institutionId && x.name === copy.name && x.start === copy.start,
+              x.institutionId === copy.institutionId &&
+              x.name === copy.name &&
+              x.start === copy.start,
           ),
           'Ya existe esa cursada',
         );
-        for (const k of [...subjectMeta.map((x) => x[0]), 'periodMinutes', 'modality']) copy[k] = s[k];
+        for (const k of [...subjectMeta.map((x) => x[0]), 'periodMinutes', 'modality'])
+          copy[k] = s[k];
         if (f.has('reuse')) {
           copy.classStart = s.classStart;
           copy.classEnd = s.classEnd;
@@ -238,7 +244,14 @@ function duplicateCycle(s) {
         d.subjects.push(copy);
         for (const u of d.units.filter((x) => x.subjectId === s.id)) {
           const id = uid('unit');
-          d.units.push({ ...u, id, subjectId: copy.id, plannedStart: '', due: '', status: 'Pendiente' });
+          d.units.push({
+            ...u,
+            id,
+            subjectId: copy.id,
+            plannedStart: '',
+            due: '',
+            status: 'Pendiente',
+          });
           for (const doc of copy.documents) if (doc.unitId === u.id) doc.unitId = id;
         }
       }, 'Apertura de ciclo');
@@ -291,7 +304,13 @@ function agendaHtml() {
   for (const t of d.tasks.filter((t) => !t.done && t.remind && t.remind !== t.due && t.remind >= now))
     add(t.remind, '', t.title, 'Recordatorio de tarea', 'taskEdit:' + t.id);
   for (const t of d.tasks.filter((t) => !t.done && t.due))
-    add(t.due, '', t.title, t.due < now ? 'Tarea vencida' : 'Tarea · ' + t.priority, 'taskEdit:' + t.id);
+    add(
+      t.due,
+      '',
+      t.title,
+      t.due < now ? 'Tarea vencida' : 'Tarea · ' + t.priority,
+      'taskEdit:' + t.id,
+    );
   for (const h of d.holidays.filter((h) => h.date >= now))
     add(
       h.date,
@@ -392,14 +411,18 @@ function docUnit(x) {
 }
 const messageTemplates = {
   Evaluación: 'La próxima evaluación de {materia} será el día … Los temas son …',
-  Recuperatorio: 'El recuperatorio de {materia} se realizará el día … Revisá los contenidos pendientes.',
+  Recuperatorio:
+    'El recuperatorio de {materia} se realizará el día … Revisá los contenidos pendientes.',
   'Situación académica':
     'Te propongo revisar tu trayectoria en {materia} en el próximo horario de consulta.',
 };
 function messageOptions(m) {
   return (
     '<div class="grid">' +
-    selectGroup('template', 'Plantilla', [['', 'Redacción libre'], ...Object.keys(messageTemplates)]) +
+    selectGroup('template', 'Plantilla', [
+      ['', 'Redacción libre'],
+      ...Object.keys(messageTemplates),
+    ]) +
     inputGroup('date', 'Fecha', m?.date || today(), 'date', 'required') +
     selectGroup(
       'channel',
@@ -410,4 +433,89 @@ function messageOptions(m) {
     selectGroup('delivery', 'Registro manual', ['Preparado', 'Enviado por el docente'], m?.delivery) +
     '</div>'
   );
+}
+
+// La unidad de la RC2 es la jornada por materia. Nunca inferir clase ni presencia.
+function classCheck(d, s) {
+  const days = new Map();
+  for (const key of ['attendance', 'topics']) {
+    for (const row of d[key]) {
+      if (row.subjectId !== s.id || row.automatic) continue;
+      if (!days.has(row.date)) days.set(row.date, { date: row.date });
+      days.get(row.date)[key] = row;
+    }
+  }
+  const suspended = new Set(excludedDates(s, d));
+  const pending = [];
+  let complete = 0;
+  for (const day of days.values()) {
+    if (suspended.has(day.date)) pending.push({ ...day, reason: 'Registro en fecha suspendida' });
+    else if (day.topics && day.attendance) complete++;
+    else if (day.topics) pending.push({ ...day, reason: 'Clase sin lista', add: 'attendance' });
+    else pending.push({ ...day, reason: 'Lista sin clase en el libro', add: 'topics' });
+  }
+  return { complete, pending: pending.sort((x, y) => y.date.localeCompare(x.date)) };
+}
+
+function classCheckButton(origin) {
+  const { pending } = classCheck(db(), subject());
+  return btn('Revisar libro y listas · ' + pending.length, 'reconcile:' + origin);
+}
+
+function reconcileView(origin) {
+  const s = subject();
+  const { complete, pending } = classCheck(db(), s);
+  const back = origin === 'topics' ? 'topicsHistory' : 'attendanceHistory';
+  const item = ({ date, reason, add, topics }) => {
+    let action = '';
+    if (s.archived) action = 'Cursada archivada';
+    else if (!add) action = btn('Revisar calendario', 'exceptions');
+    else if (date > today()) action = 'Fecha futura';
+    else
+      action =
+        '<button type="button" class="btn ghost" data-complete="' +
+        date +
+        '">' +
+        (add === 'attendance' ? 'Preparar lista' : 'Completar libro') +
+        '</button>';
+    return (
+      '<div class="item"><div class="grow"><b>' +
+      formatDate(date) +
+      ' · ' +
+      reason +
+      '</b>' +
+      (topics ? '<p>' + esc(topics.content) + '</p>' : '') +
+      '</div>' +
+      action +
+      '</div>'
+    );
+  };
+  setView(
+    btn('← Historial', back) +
+      '<h2>Libro de temas y asistencia</h2><p>' +
+      esc(s.name) +
+      '</p>' +
+      '<p>Fechas con ambos registros · ' +
+      complete +
+      ' · Por revisar · ' +
+      pending.length +
+      '</p>' +
+      '<p class="notice">Se compara cada fecha de esta materia. Abrir una fecha prepara el formulario. Revisá las marcas y guardá cuando correspondan.</p>' +
+      '<section class="card" id="classReview">' +
+      (pending.map(item).join('') ||
+        (complete
+          ? 'No hay diferencias entre las fechas registradas.'
+          : 'Todavía no hay clases ni listas registradas.')) +
+      '</section>',
+  );
+  for (const button of $$('#classReview [data-complete]'))
+    button.onclick = () => {
+      const date = button.dataset.complete;
+      const day = classCheck(db(), subject()).pending.find((x) => x.date === date);
+      if (subject().archived || !day?.add || date > today()) return reconcileView(origin);
+      if (day.add === 'topics') return topicsView('new', date);
+      ctx.attendanceDraft = {};
+      ctx.attendanceDate = date;
+      attendanceView('take');
+    };
 }

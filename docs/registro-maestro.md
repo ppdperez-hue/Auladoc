@@ -6,9 +6,9 @@ Los números mantienen la correspondencia del plan de Pablo. Los nombres se abre
 
 | Clave | Estado | Requisitos |
 | --- | --- | ---: |
-| V | Implementado y verificado | 518 |
+| V | Implementado y verificado | 525 |
 | F | Implementado pendiente de prueba física | 11 |
-| P | Pendiente de implementación | 47 |
+| P | Pendiente de implementación | 40 |
 | B | Bloqueado por una dependencia externa | 19 |
 | J | Postergado justificadamente | 5 |
 | N | No aplicable, con explicación | 0 |
@@ -158,10 +158,10 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 106 | Actualización controlada | V | Pruebas de alta, edición, búsqueda, duplicados, baja grupal, movimientos y papelera. Ver academic, followup y storage. |
 | 107 | Fecha de inscripción | V | Pruebas de alta, edición, búsqueda, duplicados, baja grupal, movimientos y papelera. Ver academic, followup y storage. |
 | 108 | Situaciones configurables | V | Pruebas de alta, edición, búsqueda, duplicados, baja grupal, movimientos y papelera. Ver academic, followup y storage. |
-| 109 | Cambios de comisión y división | P | Registro de cambios en la ficha. Falta un flujo de traslado entre padrones de comisiones distintas. |
+| 109 | Cambios de comisión y división | V | trajectory.spec. Traslado confirmado entre padrones compatibles, fecha de corte, bloqueo de duplicados y conservación de los antecedentes. |
 | 110 | Altas y bajas masivas | V | Pruebas de alta, edición, búsqueda, duplicados, baja grupal, movimientos y papelera. Ver academic, followup y storage. |
-| 111 | Historial académico | P | Se conserva la historia en la cursada. Falta vincular identificadores académicos entre ciclos sin mezclar homónimos. |
-| 112 | Baja sin pérdida de registros | P | La baja conserva datos y la papelera permite recuperarlos. Falta retención específica de registros protegidos después del límite de 100 grupos. |
+| 111 | Historial académico | V | trajectory.spec. Consulta por inscripción y entre ciclos de una misma institución, incluida la cursada archivada. Se excluyen identificaciones ambiguas. |
+| 112 | Baja sin pérdida de registros | V | storage.spec. Las bajas preservan la historia y las eliminaciones de alumnos y datos relacionados resisten 101 borrados posteriores de tareas. Requiere conservar el perfil local. |
 
 ## 113–127 · Ficha
 
@@ -178,8 +178,8 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 121 | Observaciones pedagógicas | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
 | 122 | Intervenciones | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
 | 123 | Comunicaciones | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
-| 124 | Historial de exámenes | P | Hay notas y movimientos de la cursada. Falta historial consolidado de mesas e intentos y una trayectoria entre años. |
-| 125 | Trayectoria | P | Hay notas y movimientos de la cursada. Falta historial consolidado de mesas e intentos y una trayectoria entre años. |
+| 124 | Historial de exámenes | P | Se ven evaluaciones, recuperatorios y correcciones entre cursadas. Sigue pendiente el historial de mesas con fechas reales de examen independientes de la carga. |
+| 125 | Trayectoria | V | trajectory.spec. Indicadores por cursada y escala, condición y evaluaciones desplegables en vista docente. Se comprobó que el informe individual se mantiene separado. |
 | 126 | Exportación individual | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
 | 127 | Distinguir cero de falta de datos | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
 
@@ -277,7 +277,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 200 | Horas efectivas | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
 | 201 | Feriados automáticos | V | Se reflejan suspensiones y feriados cargados en la agenda. Sin descarga de un calendario oficial. |
 | 202 | Motivos de suspensión | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
-| 203 | Cruce con asistencia | P | Hay avisos y bloqueo de fechas suspendidas. Faltan conciliación inversa de listas sin clase y tratamiento de múltiples encuentros en el día. |
+| 203 | Cruce con asistencia | P | trajectory.spec. Conciliación en ambos sentidos y acceso a la fecha faltante. Se mantiene una jornada por materia y fecha hasta adaptar importaciones y respaldos para encuentros múltiples. |
 | 204 | Exportar libro | V | academic, exchange, cycles y workload. Vinculación con unidades, tiempos, calendario, suspensiones y reprogramación. |
 | 205 | Impresión institucional | B | Existe la impresión genérica. Faltan modelos vigentes y criterios aprobados de cada institución. |
 
@@ -446,12 +446,12 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 334 | Planificación | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 | 335 | Tareas pendientes | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 | 336 | Actividades próximas | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
-| 337 | Semáforos configurables | P | Los umbrales varían por materia. Falta definir reglas de semáforo para cada indicador del tablero. |
-| 338 | Gráficos | P | Barras de avance y comparación visual de asistencia y bajas por períodos. Falta representar la trayectoria individual entre cursadas. |
+| 337 | Semáforos configurables | V | indicators.spec. Siete indicadores opcionales por materia, límites validados, leyendas, persistencia y relectura del archivo Excel. |
+| 338 | Gráficos | V | trajectory, dashboard e indicators. Barras por cursada en la ficha, comparativo de períodos y proporción sin reinscripción en la cohorte. |
 | 339 | Filtros | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 | 340 | Detalle desde indicadores | V | dashboard y manual ` 7. Los ocho indicadores muestran el conjunto filtrado que aporta al total y enlaces contextuales. Verificación de acceso a la ficha. |
 | 341 | Comparar períodos | V | dashboard y manual ` 7. Comparación de dos conjuntos de cursadas por ciclo, cuatrimestre declarado o materia. Diferencias en puntos porcentuales, ceros y escalas distintas. |
-| 342 | Abandono y desgranamiento | P | Hay conteo de bajas y abandono. Falta calcular desgranamiento longitudinal por cohorte. |
+| 342 | Abandono y desgranamiento | V | indicators.spec. Primera inscripción observada y seguimiento en otra anualidad de la misma institución y carrera. Se distinguen bajas registradas y falta de reinscripción. Se informan exclusiones. |
 | 343 | Exportar tablero | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 
 ## 344–357 · Alertas

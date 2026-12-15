@@ -42,7 +42,9 @@ test('origen corrupto no se sobrescribe y admite recuperación confirmada', asyn
   await p.locator('#modalForm .primary').click();
   await expect(p.getByText('Escuela de prueba')).toBeVisible();
 });
-test('respaldo externo, cancelación, contraseña, datos dañados y vuelta atrás', async ({ page: p }) => {
+test('respaldo externo, cancelación, contraseña, datos dañados y vuelta atrás', async ({
+  page: p,
+}) => {
   await open(p);
   const original = await data(p),
     dl = await download(p, () => p.locator('#btnBackup').click());
@@ -51,7 +53,8 @@ test('respaldo externo, cancelación, contraseña, datos dañados y vuelta atrá
   for (const version of [5, 61, 63, 70])
     expect(
       await p.evaluate(
-        ([raw, v]) => decodeBackup(JSON.stringify({ ...JSON.parse(raw), version: v })).students.length,
+        ([raw, v]) =>
+          decodeBackup(JSON.stringify({ ...JSON.parse(raw), version: v })).students.length,
         [raw, version],
       ),
     ).toBe(2);
@@ -131,7 +134,9 @@ test('dos pestañas con la misma revisión no pisan datos', async ({ page: p, co
   expect((await data(p)).institutions[0].name).toBe(res[0] ? 'Uno' : 'Dos');
   await other.close();
 });
-test('papelera restaura alumno y dependencias sin pisar cambios de compañeros', async ({ page: p }) => {
+test('papelera restaura alumno y dependencias sin pisar cambios de compañeros', async ({
+  page: p,
+}) => {
   const d = fixture();
   d.grades = [{ id: 'g', subjectId: 's', studentId: 'a', eval: 'Parcial 1', value: 9 }];
   d.attendance = [{ id: 'r', date: '2025-03-03', subjectId: 's', attendance: { a: 'T', b: 'P' } }];
@@ -151,7 +156,9 @@ test('papelera restaura alumno y dependencias sin pisar cambios de compañeros',
 });
 test('papelera institucional, respaldo diario y manual', async ({ page: p }) => {
   const d = fixture();
-  d.workSlots = [{ id: 'w', subjectId: 's', institutionId: 'i', day: 2, start: '12:00', end: '13:00' }];
+  d.workSlots = [
+    { id: 'w', subjectId: 's', institutionId: 'i', day: 2, start: '12:00', end: '13:00' },
+  ];
   d.events = [{ id: 'e', targets: ['s'], scope: 'subjects', title: 'Clase', date: '2025-04-01' }];
   await open(p, d);
   const first = await data(p);
@@ -227,4 +234,46 @@ test('índices de consulta, política configurable y compatibilidad con archivo 
   expect((await data(p)).preferences.days).toBe(5);
   await p.evaluate(() => mutate((d) => (d.attendance = [])));
   expect(await p.evaluate(() => localStore.query('attendance', 's'))).toEqual([]);
+});
+
+test('la limpieza de papelera preserva legajos y vínculos al superar 100 borrados ordinarios', async ({
+  page: p,
+}) => {
+  test.setTimeout(90000);
+  const d = fixture();
+  d.grades = [{ id: 'g', studentId: 'a', subjectId: 's', eval: 'Parcial 1', value: 0 }];
+  d.attendance = [{ id: 'r', subjectId: 's', date: '2025-04-03', attendance: { a: 'T', b: 'J' } }];
+  d.tasks = Array.from({ length: 101 }, (_, i) => ({
+    id: 't' + i,
+    title: 'Tarea ' + i,
+    done: false,
+  }));
+  await enter(p, d);
+  await act(p, 'students');
+  await act(p, 'deleteStudent:a');
+  const counts = await p.evaluate(async () => {
+    for (let n = 0; n < 101; n++)
+      await mutate((x) => {
+        x.tasks.shift();
+      }, 'Eliminar tarea ' + n);
+    const rows = await localStore.read('trash');
+    return [
+      rows.length,
+      rows.filter(protectedGroup).length,
+      rows.some((x) => x.reason === 'Eliminar tarea 0'),
+    ];
+  });
+  expect(counts).toEqual([101, 1, false]);
+  await p.reload();
+  await expect(p.locator('body')).toHaveAttribute('data-ready', 'true');
+  await act(p, 'archive:trash');
+  await p.getByRole('button', { name: 'Solo protegidos · 1' }).click();
+  await expect(p.locator('[data-recover]')).toHaveCount(1);
+  await p.getByRole('button', { name: 'Recuperar grupo' }).click();
+  await expect(p.locator('#protectedTrash')).toHaveCount(0);
+  const final = await data(p);
+  expect(final.grades).toEqual(d.grades);
+  expect(final.attendance).toEqual(d.attendance);
+  expect(final.students).toHaveLength(2);
+  expect(final.tasks).toEqual([]);
 });

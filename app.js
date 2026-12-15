@@ -499,7 +499,7 @@ function attendanceTakeHtml() {
 }
 function attendanceHistoryHtml() {
   const rec = [...attendanceRecords()].sort((a, b) => b.date.localeCompare(a.date));
-  return `<div class="card">${
+  return classCheckButton('attendance') + `<div class="card">${
     rec.length
       ? rec
           .map((r) => {
@@ -777,7 +777,7 @@ function topicsHistoryHtml() {
   const list = [...subjectTopics()].sort(
     (a, b) => (preferences.get('adTopicOrder') === 'asc' ? 1 : -1) * a.date.localeCompare(b.date),
   );
-  return `${btn('Cambiar orden de fechas', 'sortTopics')}<div class="card">${list.length ? list.map((t) => `<div class="item"><div class="grow"><b>${formatDate(t.date)} · ${t.automatic ? 'Sin cursado' : 'Clase ' + t.number}</b><div>${esc(t.content)}</div><div class="meta">${esc(units.find((u) => u.id === t.unitId)?.title || '')} ${t.hours != null ? t.hours + ' h cátedra · ' : ''}${esc(t.activities || '')}</div></div><div class="actions">${t.automatic ? 'Desde calendario' : btn('Editar', `editTopic:${t.id}`) + btn('Eliminar', `deleteTopic:${t.id}`, 'danger')}</div></div>`).join('') : `<div class="empty">Sin clases cargadas.</div>`}</div>`;
+  return classCheckButton('topics') + `${btn('Cambiar orden de fechas', 'sortTopics')}<div class="card">${list.length ? list.map((t) => `<div class="item"><div class="grow"><b>${formatDate(t.date)} · ${t.automatic ? 'Sin cursado' : 'Clase ' + t.number}</b><div>${esc(t.content)}</div><div class="meta">${esc(units.find((u) => u.id === t.unitId)?.title || '')} ${t.hours != null ? t.hours + ' h cátedra · ' : ''}${esc(t.activities || '')}</div></div><div class="actions">${t.automatic ? 'Desde calendario' : btn('Editar', `editTopic:${t.id}`) + btn('Eliminar', `deleteTopic:${t.id}`, 'danger')}</div></div>`).join('') : `<div class="empty">Sin clases cargadas.</div>`}</div>`;
 }
 function calendarView() {
   const items = db()
