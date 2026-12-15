@@ -113,6 +113,17 @@ En **Comparar períodos**, elegí A y B. Se conservan la institución y carrera 
 
 Los recordatorios se consultan dentro de la aplicación. El funcionamiento con la app cerrada depende de un calendario externo y del dispositivo.
 
+### Mover una clase o un turno por única vez
+
+1. Abrí el horario habitual y elegí **Reprogramar** en el bloque. Para un cargo anual que se extienda al año siguiente, indicá el ciclo de inicio y ambas fechas de vigencia.
+2. Indicá el día original, la nueva fecha, la hora de inicio y fin y el motivo. Podés partir de una clase suspendida. El destino tiene que estar habilitado y libre. Si hay una lista o una clase cargada en alguna de esas fechas, la aplicación protege ese registro e impide el cambio.
+3. Elegí **Guardar cambio**. Consultá la semana efectiva, la agenda y la hoja **Reprogramaciones** del Excel de horarios. La semana habitual y las demás fechas se conservan. Revisá aparte la planificación, el libro y las listas.
+4. Para deshacerlo, abrí **Revisar cambio** en la semana efectiva o **Reprogramar** en el bloque original. En el historial usá **Anular cambio**. Si el día original estaba suspendido, sigue suspendido.
+
+### Consultar un archivo del dispositivo
+
+En **Biblioteca** o en **Archivos** de una materia, elegí **Ver archivo local**. Se admiten TXT, MD y CSV en UTF-8 de hasta 512 KB e imágenes PNG o JPEG de hasta 4 MB. El texto se muestra tal como está escrito. Podés leerlo sin conexión. Al cerrar, para volver a verlo tendrás que elegir el archivo otra vez. Conservá el original por separado. La vista no sube el archivo, no lo adjunta a la materia ni lo incorpora al respaldo. Para PDF y Word usá el lector habitual del dispositivo.
+
 ## 8. Importar y exportar
 
 1. Descargá la **Plantilla** del módulo. También podés pegar un padrón con una fila por alumno y columnas separadas por tabulador en el orden nombre completo, legajo, DNI y correo. Usá comas entre apellido y nombres para evitar ambigüedades.

@@ -6,9 +6,9 @@ Los números mantienen la correspondencia del plan de Pablo. Los nombres se abre
 
 | Clave | Estado | Requisitos |
 | --- | --- | ---: |
-| V | Implementado y verificado | 525 |
+| V | Implementado y verificado | 529 |
 | F | Implementado pendiente de prueba física | 11 |
-| P | Pendiente de implementación | 40 |
+| P | Pendiente de implementación | 36 |
 | B | Bloqueado por una dependencia externa | 19 |
 | J | Postergado justificadamente | 5 |
 | N | No aplicable, con explicación | 0 |
@@ -315,14 +315,14 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 228 | Vigencia | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 | 229 | Superposición real | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 | 230 | Evitar cruces falsos | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
-| 231 | Validar períodos | P | Se contrastan períodos e intervalos. Falta normalizar duraciones especiales que cruzan años o no coinciden con el calendario habitual. |
+| 231 | Validar períodos | V | reschedule.spec y workload.spec. Vigencia acotada con ambas fechas y ciclo de inicio para un cargo anual que cruza de año, día domingo y filtros por cuatrimestre. |
 | 232 | Colores por institución | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 | 233 | Carga diaria y semanal | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 | 234 | Carga institucional | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 | 235 | Carga por materia y cargo | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 | 236 | Horas reloj y cátedra | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 | 237 | Semana habitual y efectiva | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
-| 238 | Suspensiones y reprogramaciones | P | Se descuentan días suspendidos. Falta crear traslados excepcionales de bloques a otra semana con trazabilidad completa. |
+| 238 | Suspensiones y reprogramaciones | V | reschedule.spec. Cambio de un encuentro incluso desde una fecha suspendida, conflictos, semana efectiva, agenda, anulación e historial en JSON y Excel. No reescribe listas ni libro. |
 | 239 | Abrir materia | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 | 240 | Exportar e imprimir | V | workload, academic y followup. Bloques, persistencia, vigencia, horario semanal y exportación. |
 
@@ -387,7 +387,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 285 | Evaluar adjuntos locales | V | Biblioteca y enlaces por materia y unidad. Ver academic, workload y revisión de integraciones. Se conservan las referencias. |
 | 286 | Evaluar Drive | V | Biblioteca y enlaces por materia y unidad. Ver academic, workload y revisión de integraciones. Se conservan las referencias. |
 | 287 | Buscar documentos | V | Biblioteca y enlaces por materia y unidad. Ver academic, workload y revisión de integraciones. Se conservan las referencias. |
-| 288 | Visualizar compatibles | P | Apertura externa de enlaces permitidos. Falta un visor local con formatos compatibles verificados. |
+| 288 | Visualizar compatibles | V | preview.spec. Lectura sin conexión desde Biblioteca y Archivos de la materia. TXT, MD y CSV como texto UTF-8, PNG y JPEG como imagen. El archivo local se elige en cada consulta. |
 | 289 | Respaldar referencias y adjuntos | V | Biblioteca y enlaces por materia y unidad. Ver academic, workload y revisión de integraciones. Se conservan las referencias. |
 
 ## 290–325 · Intercambio
@@ -517,7 +517,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 385 | Navegación móvil | F | Validación automática y emulada realizada. Falta prueba con lector, orientación, impresión o interacción en dispositivos físicos. |
 | 386 | Inicio | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 387 | Accesos rápidos | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
-| 388 | Reducir clics | P | Se añadieron accesos rápidos. Falta medir tareas equivalentes antes y después para demostrar ahorro de clics. |
+| 388 | Reducir clics | V | Comparación con 4ed9eba a 360 × 800 en tres motores. Del historial del libro a la lista faltante se pasó de 5 a 2 clics y para la clase faltante de 3 a 2. Ver informe. |
 | 389 | Simplificar formularios | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 390 | Consistencia de acciones | P | Se unificaron acciones comunes. Falta revisar rutas heredadas y formularios condicionales uno a uno. |
 | 391 | Formato argentino | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |

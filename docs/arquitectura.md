@@ -13,8 +13,12 @@ AulaDoc sigue siendo una aplicación estática en JavaScript. La página carga s
 | `metrics.js`, `academic.js`, `assessment.js` | Cálculo por cursada, ficha, reglas, rúbricas, resultados y correcciones. |
 | `school.js`, `cycles.js` | Inscripción, movimientos, reportes, cierres, generación de bloques y reprogramación. |
 | `grid.js`, `exchange.js` | Edición paginada, borrador por identificador y columna, importación y exportación. |
-| `teaching.js`, `agenda.js`, `workload.js`, `dashboard.js` | Plan, libro, documentos, comunicaciones, calendario, horarios, tareas e indicadores. |
+| `teaching.js`, `agenda.js`, `workload.js`, `dashboard.js` | Plan, libro, conciliación por fecha con las listas, documentos, comunicaciones, calendario, horarios, tareas e indicadores. |
 | `pwa.js`, `sw.js`, `rescate.html`, `rescate.js` | Instalación, actualización, caché local y selección de versión. |
+| `trajectory.js` | Identificación entre cursadas de una institución y traslados con conservación del registro original. |
+| `indicators.js` | Umbrales por materia y seguimiento por primera inscripción observada en la institución y carrera. Se informan exclusiones de identidad. |
+| `reschedule.js` | Historial opcional en `workSlots[].moves`. La proyección por fecha aplica una excepción a la vez sobre el horario habitual. La anulación queda registrada. |
+| `preview.js` | Lectura en memoria de un archivo local elegido por el usuario. El texto se inserta como texto plano. Los bytes quedan fuera de la base y de las copias. |
 | `pilot/` | Entorno institucional de práctica en otro origen, excluido de los recursos de la PWA y del servidor docente. |
 
 ## Persistencia y recuperación

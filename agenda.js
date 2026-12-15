@@ -9,7 +9,10 @@ function applies(e, s) {
 }
 function scheduled(s, date) {
   return (
-    s && date >= s.start && date <= s.end && s.weekdays.includes(new Date(date + 'T12:00:00').getDay())
+    s &&
+    date >= s.start &&
+    date <= s.end &&
+    s.weekdays.includes(new Date(date + 'T12:00:00').getDay())
   );
 }
 function eventCovers(e, date) {
@@ -48,7 +51,9 @@ function autoTopics(s, d = db()) {
       automatic: true,
       content: [
         ...d.holidays.filter((h) => h.subjectId === s.id && h.date === date).map((h) => h.reason),
-        ...d.events.filter((e) => e.cancel && eventCovers(e, date) && applies(e, s)).map((e) => e.title),
+        ...d.events
+          .filter((e) => e.cancel && eventCovers(e, date) && applies(e, s))
+          .map((e) => e.title),
       ].join(' / '),
       activities: 'Registro automático del calendario',
     }));
@@ -210,6 +215,12 @@ function slotPeriod(x, d, year = scheduleYear) {
   return { year: y, term, start, end, unknown: !y };
 }
 function periodVisible(p, y, t) {
+  // Un bloque anual acotado puede ocupar solo parte del primer o del último año.
+  if (!p.term && t) {
+    const from = y + (t === 1 ? '-01-01' : '-07-01');
+    const to = y + (t === 1 ? '-06-30' : '-12-31');
+    if ((p.start && p.start > to) || (p.end && p.end < from)) return false;
+  }
   return (
     (!p.year ||
       p.year === y ||
@@ -222,7 +233,7 @@ function slotForm(x) {
     p = x ? slotPeriod(x, d) : { year: scheduleYear, term: scheduleSemester };
   modal(
     x ? 'Editar horario' : 'Nuevo horario',
-    '<div class="notice">La materia determina el período. Una vigencia opcional dentro de la cursada puede acortarlo.</div><div class="field"><label>Ciclo lectivo</label><input name="year" type="number" min="1900" max="2200" required value="' +
+    '<div class="notice">La materia determina el período. Una vigencia opcional dentro de la cursada puede acortarlo. Para un cargo que cruza de año, elegí Anual, el ciclo de inicio y las dos fechas.</div><div class="field"><label>Ciclo lectivo</label><input name="year" type="number" min="1900" max="2200" required value="' +
       (p.year || scheduleYear) +
       '"></div><div class="field"><label>Período</label><select name="term">' +
       [0, 1, 2]
@@ -307,6 +318,9 @@ function slotForm(x) {
           (a.validTo && (a.validTo > sub.end || a.validTo < sub.start))
         )
           return toast('La vigencia excede las fechas de la materia.');
+      } else if (!a.term && a.validFrom && a.validTo) {
+        if (Number(a.validFrom.slice(0, 4)) !== a.year || Number(a.validTo.slice(0, 4)) > 2200)
+          return toast('El ciclo debe coincidir con el año de inicio de la vigencia.');
       } else if (
         [a.validFrom, a.validTo]
           .filter(Boolean)
@@ -317,10 +331,19 @@ function slotForm(x) {
           )
       )
         return toast('La vigencia debe corresponder al ciclo y período.');
+      if (
+        x?.moves?.length &&
+        ['subjectId', 'institutionId', 'start', 'end', 'day'].some(
+          (k) => (x[k] || '') !== (a[k] || ''),
+        )
+      )
+        return toast(
+          'Este bloque tiene reprogramaciones registradas. Conservá su actividad, día y horas originales.',
+        );
       a.generated = false;
       if (
         d.workSlots.some(
-          (y) => y.id !== x?.id && slotOverlap(a, y, d, slotPeriod(a, d).year || scheduleYear),
+          (y) => y.id !== x?.id && slotYears(a, d).some((year) => slotOverlap(a, y, d, year)),
         ) &&
         !confirm('El horario se superpone con otra actividad. ¿Guardar igualmente?')
       )

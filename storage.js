@@ -255,6 +255,7 @@ function validateData(d) {
         );
       if (key === 'tasks')
         required(textValue(x.title) && (!x.due || validDate(x.due)), 'Tarea inválida');
+      if (key === 'workSlots') validateMoves(x, d);
       if (key === 'workSlots')
         required(
           [x.start, x.end].every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)) &&

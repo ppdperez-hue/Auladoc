@@ -163,6 +163,9 @@ async function routeExtra(action, args, d) {
     case 'agendaRange':
       agendaRange();
       break;
+    case 'moveSlot':
+      moveSlotForm(id);
+      break;
     case 'habitual':
       effectiveWeek = '';
       weeklyView();
@@ -244,6 +247,9 @@ async function routeExtra(action, args, d) {
       break;
     case 'dashboard':
       dashboard(id);
+      break;
+    case 'previewLocal':
+      previewDocument();
       break;
     case 'library':
       libraryView();

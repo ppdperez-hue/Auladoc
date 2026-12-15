@@ -63,16 +63,29 @@ function addSubjectMetadata(f, payload) {
 function generateSlots(d, s) {
   const prior = d.workSlots.filter((x) => x.subjectId === s.id && x.generated);
   d.workSlots = d.workSlots.filter((x) => !(x.subjectId === s.id && x.generated));
+  // Las materias usan los días de Date (domingo 0), la semana de trabajo empieza el lunes.
+  const days = s.weekdays.map((day) => day || 7);
+  for (const old of prior)
+    if (old.moves?.length)
+      required(
+        s.classStart &&
+          days.includes(old.day) &&
+          old.start === s.classStart &&
+          old.end === s.classEnd,
+        'El bloque tiene un historial de reprogramaciones. Conservá su horario o desvinculalo de la generación automática desde Mi horario.',
+      );
   if (!s.classStart) return;
-  for (const day of s.weekdays) {
+  for (const day of days) {
     if (
       d.workSlots.some(
-        (x) => x.subjectId === s.id && x.day === day && x.start === s.classStart && x.end === s.classEnd,
+        (x) =>
+          x.subjectId === s.id && x.day === day && x.start === s.classStart && x.end === s.classEnd,
       )
     )
       continue;
     d.workSlots.push({
       id: prior.find((x) => x.day === day)?.id || uid('slot'),
+      moves: prior.find((x) => x.day === day)?.moves,
       generated: true,
       subjectId: s.id,
       institutionId: s.institutionId,
@@ -92,7 +105,8 @@ async function persistSubject(form, payload, existing) {
         : {
             id: uid('sub'),
             institutionId: ctx.institutionId,
-            alertRules: d.institutions.find((i) => i.id === ctx.institutionId)?.ruleTemplate?.alertRules,
+            alertRules: d.institutions.find((i) => i.id === ctx.institutionId)?.ruleTemplate
+              ?.alertRules,
           };
       Object.assign(s, payload);
       if (!existing) d.subjects.push(s);
@@ -376,9 +390,9 @@ function enhanceGrid() {
       for (const [j, v] of row.entries()) {
         if (!v.trim()) continue;
         const cell =
-          visible[visible.indexOf(start.parentElement) + i]?.cells[start.cellIndex + j]?.querySelector(
-            'input,select',
-          );
+          visible[visible.indexOf(start.parentElement) + i]?.cells[
+            start.cellIndex + j
+          ]?.querySelector('input,select');
         const val = v.trim().toUpperCase().replace(',', '.');
         if (
           !cell ||

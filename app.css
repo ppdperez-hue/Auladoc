@@ -1659,3 +1659,19 @@ progress {
   background: #d6f4e3;
   color: #095238;
 }
+#previewStatus, #previewContent pre {
+  overflow-wrap: anywhere;
+}
+#previewContent pre {
+  margin: 8px 0;
+  padding: 12px;
+  white-space: pre-wrap;
+  font: inherit;
+  background: #f3f8f8;
+}
+#previewContent img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+}

@@ -234,6 +234,7 @@ function duplicateCycle(s) {
           for (const x of d.workSlots.filter((x) => x.subjectId === s.id))
             d.workSlots.push({
               ...x,
+              moves: undefined,
               id: uid('slot'),
               subjectId: copy.id,
               validFrom: '',
@@ -271,7 +272,7 @@ function libraryView() {
     );
   setView(
     btn('← Inicio', 'home') +
-      '<h2>Biblioteca</h2><div class="field"><label>Buscar título, categoría, institución o materia</label><input type="search" id="findDoc"></div><div class="card">' +
+      '<h2>Biblioteca</h2>' + btn('Ver archivo local', 'previewLocal') + '<div class="field"><label>Buscar título, categoría, institución o materia</label><input type="search" id="findDoc"></div><div class="card">' +
       (items
         .map(
           ({ s, doc, org }) =>
@@ -330,14 +331,16 @@ function agendaHtml() {
   for (let i = 0; i < 7; i++) {
     const dt = new Date(now + 'T12:00:00Z');
     dt.setUTCDate(dt.getUTCDate() + i);
-    const date = dt.toISOString().slice(0, 10),
-      year = dt.getUTCFullYear(),
-      term = dt.getUTCMonth() < 6 ? 1 : 2;
-    for (const x of d.workSlots.filter((x) => x.day === (dt.getUTCDay() || 7))) {
-      const p = slotPeriod(x, d),
-        s = d.subjects.find((s) => s.id === x.subjectId);
-      if (!slotApplies(x, d, date)) continue;
-      add(date, x.start, s?.name || x.label, 'Horario hasta ' + x.end, 'weekly');
+    const date = dt.toISOString().slice(0, 10);
+    for (const x of slotsOn(d, date)) {
+      const s = d.subjects.find((s) => s.id === x.subjectId);
+      add(
+        date,
+        x.start,
+        s?.name || x.label,
+        'Horario hasta ' + x.end + (x.move ? ' · Reprogramado del ' + formatDate(x.move.from) : ''),
+        'weekly',
+      );
     }
   }
   items.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));

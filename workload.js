@@ -6,12 +6,14 @@ function shiftDay(date, n) {
 }
 const mondayOf = (day) => shiftDay(day, 1 - (new Date(day + 'T12:00:00Z').getUTCDay() || 7));
 function slotApplies(x, d, date) {
+  if (x.moves?.some((m) => !m.cancelled && m.from === date)) return false;
   const p = slotPeriod(x, d),
     s = d.subjects.find((y) => y.id === x.subjectId);
   if (s?.archived || (p.start && date < p.start) || (p.end && date > p.end)) return false;
   const day = new Date(date + 'T12:00:00Z');
   if ((day.getUTCDay() || 7) !== x.day) return false;
-  if (!periodVisible(p, day.getUTCFullYear(), s ? p.term : day.getUTCMonth() < 6 ? 1 : 2)) return false;
+  if (!periodVisible(p, day.getUTCFullYear(), s ? p.term : day.getUTCMonth() < 6 ? 1 : 2))
+    return false;
   return !s || !excludedDates(s, d).includes(date);
 }
 function slotOverlap(a, b, d, year = scheduleYear) {
@@ -61,17 +63,15 @@ function weeklyView() {
   const d = db(),
     all = d.workSlots || [],
     start = effectiveWeek && mondayOf(effectiveWeek);
-  const slots = all.filter((x) =>
-    start
-      ? slotApplies(x, d, shiftDay(start, x.day - 1))
-      : periodVisible(slotPeriod(x, d), scheduleYear, scheduleSemester),
-  );
+  const slots = start
+    ? Array.from({ length: 7 }, (_, i) => slotsOn(d, shiftDay(start, i))).flat()
+    : all.filter((x) => periodVisible(slotPeriod(x, d), scheduleYear, scheduleSemester));
   const mins = slots.reduce((n, x) => n + minutesOf(x.end) - minutesOf(x.start), 0);
   const years = [
     ...new Set([
       scheduleYear,
       new Date().getFullYear(),
-      ...all.map((x) => slotPeriod(x, d).year).filter(Boolean),
+      ...all.flatMap((x) => slotYears(x, d)),
       ...d.subjects.map((x) => Number(x.start.slice(0, 4))),
     ]),
   ].sort((a, b) => b - a);
@@ -98,10 +98,12 @@ function weeklyView() {
                p = slotPeriod(x, d);
              const conflict = slots.some(
                (y) =>
-                 y.id !== x.id &&
-                 (start ? x.day === y.day && x.start < y.end && y.start < x.end : slotOverlap(x, y, d)),
+                 y !== x &&
+                 (start
+                   ? x.day === y.day && x.start < y.end && y.start < x.end
+                   : slotOverlap(x, y, d)),
              );
-             return `<div class="slot" style="border-left-color:${stripe(org)}"><b>${x.start}–${x.end}</b><div>${esc(s?.name || x.label)}</div><div class="meta">${esc(org?.name || '')} · ${p.term ? p.term + 'º cuatrimestre' : 'Anual'}</div>${conflict ? '<div class="notice">Posible superposición</div>' : ''}<div class="row wrap">${s ? btn('Materia', 'goSubject:' + s.id) : ''}${btn('Editar', 'slotEdit:' + x.id)}${btn('Eliminar', 'slotDelete:' + x.id, 'danger')}</div></div>`;
+             return `<div class="slot" style="border-left-color:${stripe(org)}"><b>${x.start}–${x.end}</b><div>${esc(s?.name || x.label)}</div><div class="meta">${esc(org?.name || '')} · ${p.term ? p.term + 'º cuatrimestre' : 'Anual'}</div>${conflict ? '<div class="notice">Posible superposición</div>' : ''}${x.move ? '<p>Reprogramado del ' + formatDate(x.move.from) + ' · ' + esc(x.move.reason) + '</p>' : ''}<div class="row wrap">${s ? btn('Materia', 'goSubject:' + s.id) : ''}${!s?.archived ? btn(x.move ? 'Revisar cambio' : 'Reprogramar', 'moveSlot:' + x.id) : ''}${x.move ? '' : btn('Editar', 'slotEdit:' + x.id) + btn('Eliminar', 'slotDelete:' + x.id, 'danger')}</div></div>`;
            })
            .join('') || '<p class="meta">Sin actividades</p>'
        }</div>`,
@@ -184,7 +186,8 @@ function tasksView() {
       d.tasks
         .slice()
         .sort(
-          (a, b) => Number(a.done) - Number(b.done) || (a.due || '9999').localeCompare(b.due || '9999'),
+          (a, b) =>
+            Number(a.done) - Number(b.done) || (a.due || '9999').localeCompare(b.due || '9999'),
         )
         .map((t) => {
           const overdue = !!(!t.done && t.due && t.due < today());
@@ -216,7 +219,8 @@ function agendaRange() {
     const day = $('[name=day]').value,
       range = $('[name=range]').value;
     if (!validDate(day)) return;
-    const start = range === 'Día' ? day : range === 'Semana' ? mondayOf(day) : day.slice(0, 7) + '-01',
+    const start =
+        range === 'Día' ? day : range === 'Semana' ? mondayOf(day) : day.slice(0, 7) + '-01',
       count =
         range === 'Día'
           ? 1
@@ -243,14 +247,12 @@ function agendaRange() {
         ...d.units
           .filter((x) => x.due === date)
           .map((x) => ['', x.title, 'Planificación', 'goPlan:' + x.subjectId]),
-        ...d.workSlots
-          .filter((x) => slotApplies(x, d, date))
-          .map((x) => [
-            x.start,
-            d.subjects.find((s) => s.id === x.subjectId)?.name || x.label,
-            x.end,
-            'weekly',
-          ]),
+        ...slotsOn(d, date).map((x) => [
+          x.start,
+          d.subjects.find((s) => s.id === x.subjectId)?.name || x.label,
+          x.end + (x.move ? ' · Reprogramado del ' + formatDate(x.move.from) : ''),
+          'weekly',
+        ]),
       ];
       list.sort((a, b) => String(a[0] || '').localeCompare(b[0] || ''));
       return `<section class="card"><h3>${formatDate(date)}</h3>${list.map(([time, title, type, action]) => `<div class="item"><div class="grow">${esc([time, title, type].filter(Boolean).join(' · '))}</div>${btn('Abrir', action)}</div>`).join('') || '<div class="meta">Sin actividades</div>'}</section>`;
@@ -266,7 +268,16 @@ function exportWork(k) {
   const sheets = {};
   if (k === 'tasks')
     sheets.Tareas = [
-      ['Tarea', 'Institución', 'Materia', 'Responsable', 'Vence', 'Prioridad', 'Estado', 'Recordatorio'],
+      [
+        'Tarea',
+        'Institución',
+        'Materia',
+        'Responsable',
+        'Vence',
+        'Prioridad',
+        'Estado',
+        'Recordatorio',
+      ],
       ...d.tasks.map((t) => [
         t.title,
         org(t),
@@ -307,6 +318,33 @@ function exportWork(k) {
           t.end,
         ];
       }),
+    ];
+  if (k === 'slots' && d.workSlots.some((x) => x.moves?.length))
+    sheets.Reprogramaciones = [
+      [
+        'Institución',
+        'Actividad',
+        'Fecha original',
+        'Nueva fecha',
+        'Desde',
+        'Hasta',
+        'Motivo',
+        'Registrado',
+        'Anulado',
+      ],
+      ...d.workSlots.flatMap((x) =>
+        (x.moves || []).map((m) => [
+          org(x),
+          course(x) || x.label,
+          m.from,
+          m.to,
+          m.start,
+          m.end,
+          m.reason,
+          m.recorded,
+          m.cancelled || '',
+        ]),
+      ),
     ];
   if (k === 'events')
     sheets.Agenda = [

@@ -20,6 +20,11 @@ Usá el enlace privado de **AulaDoc Pruebas**. Si la pantalla dice únicamente *
 
 **Trayectoria y tablero**. En un perfil solo de práctica, creá dos comisiones y trasladá un alumno ficticio con DNI y una nota igual a cero. Comprobá que la nota quede en origen, que la nueva lista lo muestre a partir de la fecha elegida y que en la ficha se puedan consultar ambas cursadas. Comprobá que el informe individual no incluya la trayectoria completa. Revisá una lista sin clase desde el historial. Definí dos límites en Reglas y verificá las etiquetas del tablero y del archivo Excel.
 
+### Horario y documentos en PC y Android
+
+- En una materia ficticia con horario semanal, suspendé una fecha sin listas ni libro. Reprogramá solo ese día para la semana siguiente, en un horario libre. Comprobá que aparece una vez en la agenda y en la semana efectiva, que el horario habitual sigue igual y que el Excel registra el motivo. Anulá el cambio y verificá que desaparece el encuentro extra y se mantiene la suspensión.
+- Con el ensayo abierto y sin conexión, entrá en Biblioteca y elegí **Ver archivo local**. Probá un TXT con tildes y una imagen de prueba pequeña. Repetí desde Archivos de una materia. Cerrá y volvé a abrir. Ningún archivo debe quedar adjunto. Usá solo ejemplos inventados, sin fotos de personas ni documentación real.
+
 **Después del ensayo guiado**, descargá la copia ficticia antes de probar cambios. Para no alterar el ejercicio de transferencia, usá un perfil de prueba separado.
 
 - En el teléfono, tocá **Seleccionar bloque** en la grilla de asistencia y marcá dos esquinas. Pegá el bloque en una planilla vacía y verificá las letras y los huecos. En PC repetí la selección con Mayús y flechas. Si el navegador pide acceso al portapapeles podés usar la alternativa de copiado manual.

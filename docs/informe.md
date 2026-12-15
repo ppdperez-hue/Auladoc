@@ -11,15 +11,15 @@ Es posible probar el circuito docente completo con una base local de ejemplo, in
 
 | Estado del registro | Cantidad |
 | --- | ---: |
-| Implementado y verificado en el alcance indicado | 525 |
+| Implementado y verificado en el alcance indicado | 529 |
 | Implementado pendiente de prueba física | 11 |
-| Pendiente de implementación o de completar la evidencia | 40 |
+| Pendiente de implementación o de completar la evidencia | 36 |
 | Bloqueado por una dependencia externa | 19 |
 | Postergado justificadamente | 5 |
 | No aplicable | 0 |
 | **Total** | **600** |
 
-Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. Las 525 filas verificadas incluyen controles de distinto alcance y no representan una tasa de aptitud para publicar. Las otras 75 indican trabajo o validación pendiente. Los antecedentes H01 a H05 se conservan fuera del total.
+Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. Las 529 filas verificadas incluyen controles de distinto alcance y no representan una tasa de aptitud para publicar. Las otras 71 indican trabajo o validación pendiente. Los antecedentes H01 a H05 se conservan fuera del total.
 
 ## 2. Punto de partida y recuperación
 
@@ -58,12 +58,22 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [4ed9eba](https://github.com/ppdperez-hue/Auladoc/commit/4ed9ebab4b5ca121d48dc782383292d030c77684) · Tablero en celular | [292 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49449570639). La comprobación física sigue abierta. |
 | [a94a920](https://github.com/ppdperez-hue/Auladoc/commit/a94a920c28c81d8011713655663366c3a337cc4a) · Reapertura | [300 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49553519567). 44 pruebas específicas de PWA y ensayo aprobadas localmente en cuatro perfiles. En tres motores se verificó además la transición desde 4ed9eba, con respaldo previo, reversión y vuelta a la nueva versión sin servidor. Los datos sintéticos coincidieron en cada etapa. |
 | [d496c27](https://github.com/ppdperez-hue/Auladoc/commit/d496c27440ddad6bad53c65bf41664ab05b09f4a) · Grillas y formularios | [312 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49554561353). |
+| [d1d8daa](https://github.com/ppdperez-hue/Auladoc/commit/d1d8daae7f4374cc59dc751b29c508a8a6c87feb) · Seguimiento y datos | [348 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49556420836). |
+| RC2 · Horarios y archivos | 80 pruebas locales focalizadas aprobadas. La suite completa reúne 93 escenarios en cuatro perfiles y 11 unitarias. [Consultar el resultado de cada revisión](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
 
 ### Revisión visual del 15/12
 
 Se reprodujeron cortes de fechas, del título Comunicaciones y de palabras como Recuperatorio en 320 a 390 px. La grilla reserva columnas enteras y mantiene el foco delante de la columna fija. Se corrigió un ciclo de redimensionamiento en WebKit. La prueba [layout](../tests/layout.spec.js) recorre 54 vistas y formularios a 320 y 1280 px en cuatro perfiles, y mide cortes de palabras en ocho vistas a cinco anchos y con texto al 200 % en 320 px. Se verificó el guardado después de mover y girar la grilla. Falta validar interacción en teléfonos reales.
+
+La revisión adicional en Chromium de 54 vistas a 320, 360, 390, 768 y 1280 px, más 320 px con texto al 200 %, terminó sin los desbordes buscados. En esas 54 vistas a 360 px axe-core no informó infracciones de las reglas automáticas seleccionadas de WCAG 2.0 y 2.1 A y AA. Falta probar con lector de pantalla y teclado físico.
+
+### Clics y compatibilidad
+
+Se comparó la cantidad de clics desde cada historial con la [revisión anterior al cambio](https://github.com/ppdperez-hue/Auladoc/commit/4ed9ebab4b5ca121d48dc782383292d030c77684) a 360 × 800 en Chromium, Firefox y WebKit. Se detuvo el conteo al ver el formulario con la fecha correcta. Se excluyeron las pulsaciones para escribir la fecha y el guardado final. Desde el libro hasta la lista del 07/04/2025 se pasó de cinco clics a dos. Desde la lista hasta el libro del 08/04/2025 se pasó de tres a dos. Los datos coincidieron con el punto de partida.
+
+La edición portátil del 15/12 abrió una copia ficticia generada con AulaDoc-Tablero-RC2.html en los tres motores. Se probaron doce anchos, acceso a ficha, recarga y ausencia de solicitudes HTTP. También se ensayó la carga de asistencia y calificaciones en un celular simulado y el modo temporal sin IndexedDB. Mantener una copia JSON aparte.
 
 ### Qué problemas se comprobaron
 
@@ -100,6 +110,8 @@ Se revisaron los cambios ya persistidos en la rama y las fallas de la última ej
 | 157 y 303 | `followup.spec.js` prueba teclado, selección por esquinas, ceros y campos vacíos. `exchange.spec.js` prueba direcciones Excel en filas y matrices, bloqueo antes de guardar y corrección en la vista previa. Se mantiene el caso de 233 válidas y siete errores. |
 | 215 y 245 | `calendar-range.spec.js` comprueba un receso por materia, el bloqueo sobre registros previos, la edición y eliminación, el fin exclusivo de ICS y la lectura real de los Excel de agenda y planificación. Simula una unidad de 8 horas con un faltante de 1,5 horas a la fecha de corte. |
 | 340, 341 y 378 | `dashboard.spec.js` comprueba los ocho indicadores y sus filtros, el salto a una ficha, ciclos archivados, diferencias porcentuales y lectura del Excel comparativo. Se omite la diferencia de calificación si las escalas difieren. |
+| 231 y 238 | [Horarios](../tests/reschedule.spec.js) comprueba una fecha de reemplazo, impedimentos por datos previos y superposiciones, vigencia entre años, domingo, anulación, reconstrucción de la agenda y relectura de JSON y Excel. |
+| 288 | [Vista local](../tests/preview.spec.js) prueba documentos con el servidor apagado, descarte de archivos inválidos y contenido del respaldo sin cambios. |
 | 555 | `quality.spec.js` y `pwa.spec.js` prueban el menú y la solicitud de instalación simulada. El resultado del diálogo nativo requiere el dispositivo. |
 
 La revisión del 15/12 incorporó los traslados y la trayectoria docente, la comparación de listas y libro por fecha, la protección de grupos en papelera y los semáforos y cohortes del tablero. Se probaron 101 eliminaciones sucesivas, cancelación por conflicto, cambio de padrón con fecha efectiva, escalas 10 y 100, casos de homonimia y relectura de Excel. Ver [trayectoria](../tests/trajectory.spec.js), [papelera](../tests/storage.spec.js) e [indicadores](../tests/indicators.spec.js).
