@@ -28,6 +28,66 @@ function summarise(d, s) {
     left: m.students.filter((x) => x.situation === 'Abandono' || x.situation === 'Baja').length,
   };
 }
+// Una sola fila por cursada. La ficha angosta usa los mismos valores y acciones.
+function dashboardTable(stats) {
+  if (!stats.length)
+    return '<p class="card">No hay materias para mostrar. Revisá los filtros o creá una materia desde tu institución.</p>';
+  const labels = [
+    'Materia',
+    'Alumnos',
+    'Asistencia',
+    'Promedio',
+    'Condiciones',
+    'Avance',
+    'Bajas y abandonos',
+    'Alertas',
+  ];
+  const headers = labels.map((label) => `<th role="columnheader" scope="col">${label}</th>`).join('');
+  const rows = stats
+    .map((stat) => {
+      const { s, ins, year, m, p, count, conditions, percent, score, recovery, gaps, risk, left } =
+        stat;
+      const done = p.units.length ? Math.round((100 * p.done) / p.units.length) : null;
+      const title = esc(s.name) + ' · ' + year;
+      const location = esc([ins.name, s.career].filter(Boolean).join(' · '));
+      const action = (label, command, kind) =>
+        `<button type="button" class="btn ${kind}" data-action="${command}:${s.id}" aria-label="${label} · ${title} · ${location}">${label}</button>`;
+      const alert = risk
+        ? ['danger', 'Crítico']
+        : m.alerts.length
+          ? ['warn', 'Atención']
+          : ['info', 'Sin alertas'];
+      const values = [
+        count,
+        `${pctLabel(percent)}<div class="meta">${m.records.length} de ${m.estimated} listas</div>`,
+        `${averageLabel(score)}<div class="meta">${recovery} ${recovery === 1 ? 'recuperatorio' : 'recuperatorios'}</div>`,
+        esc(conditions || 'Sin alumnos'),
+        `${done == null ? 'Sin plan' : `<progress value="${done}" max="100" aria-label="Avance de unidades"></progress> ${done}%`}<div class="meta">${p.actual} / ${p.planned} h</div>`,
+        count ? `${left} (${rounded((100 * left) / count)}%)` : left,
+        `<span class="alert-chip alert-${alert[0]}">${alert[1]} · ${m.alerts.length}</span>
+        <div class="meta">${gaps} ${gaps === 1 ? 'faltante' : 'faltantes'}</div>`,
+      ];
+      const cells = values
+        .map(
+          (value, i) => `<td role="cell">
+        <span class="stat-label" aria-hidden="true">${labels[i + 1]}</span>
+        <div class="stat-value">${value}</div>
+        ${i === values.length - 1 ? action('Detalle', 'focusAlerts', 'ghost') : ''}
+      </td>`,
+        )
+        .join('');
+      return `<tr role="row">
+      <th scope="row" role="rowheader">
+        <div><strong>${title}</strong><div class="meta">${location}</div></div>
+        ${action('Abrir', 'goSubject', 'primary')}
+      </th>${cells}
+    </tr>`;
+    })
+    .join('');
+  return `<div class="ad-grid-scroll"><table class="ad-grid subject-stats" role="table" aria-label="Resumen por materia">
+    <thead role="rowgroup"><tr role="row">${headers}</tr></thead>
+    <tbody role="rowgroup">${rows}</tbody></table></div>`;
+}
 function dashboard(inst = '', year = '', course = '', career = '') {
   const d = db(),
     years = [...new Set(d.subjects.map((s) => s.start.slice(0, 4)))].sort().reverse();
@@ -59,14 +119,6 @@ function dashboard(inst = '', year = '', course = '', career = '') {
     [sum((x) => x.gaps), 'faltantes de lista u obligatorias'],
     [tasks.length, 'tareas pendientes'],
   ];
-  const rows = stats
-    .map(({ s, ins, year, m, p, count, conditions, percent, score, recovery, gaps, risk, left }) => {
-      const done = p.units.length ? Math.round((100 * p.done) / p.units.length) : null;
-      return `<tr><th scope="row">${esc(s.name)} · ${year}<div class="meta">${esc(ins.name)} · ${esc(s.career || '')}</div>${btn('Abrir', 'goSubject:' + s.id)}</th><td>${count}</td><td>${pctLabel(percent)}<div class="meta">${m.records.length} listas / ${m.estimated} previstas</div></td><td>${averageLabel(score)}<div class="meta">${recovery} recuperatorios</div></td><td>${esc(conditions || 'Sin alumnos')}</td>
-  <td>${done == null ? 'Sin plan' : `<progress value="${done}" max="100" aria-label="Avance de unidades"></progress> ${done}%`}<div class="meta">${p.actual} / ${p.planned} h</div></td><td>${left} ${count ? '(' + rounded((100 * left) / count) + '%)' : ''}</td>
-  <td><span class="alert-chip ${risk ? 'alert-danger' : m.alerts.length ? 'alert-warn' : 'alert-info'}">${risk ? 'Crítico' : m.alerts.length ? 'Atención' : 'Sin alertas'} · ${m.alerts.length}</span><div>${gaps} faltantes</div>${btn('Detalle', 'focusAlerts:' + s.id)}</td></tr>`;
-    })
-    .join('');
   const yearsComparison = years
     .map((y) => {
       const list = all.filter((s) => s.start.startsWith(y) && (!career || s.career === career));
@@ -79,7 +131,8 @@ function dashboard(inst = '', year = '', course = '', career = '') {
   setView(`${btn('← Inicio', 'home')}${summary}<div class="row wrap"><div class="field"><label for="org">Institución</label><select id="org"><option value="">Todas</option>${d.institutions.map((x) => `<option value="${x.id}" ${x.id === inst ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div><div class="field"><label for="cycle">Ciclo lectivo</label><select id="cycle"><option value="">Todos</option>${years.map((y) => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select></div></div>
  <div class="row wrap">${selectGroup('careerFilter', 'Carrera', [['', 'Todas'], ...new Set(all.map((x) => x.career).filter(Boolean))], career)}${selectGroup('courseFilter', 'Materia', [['', 'Todas'], ...all.filter((x) => (!year || x.start.startsWith(year)) && (!career || career === x.career)).map((x) => [x.id, x.name + ' · ' + x.start.slice(0, 4)])], course)}</div>
  <div class="kpis">${cards.map(([v, l], i) => `<button type="button" class="kpi" data-summary="${i}"><b>${v}</b><small>${l}</small></button>`).join('')}</div>
- <section class="card" id="summaryDetail" tabindex="-1" hidden></section><div class="ad-grid-scroll" id="stats"><table class="ad-grid"><thead><tr>${['Materia', 'Alumnos', 'Asistencia', 'Promedio', 'Condiciones', 'Avance', 'Bajas y abandonos', 'Alertas'].map((l) => '<th>' + l + '</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+ <section class="card" id="summaryDetail" tabindex="-1" hidden></section>
+ <section id="stats"><h3>Resumen por materia</h3>${dashboardTable(stats)}</section>
  <p class="meta">Una inscripción por materia. Los promedios por materia excluyen faltantes y dan el mismo peso a cada alumno. Los porcentajes de bajas se calculan sobre inscripciones, sin deducir causalidad.</p>
  <details class="card"><summary>Comparar ciclos de la institución y carrera</summary>${yearsComparison}</details>
  <details class="card" id="followTasks"><summary>Acciones, responsables y plazos</summary>${tasks.map((t) => `<p>${esc([t.title, t.owner || 'Sin asignar', formatDate(t.due)].join(' · '))} ${btn('Revisar', 'taskEdit:' + t.id)}</p>`).join('') || 'Sin tareas pendientes'}</details>
@@ -158,7 +211,9 @@ function alertRows(d, ids) {
     const title = d.institutions.find((i) => i.id === s.institutionId).name + ' · ' + s.name;
     for (const a of metrics(d, s).alerts) rows.push({ ...a, title, sid: s.id });
     const excluded = excludedDates(s, d);
-    for (const u of d.units.filter((u) => u.subjectId === s.id && u.status !== 'Completada' && u.due)) {
+    for (const u of d.units.filter(
+      (u) => u.subjectId === s.id && u.status !== 'Completada' && u.due,
+    )) {
       const { warning } = unitPace(d, s, u, today(), excluded);
       if (warning)
         rows.push({
@@ -260,7 +315,8 @@ function dashboardBreakdown(stats, which) {
           for (const title of person.missing) include('Obligatoria · ' + title);
           if (person.gap)
             for (const r of m.records)
-              if (!r.attendance[st.id] && activeOn(st, r.date)) include('Lista · ' + formatDate(r.date));
+              if (!r.attendance[st.id] && activeOn(st, r.date))
+                include('Lista · ' + formatDate(r.date));
         }
       }
     }
@@ -416,7 +472,9 @@ function comparePeriods(d, subjects, course, scope, back) {
       ['hours', 'Horas cátedra registradas'],
     ];
     const readable = (n) => rounded(n).toLocaleString('es-AR');
-    const table = [['Indicador', left.label, right.label, 'Diferencia B − A', 'Unidad de diferencia']];
+    const table = [
+      ['Indicador', left.label, right.label, 'Diferencia B − A', 'Unidad de diferencia'],
+    ];
     const draw = (n, unit, scale) => {
       if (n === null) return '—';
       const v = readable(n) + (unit || '') + (scale ? ' / ' + readable(scale) : '');
@@ -441,14 +499,16 @@ function comparePeriods(d, subjects, course, scope, back) {
           diff ?? '',
           unit ? 'Puntos porcentuales' : isScore ? 'Puntos de nota' : 'Unidades',
         ]);
-        return `<tr><th scope="row">${title}</th><td>${draw(v, unit, isScore && x.scale)}</td><td>${draw(w, unit, isScore && y.scale)}</td><td>${change}</td></tr>`;
+        return `<tr role="row"><th role="rowheader" scope="row">${title}</th><td role="cell">${draw(v, unit, isScore && x.scale)}</td><td role="cell">${draw(w, unit, isScore && y.scale)}</td><td role="cell">${change}</td></tr>`;
       })
       .join('');
     const note =
       'Cada inscripción con datos pesa una vez. Las diferencias porcentuales se indican en puntos porcentuales (pp). El guion indica datos insuficientes o escalas incompatibles. Las tasas describen inscripciones, sin identificar trayectorias individuales.';
     root.innerHTML = `<div class="actions"><button type="button" class="btn primary" id="periodExport">Excel comparativo</button>${btn('Imprimir / PDF', 'print')}</div>
       <p><b>A</b> · ${esc(left.label)}<br><b>B</b> · ${esc(right.label)}</p>
-      <div class="ad-grid-scroll"><table class="ad-grid period-table"><thead><tr><th>Indicador</th><th>A</th><th>B</th><th>B − A</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="ad-grid-scroll"><table class="ad-grid period-table" role="table" aria-label="Comparación de períodos">
+        <thead role="rowgroup"><tr role="row">${['Indicador', 'A', 'B', 'B − A'].map((label) => `<th scope="col" role="columnheader">${label}</th>`).join('')}</tr></thead>
+        <tbody role="rowgroup">${rows}</tbody></table></div>
       <p>Escalas de notas · ${esc(scaleComparison)}</p><p class="meta">${note}</p>`;
     $('#periodExport').onclick = () =>
       writeReport('AulaDoc-comparacion', {

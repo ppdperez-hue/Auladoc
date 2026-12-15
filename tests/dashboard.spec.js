@@ -23,7 +23,9 @@ function school() {
     { id: 'first', subjectId: 's', date: '2025-03-03', attendance: { a: 'A' } },
     { id: 'second', subjectId: 'later', date: '2026-03-03', attendance: { c: 'P' } },
   ];
-  d.topics = [{ id: 't', subjectId: 's', date: '2025-03-03', number: 1, content: 'Medición', hours: 2 }];
+  d.topics = [
+    { id: 't', subjectId: 's', date: '2025-03-03', number: 1, content: 'Medición', hours: 2 },
+  ];
   d.tasks = [{ id: 'tx', institutionId: 'i', subjectId: 's', title: 'Actas', done: false }];
   return d;
 }
@@ -79,6 +81,17 @@ test('comparativo entre ciclos y cuatrimestres conserva cero, deja vacíos sin d
   await expect(cells('Asistencia media')).toHaveText(['0%', '100%', '+100 pp']);
   await expect(cells('Promedio ponderado medio')).toHaveText(['0 / 10', '8 / 10', '+8']);
   await expect(cells('Inscripciones')).toHaveText(['2', '1', '-1']);
+  await p.setViewportSize({ width: 320, height: 720 });
+  const comparison = p.getByRole('table', { name: 'Comparación de períodos' });
+  await expect(comparison.getByRole('columnheader')).toHaveCount(4);
+  expect(
+    await comparison.evaluate((el) => el.parentElement.scrollWidth - el.parentElement.clientWidth),
+  ).toBeLessThanOrEqual(1);
+  const title = await comparison
+    .getByRole('rowheader', { name: 'Promedio ponderado medio' })
+    .boundingBox();
+  const value = await cells('Promedio ponderado medio').first().boundingBox();
+  expect(title.y + title.height).toBeLessThanOrEqual(value.y + 1);
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ).toBeLessThanOrEqual(1);
@@ -116,9 +129,9 @@ test('el comparativo evita mezclar escalas, períodos vacíos y filtros sin mate
   await open(p, d);
   await act(p, 'dashboard');
   await p.locator('#comparePeriods').click();
-  await expect(p.locator('tr').filter({ hasText: 'Promedio ponderado medio' }).locator('td')).toHaveText(
-    ['0 / 10', '8 / 100', '—'],
-  );
+  await expect(
+    p.locator('tr').filter({ hasText: 'Promedio ponderado medio' }).locator('td'),
+  ).toHaveText(['0 / 10', '8 / 100', '—']);
   await field(p, 'periodA').selectOption('subject-empty');
   await expect(p.locator('tr').filter({ hasText: 'Asistencia media' }).locator('td')).toHaveText([
     '—',
@@ -129,4 +142,105 @@ test('el comparativo evita mezclar escalas, períodos vacíos y filtros sin mate
   await p.locator('#org').selectOption('other');
   await p.locator('#comparePeriods').click();
   await expect(p.locator('#periodResults')).toContainText('al menos dos cursadas');
+});
+
+test('tablero en vertical, al girar y en escritorio conserva cada palabra, cada valor y los dos accesos', async ({
+  page: p,
+}) => {
+  const d = school();
+  d.subjects[1].name = 'Matemática y Estadística Aplicada';
+  d.institutions[0].name = 'Escuela "El Sol"';
+  d.subjects[0].career = 'Profesorado de Educación Secundaria en Matemática';
+  await open(p, d);
+  await act(p, 'dashboard');
+  const table = p.getByRole('table', { name: 'Resumen por materia' });
+  const rows = table.locator('tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(table.getByRole('columnheader')).toHaveCount(8);
+  const first = rows.first();
+  const labels = first.locator('.stat-label');
+  await expect(labels).toHaveText([
+    'Alumnos',
+    'Asistencia',
+    'Promedio',
+    'Condiciones',
+    'Avance',
+    'Bajas y abandonos',
+    'Alertas',
+  ]);
+  await expect(first.locator('.stat-value').nth(1)).toContainText('0%');
+  await expect(first.locator('.stat-value').nth(2)).toHaveText(/^0\s*1 recuperatorio/);
+  for (const width of [320, 360, 388, 412, 800, 1024, 1280]) {
+    await p.setViewportSize({ width, height: width === 800 ? 360 : 800 });
+    const narrow = width < 1280;
+    await expect(labels.first()).toBeVisible({ visible: narrow });
+    const defects = await table.evaluate((t, cards) => {
+      const errors = [];
+      for (const el of [
+        document.documentElement,
+        t.parentElement,
+        ...t.querySelectorAll('tbody tr, tbody td, tbody th, .btn'),
+      ]) {
+        if (el.scrollWidth > el.clientWidth + 1) errors.push(el.tagName + ' desborda');
+      }
+      // Una tabla que cabe aún puede ser ilegible. Medir cada palabra renderizada.
+      const words = document.createTreeWalker(cards ? t.tBodies[0] : t, NodeFilter.SHOW_TEXT);
+      const r = new Range();
+      while (words.nextNode()) {
+        const node = words.currentNode;
+        for (const m of node.data.matchAll(/\S+/g)) {
+          r.setStart(node, m.index);
+          r.setEnd(node, m.index + m[0].length);
+          if (new Set([...r.getClientRects()].map((rect) => Math.round(rect.top))).size > 1)
+            errors.push(m[0] + ' partida');
+        }
+      }
+      return errors;
+    }, narrow);
+    expect(defects, width + ' px').toEqual([]);
+  }
+  await p.setViewportSize({ width: 360, height: 800 });
+  await first.getByRole('button', { name: /^Detalle · Física I/ }).click();
+  await expect(p.locator('#appView')).toContainText('Alfa, Ana');
+  await expect(p.locator('#appView')).not.toContainText('Gama, Noé');
+  await act(p, 'dashboard');
+  await rows
+    .last()
+    .getByRole('button', { name: /^Abrir · Matemática/ })
+    .click();
+  expect(await p.evaluate(() => subject().id)).toBe('later');
+});
+
+test('una materia vacía se distingue del cero real y los filtros no dejan fichas anteriores', async ({
+  page: p,
+}) => {
+  const d = fixture();
+  d.students = [];
+  d.institutions.push({ id: 'other', name: 'Sin cursadas' });
+  Object.assign(d.subjects[0], {
+    name: 'Mate',
+    start: '2026-03-02',
+    end: '2026-07-06',
+    weekdays: [1],
+  });
+  await p.setViewportSize({ width: 388, height: 825 });
+  await open(p, d);
+  await act(p, 'dashboard');
+  const card = p.locator('#stats tbody tr');
+  await expect(card.locator('strong')).toHaveText('Mate · 2026');
+  await expect(card.locator('.stat-value')).toHaveText([
+    '0',
+    /Sin registros\s*0 de 19 listas/,
+    /Sin notas\s*0 recuperatorios/,
+    'Sin alumnos',
+    /Sin plan/,
+    '0',
+    /Sin alertas · 0\s*0 faltantes/,
+  ]);
+  await expect(card.locator('button')).toHaveCount(2);
+  await p.locator('#org').selectOption('other');
+  await expect(p.locator('#stats')).toContainText('No hay materias');
+  await expect(card).toHaveCount(0);
+  await p.locator('#org').selectOption('i');
+  await expect(card).toHaveCount(1);
 });

@@ -33,6 +33,9 @@ test('pantallas sin desplazamiento horizontal externo y controles accesibles', a
     ).toBeLessThanOrEqual(1);
   }
   await check('inicio');
+  await act(p, 'dashboard');
+  await check('tablero académico');
+  await act(p, 'home');
   await act(p, 'openInstitution:i');
   await act(p, 'openSubject:s');
   await check('materia');

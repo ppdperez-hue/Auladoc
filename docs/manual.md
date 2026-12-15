@@ -87,6 +87,10 @@ Si se suspendió una fecha objetivo, elegí **Reprogramar por suspensión**. Rev
 
 En **Tablero**, tocá cualquiera de los ocho indicadores para ver los casos que componen el total. Desde el detalle podés abrir la ficha, la institución, la materia o el libro. El detalle de tareas muestra responsables y vencimientos.
 
+En **Resumen por materia**, las pantallas angostas muestran una ficha por cursada. **Abrir** lleva a la materia y **Detalle** muestra sus alertas. Cuando hay espacio, los mismos datos aparecen en una tabla de ocho columnas. Al girar la pantalla se conservan los filtros. Si todavía no tomaste lista ni cargaste notas, se lee **Sin registros** y **Sin notas**. Un porcentaje o una nota de cero se muestran con el número.
+
+En el celular, **Comparar períodos** muestra el nombre del indicador encima de los valores A, B y B − A. Si vas a imprimir el tablero, desplegá las secciones adicionales que quieras incluir antes de elegir **Imprimir / PDF**.
+
 En **Comparar períodos**, elegí A y B. Se conservan la institución y carrera filtradas. Podés comparar ciclos de inicio, materias declaradas cuatrimestrales o cursos concretos, incluso archivados. Las materias anuales se incluyen en su ciclo completo. Cada inscripción con datos tiene igual peso. El informe calcula B menos A. Si la asistencia pasa de 70 % a 80 %, la diferencia es +10 puntos porcentuales. Un guion indica que falta información o que las escalas de notas difieren. Un cero sí cuenta. **Excel comparativo** guarda resultados y criterios sin nombres de alumnos. Los totales permiten comparar cursos, sin inferir que dos inscripciones sean la misma persona.
 
 Los recordatorios se consultan dentro de la aplicación. El funcionamiento con la app cerrada depende de un calendario externo y del dispositivo.

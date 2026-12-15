@@ -1298,6 +1298,7 @@ progress {
   min-width: 72px;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
 }
 .period-table progress {
   display: block;
@@ -1309,6 +1310,172 @@ progress {
 }
 #summaryDetail, #followTasks {
   scroll-margin-top: 90px;
+}
+@media screen and (max-width: 32rem) {
+  .period-table,
+  .period-table thead,
+  .period-table tbody {
+    display: block;
+  }
+  .period-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .period-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .period-table thead th:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .period-table tbody th {
+    grid-column: 1 / -1;
+    position: static;
+    max-width: none;
+    background: #edf6f6;
+  }
+  .period-table td {
+    text-align: center;
+    min-width: 0;
+    padding-block: .5rem;
+  }
+  .period-table progress {
+    min-width: 0;
+  }
+}
+/* El menú de escritorio también consume espacio. Medir el panel, no la pantalla. */
+#stats {
+  container: subjects / inline-size;
+}
+#stats h3 {
+  margin: 1.5rem 0 .75rem;
+}
+.subject-stats {
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+.subject-stats .stat-label {
+  display: none;
+}
+.subject-stats tbody th,
+.subject-stats .stat-value {
+  overflow-wrap: break-word;
+}
+.subject-stats td {
+  text-align: center;
+}
+.subject-stats .meta {
+  font-weight: 400;
+  margin-top: .15rem;
+}
+.subject-stats progress {
+  display: block;
+  margin: 0 auto .2rem;
+  max-width: 7rem;
+  height: .55rem;
+}
+.subject-stats .btn {
+  white-space: nowrap;
+  margin-top: .5rem;
+  min-height: 44px;
+}
+@media screen {
+  .subject-stats {
+    min-width: 59rem;
+  }
+  .subject-stats tbody th {
+    max-width: 15rem;
+  }
+  .subject-stats td {
+    max-width: 13rem;
+  }
+  .subject-stats td:last-child {
+    min-width: 7.5rem;
+  }
+}
+@container subjects (width < 59rem) {
+  #stats .ad-grid-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  .subject-stats {
+    display: block;
+    min-width: 0;
+  }
+  /* Mantener los encabezados asociados a las celdas para lectores de pantalla. */
+  .subject-stats thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .subject-stats tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 1rem;
+  }
+  .subject-stats tbody tr {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .subject-stats tbody th,
+  .subject-stats tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+    min-width: 0;
+    max-width: none;
+    padding: .65rem 0;
+    border: 0;
+    line-height: 1.35;
+  }
+  .subject-stats tbody th {
+    position: static;
+    padding: .95rem;
+    background: #e1f2f0;
+    border-radius: 1rem 1rem 0 0;
+    font-size: 1.1rem;
+  }
+  .subject-stats tbody th > div {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+  .subject-stats tbody td {
+    margin-inline: .95rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .subject-stats .stat-label {
+    display: block;
+    font-size: .9rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .subject-stats .stat-value {
+    max-width: 100%;
+    margin-left: auto;
+    font-size: 1rem;
+    text-align: right;
+    font-weight: 650;
+  }
+  .subject-stats tbody td:last-child {
+    margin-top: auto;
+    padding-block: .85rem;
+    border-bottom: 0;
+  }
+  .subject-stats .btn {
+    margin: 0 0 0 auto;
+  }
 }
 @media print {
   .app {
@@ -1371,6 +1538,23 @@ progress {
   }
   .ad-grid tbody th {
     min-width: 0;
+  }
+  #stats h3 {
+    break-after: avoid;
+  }
+  #stats ~ details:not([open]) {
+    display: none;
+  }
+  #stats .subject-stats tbody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8pt;
+  }
+  #stats .subject-stats tbody :is(th, td) {
+    padding: 4pt;
+    margin: 0;
+  }
+  #stats .subject-stats :is(.stat-label, .stat-value, .meta, .alert-chip) {
+    font-size: 9pt;
   }
   thead {
     display: table-header-group;

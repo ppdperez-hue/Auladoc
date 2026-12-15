@@ -247,7 +247,7 @@ test('biblioteca, nueva cursada limpia y tablero filtrado', async ({ page: p }) 
   await act(p, 'dashboard:i');
   await p.locator('#cycle').selectOption('2026');
   await expect(p.locator('#stats tbody tr')).toHaveCount(1);
-  await expect(p.locator('#stats tbody tr td').first()).toHaveText('0');
+  await expect(p.locator('#stats tbody tr td .stat-value').first()).toHaveText('0');
 });
 test('agenda, tareas, exportación de evento ICS y horario anual sin cruces falsos', async ({
   page: p,

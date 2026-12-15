@@ -435,7 +435,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 
 | ID | Requisito | Estado | Evidencia o límite |
 | ---: | --- | :---: | --- |
-| 326 | Tablero general | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
+| 326 | Tablero general | V | Resumen por materia en tabla o fichas según el espacio. Filtros y acceso a cada materia y sus alertas en dashboard.spec.js. Aceptación en el teléfono en el punto 398. |
 | 327 | Cantidades de instituciones, materias y alumnos | V | Se cuentan matrículas e instituciones con cursadas. Una persona en dos materias cuenta dos inscripciones. |
 | 328 | Indicadores de asistencia | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
 | 329 | Indicadores de notas | V | Tablero, reglas, filtros, planificación y revisión de alertas. Ver dashboard.js, academic, followup y workload. |
@@ -527,7 +527,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 395 | Grillas | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 396 | Encabezados fijos | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 397 | Desplazamiento | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
-| 398 | Adaptabilidad | F | Validación automática y emulada realizada. Falta prueba con lector, orientación, impresión o interacción en dispositivos físicos. |
+| 398 | Adaptabilidad | F | El ensayo de Android reveló palabras partidas en el tablero. Corrección en fichas y comparativo comprobada en navegadores. Pendiente repetir en el teléfono con orientación vertical y horizontal, lector e impresión. |
 | 399 | Accesibilidad | F | Validación automática y emulada realizada. Falta prueba con lector, orientación, impresión o interacción en dispositivos físicos. |
 | 400 | Contraste | F | Validación automática y emulada realizada. Falta prueba con lector, orientación, impresión o interacción en dispositivos físicos. |
 | 401 | Teclado | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
