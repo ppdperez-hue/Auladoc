@@ -47,3 +47,4 @@ for (const key of 'VFPBJN') {
 console.log('Registro verificado · 600 identificadores únicos y totales por estado');
 
 execFileSync(process.execPath, ['scripts/components.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/check-plan.mjs'], { stdio: 'inherit' });

@@ -1,8 +1,23 @@
-# Registro maestro de AulaDoc · 15/12/2026
+# Registro maestro de AulaDoc · 16/12/2026
 
 Los números mantienen la correspondencia del plan de Pablo. Los nombres se abrevian para facilitar la consulta. Una fila representa un requisito, no una prueba. Se diferencia entre evaluar o diseñar un mecanismo y habilitarlo para usuarios reales. Una comprobación con datos sintéticos acredita únicamente el alcance indicado. La categoría pendiente también abarca trabajo parcial cuando el requisito completo no está acreditado.
 
 [Informe y evidencias](informe.md) · [Manual](manual.md) · [Arquitectura](arquitectura.md) · [Pruebas físicas](pruebas-manuales.md) · [Piloto](sync-design.md)
+
+<!-- Inicio de ampliación -->
+## Ampliación de diciembre de 2026
+
+[Registro complementario con identificadores individuales](ampliacion.md) · [Orden de trabajo](ampliacion.md#prioridades) · [Seguridad y riesgos](revision-seguridad.md) · [Pruebas nuevas](pruebas-ampliacion.md)
+
+Se conservan los 600 números de origen y los antecedentes históricos. Las 684 entradas de la ampliación se desglosan en **470 criterios adicionales**, **142 referencias** y **72 reglas y prioridades**. Una referencia remite al trabajo existente y no crea otro pendiente.
+
+| Alcance | Verificados | Parciales | Pendientes | Prueba física | Bloqueados |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ampliación | 17 | 127 | 299 | 16 | 11 |
+
+El plan original conserva 533/600 verificados (88,8 %). La ampliación acredita 17/470 (3,6 %). Los porcentajes cuentan criterios con evidencia, incluidas tareas de documentación y pruebas. El tamaño de cada criterio es distinto. No se promedian ni miden preparación para uso real.
+
+<!-- Fin de ampliación -->
 
 | Clave | Estado | Requisitos |
 | --- | --- | ---: |

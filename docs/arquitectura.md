@@ -76,3 +76,13 @@ Las actualizaciones solicitadas en la interfaz bloquean formularios y listas abi
 ## Reversión ante fallos
 
 Detener la distribución. Guardar el último JSON legible y el original de recuperación sin borrar el perfil. Intentar `rescate.html` solo entre compilaciones compatibles. Si falla la base, elegir una instantánea por fecha y comparar la vista previa. Para una reversión pública futura se requiere restaurar el paquete estable, comprobar el alcance y retiro controlado del worker cuando el destino ya no lo utilice y ensayar primero en un origen aislado. El localStorage antiguo quedó congelado al migrar. Retroceder a v0.6.8.9 sin trasladar las operaciones recientes mostraría datos antiguos. Conciliar los cambios posteriores y verificar una copia compatible antes de volver a escribir. Un rollback de código por sí solo nunca certifica la recuperación de datos.
+
+## Ampliación del 16/12/2026
+
+La lectura de archivos sigue en el cliente. `import-guard.js` se carga antes de `exchange.js` y antes de abrir formularios. Comprueba el formato del respaldo cifrado y la estructura preliminar de la planilla. El asistente de intercambio conserva el control de dimensiones y la vista previa. El método común de descarga avisa antes de emitir JSON en claro. `scripts/components.mjs` y `scripts/check-plan.mjs` corren con Node durante los controles. No se distribuyen en la aplicación offline.
+
+### Decisiones para la interfaz futura
+
+Mantener un solo modelo, almacenamiento, enrutamiento y conjunto de acciones. Las dos modalidades son vistas del mismo espacio de trabajo. El escritorio conservará orden, tamaño, visibilidad y accesos por institución. La modalidad contextual, propuesta como inicial, consultará datos reales de cursada, horario y tareas mediante reglas locales que sugieren acciones y explican el motivo. La confirmación docente seguirá siendo obligatoria antes de modificar la información académica.
+
+Las preferencias visuales tendrán almacenamiento separado y versionado. Su restablecimiento debe dejar intactos los datos académicos. La [especificación](ampliacion.md) conserva colores, fuentes candidatas, tamaños, duraciones y límites para las dos modalidades. Sus valores son de diseño, sujetos a contraste, licencia, medición en dispositivos y [pruebas de usabilidad](pruebas-ampliacion.md). Se usa como referencia [WCAG 2.2](https://www.w3.org/TR/WCAG22/) nivel AA. Ninguna decisión de diseño equivale a acreditar conformidad.

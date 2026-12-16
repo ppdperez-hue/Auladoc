@@ -1,9 +1,19 @@
 # AulaDoc · Informe de consolidación v0.7.0 RC2
 
-**Fecha de corte** · 15 de diciembre de 2026
+**Fecha de corte** · 16 de diciembre de 2026
 **Resultado** · Candidata funcional para pruebas con datos ficticios en [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070). La rama de producción conserva [v0.6.8.9](https://github.com/ppdperez-hue/Auladoc/commit/3d8107f8120794a9fa94e5fd35589602d024ce52). La copia de ensayo es privada y está separada de producción.
 
 [Manual e instalación](manual.md) · [Pruebas físicas](pruebas-manuales.md) · [Matriz de 600 requisitos](registro-maestro.md) · [Arquitectura y reversión](arquitectura.md) · [Protección de datos](seguridad.md) · [Piloto institucional](sync-design.md)
+
+## Ampliación del 16 de diciembre
+
+El último cambio verificado de partida fue [695a774](https://github.com/ppdperez-hue/Auladoc/commit/695a7749dce2057bec9c60b5e52a29dbdaba662d). El [anexo al registro](ampliacion.md) conserva los 13 bloques de la ampliación, los acuerdos generales y las condiciones de cierre. Las 684 entradas se separan en 470 criterios propios, 142 referencias, 52 reglas y 20 prioridades. Se acreditan 17 de los 470 criterios adicionales (3,6 %). Hay 127 parciales, 299 pendientes, 16 controles físicos y 11 dependencias externas. La tabla de la sección 1 corresponde solo a la base original de 600 requisitos.
+
+El nuevo [control defensivo](revision-seguridad.md) cubre advertencias de exportación sin cifrar, validación preliminar de copias y planillas, la política de contenido del rescate y la comprobación del [inventario](componentes.cdx.json). Se mantiene la versión local de SheetJS y no se agregan dependencias. No hay dictamen jurídico ni validación para datos personales reales.
+
+Se probó la actualización desde 695a774 con respaldo previo, la recarga, la reversión y el regreso a la revisión de seguridad, con el servidor apagado. La base de ejemplo permaneció idéntica en Chromium, Firefox y WebKit. El HTML portátil recuperó la copia anterior y completó el recorrido de tablero, ficha, sede y mesa sin solicitudes HTTP en los tres motores. Se compararon 12 anchos de pantalla y se rechazaron cambios de una materia cerrada también con almacenamiento temporal. Estas observaciones corresponden a un entorno automatizado.
+
+Quedan pendientes las [pruebas físicas y de usabilidad](pruebas-ampliacion.md). Las propuestas de escritorio modular, interfaz contextual, paletas y animaciones están registradas. No hay evidencia de que ya se puedan seleccionar, de cumplimiento global de WCAG 2.2 AA ni de nuevos resultados de consumo de energía. Se conservan las mediciones de rendimiento anteriores con sus revisiones de origen.
 
 ## 1. Decisión de entrega
 
@@ -62,7 +72,9 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [f83efba](https://github.com/ppdperez-hue/Auladoc/commit/f83efbae65980e4aae9059e8c54204505f17b661) · Horarios y archivos | [372 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49558465764). |
 | [84bd18f](https://github.com/ppdperez-hue/Auladoc/commit/84bd18f5c3b1e7d5b5cbeef9c740ff243b4c8b8f) · Cierre y restauración | [388 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49690598774). |
 | [ad9a5e5](https://github.com/ppdperez-hue/Auladoc/commit/ad9a5e56211f38d721307aff11b509628a742acf) · Sedes, mesas, JSON e históricos | [435 de 436 en navegadores y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49692429746). Falló el control del foco al retroceder en Firefox. |
-| Foco de grilla y pendientes cifrados del simulador | 113 escenarios configurados en cuatro perfiles más 12 unitarias. [Ejecuciones verificables de la rama](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
+| [695a774](https://github.com/ppdperez-hue/Auladoc/commit/695a7749dce2057bec9c60b5e52a29dbdaba662d) · Foco y piloto | [452 pruebas de navegador y 12 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49694465265). |
+| [5f966dc](https://github.com/ppdperez-hue/Auladoc/commit/5f966dc8f1c6c57ba217221c12e24da17cb4c1f3) · Archivos e inventario | [Ejecución de protección, regresión y controles del inventario](https://github.com/ppdperez-hue/Auladoc/actions/runs/49772118554). |
+| Registro ampliado | [Resultados por revisión de dev-v070](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). La comprobación del registro se ejecuta junto con la batería, con un control adicional de identificadores y recuentos. |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
 

@@ -1,5 +1,7 @@
 # Pruebas físicas de aceptación · Pablo
 
+[Controles de la ampliación del 16/12, matriz por equipo y metas medibles](pruebas-ampliacion.md)
+
 El objetivo es decidir si la candidata puede pasar a una prueba con información autorizada. Usá solo datos inventados. Hacé una copia de tu versión de uso habitual antes de cualquier cambio de versión. Esta prueba no requiere tocarla.
 
 ## Controles nuevos de esta revisión

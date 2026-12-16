@@ -4,6 +4,12 @@ Aplicación de gestión docente para PC y celular. La rama [dev-v070](https://gi
 
 La RC2 incorpora sedes y aulas con padrón propio, historial de mesas de examen, controles de cierre y recuperación, grillas móviles, comparación de asistencia y libro, trayectoria local, cambio de comisión, papelera protegida y seguimiento por cohortes. También incluye selección y copiado de bloques, referencias de celdas en importaciones, asistencia desde la inscripción como opción, recesos por intervalo, avance por horas y comparación de ciclos en el tablero. Consultá el [detalle de verificación](docs/informe.md) y el [resultado de la rama](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070).
 
+## Plan ampliado · 16/12/2026
+
+Se mantienen los [600 requisitos originales](docs/registro-maestro.md). La [ampliación](docs/ampliacion.md) distingue criterios propios, referencias, reglas y prioridades. La primera revisión incluye advertencia para JSON en claro, comprobación previa de archivos, protección de la página de rescate e inventario de componentes. Las dos modalidades y las seis paletas siguen en el plan de desarrollo. No se activó sincronización remota.
+
+[Controles y riesgos](docs/revision-seguridad.md) · [Inventario](docs/componentes.cdx.json) · [Pruebas nuevas y metas de uso](docs/pruebas-ampliacion.md)
+
 ## Probar en cinco minutos
 
 1. Descargá el [ZIP de desarrollo](https://github.com/ppdperez-hue/Auladoc/archive/refs/heads/dev-v070.zip) y extraelo. Para reproducir una auditoría elegí el ZIP del commit concreto.
