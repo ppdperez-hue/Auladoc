@@ -117,7 +117,7 @@ function proposeRestore(data) {
         f.has('approved') && rev === localStore.info().revision,
         'Los datos cambiaron. Revisá de nuevo.',
       );
-      await commit(data, 'Restauración completa', { snapshot: true, repair });
+      await commit(data, 'Restauración completa', { snapshot: true, replaceAll: true, repair });
       closeDialog();
       if (repair) {
         location.reload();

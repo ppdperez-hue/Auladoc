@@ -59,7 +59,7 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [a94a920](https://github.com/ppdperez-hue/Auladoc/commit/a94a920c28c81d8011713655663366c3a337cc4a) · Reapertura | [300 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49553519567). 44 pruebas específicas de PWA y ensayo aprobadas localmente en cuatro perfiles. En tres motores se verificó además la transición desde 4ed9eba, con respaldo previo, reversión y vuelta a la nueva versión sin servidor. Los datos sintéticos coincidieron en cada etapa. |
 | [d496c27](https://github.com/ppdperez-hue/Auladoc/commit/d496c27440ddad6bad53c65bf41664ab05b09f4a) · Grillas y formularios | [312 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49554561353). |
 | [d1d8daa](https://github.com/ppdperez-hue/Auladoc/commit/d1d8daae7f4374cc59dc751b29c508a8a6c87feb) · Seguimiento y datos | [348 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49556420836). |
-| RC2 · Horarios y archivos | 80 pruebas locales focalizadas aprobadas. La suite completa reúne 93 escenarios en cuatro perfiles y 11 unitarias. [Consultar el resultado de cada revisión](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
+| [f83efba](https://github.com/ppdperez-hue/Auladoc/commit/f83efbae65980e4aae9059e8c54204505f17b661) · Horarios y archivos | [372 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49558465764). |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
 
@@ -117,6 +117,12 @@ Se revisaron los cambios ya persistidos en la rama y las fallas de la última ej
 La revisión del 15/12 incorporó los traslados y la trayectoria docente, la comparación de listas y libro por fecha, la protección de grupos en papelera y los semáforos y cohortes del tablero. Se probaron 101 eliminaciones sucesivas, cancelación por conflicto, cambio de padrón con fecha efectiva, escalas 10 y 100, casos de homonimia y relectura de Excel. Ver [trayectoria](../tests/trajectory.spec.js), [papelera](../tests/storage.spec.js) e [indicadores](../tests/indicators.spec.js).
 
 El historial y los datos permanecen locales. Continúan pendientes las sesiones múltiples por fecha, la sincronización real, las cuentas institucionales y la validación física. Las evaluaciones en línea permanecen pausadas.
+
+### Prueba física y protección del historial
+
+La devolución de uso físico fue satisfactoria hasta el punto ensayado. El [registro](pruebas-manuales.md#registro-de-uso-físico) diferencia esa devolución de las pruebas automatizadas y de los controles individuales de instalación y reapertura.
+
+En una base ficticia con una cursada cerrada, se reprodujeron dos modificaciones indirectas. Una copia parcial incorporó una nota y una suspensión general cambió el libro automático. [Los casos de regresión](../tests/archive-guard.spec.js) comparan el estado, los índices, la papelera, las copias y el historial antes y después del rechazo. También comprueban la reapertura con motivo, el cambio destinado a un curso activo y la restauración completa confirmada con copia previa. La escritura reutiliza la comparación que genera el historial.
 
 ## 6. Condiciones para avanzar
 

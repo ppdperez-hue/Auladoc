@@ -7,13 +7,16 @@ function sliceSchool(d, kind, id) {
   const out = emptyDB(),
     institution = kind === 'institutions' ? id : d.subjects.find((x) => x.id === id).institutionId;
   out.institutions = d.institutions.filter((x) => x.id === institution);
-  out.subjects = d.subjects.filter((x) => (kind === 'subjects' ? x.id === id : x.institutionId === id));
+  out.subjects = d.subjects.filter((x) =>
+    kind === 'subjects' ? x.id === id : x.institutionId === id,
+  );
   const selected = new Set(out.subjects.map((x) => x.id));
   for (const k of Object.keys(COLLECTIONS)) {
     if (['institutions', 'subjects', 'events'].includes(k)) continue;
     out[k] = d[k].filter(
       (x) =>
-        selected.has(x.subjectId) || (kind === 'institutions' && !x.subjectId && x.institutionId === id),
+        selected.has(x.subjectId) ||
+        (kind === 'institutions' && !x.subjectId && x.institutionId === id),
     );
   }
   for (const e of d.events) {
@@ -40,7 +43,8 @@ function saveScope(kind, id) {
 }
 function combineScope(base, p) {
   const incoming = sliceSchool(parseDB(JSON.stringify(p.data)), p.kind, p.id);
-  const draft = cloneData(base);
+  const draft = cloneData(base),
+    additions = [];
   let added = 0,
     same = 0,
     conflict = 0;
@@ -69,10 +73,13 @@ function combineScope(base, p) {
           'Alumno coincidente con otro identificador. Revisá el padrón antes de recuperar.',
         );
       draft[k].push(x);
+      additions.push({ k, id: x.id, next: x });
       added++;
     }
   }
-  return { data: validateData(draft), added, same, conflict };
+  validateData(draft);
+  protectArchives(base, additions);
+  return { data: draft, added, same, conflict };
 }
 function restoreScope(p) {
   required(
@@ -105,7 +112,8 @@ function retentionDialog() {
     `<p>Se actualiza una copia por día de actividad. La revisión anterior y la inicial se guardan por separado. Al reducir el límite se descartan los días más antiguos.</p><div class="field"><label>Días de actividad a conservar (1 a 90)</label><input name="days" type="number" required min="1" max="90" value="${retention(db())}"></div>`,
     async (f) => {
       const days = Number(f.get('days'));
-      if (days < retention(db()) && !confirm('¿Aplicar el límite menor a las copias diarias?')) return;
+      if (days < retention(db()) && !confirm('¿Aplicar el límite menor a las copias diarias?'))
+        return;
       await mutate((d) => (d.preferences = { ...d.preferences, days }), 'Política de copias');
       closeDialog();
       await archiveView();

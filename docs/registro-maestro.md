@@ -16,6 +16,8 @@ Los números mantienen la correspondencia del plan de Pablo. Los nombres se abre
 
 Las referencias de pruebas como `academic` o `storage` identifican archivos en [tests](../tests/). Los ensayos de cálculo y del servidor están en [unit](../unit/core.test.mjs). La verificación del proceso de publicación se refiere a conservar producción y preparar el protocolo. No se realizó despliegue.
 
+**Ensayo físico del 15/12/2026** · Se informó un resultado satisfactorio hasta el punto probado. Las 11 filas F quedan individualmente abiertas hasta identificar los recorridos y dispositivos cubiertos. Ver [registro de uso físico](pruebas-manuales.md#registro-de-uso-físico).
+
 ## 1–13 · Lineamientos
 
 | ID | Requisito | Estado | Evidencia o límite |
@@ -496,7 +498,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 369 | Años académicos | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
 | 370 | Períodos | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
 | 371 | Cierre de ciclo | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
-| 372 | Archivo histórico | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
+| 372 | Archivo histórico | V | archive-guard, cycles y followup. Los cambios directos, las copias parciales y las suspensiones que alteran clases cerradas requieren reapertura. La restauración total requiere confirmación y respaldo. |
 | 373 | Consultar años anteriores | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
 | 374 | Duplicar configuración | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |
 | 375 | Reutilizar horarios y unidades | V | cycles, followup y academic. Archivo por cursada o año, motivo, copia previa, reapertura y duplicación limpia. |

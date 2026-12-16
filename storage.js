@@ -84,7 +84,9 @@ function validateData(d) {
       );
       ids.set(x.id, x);
       if (
-        ['students', 'grades', 'attendance', 'holidays', 'topics', 'units', 'messages'].includes(key)
+        ['students', 'grades', 'attendance', 'holidays', 'topics', 'units', 'messages'].includes(
+          key,
+        )
       )
         required(keys.subjects.has(x.subjectId), label + ' sin materia asociada');
       if (['attendance', 'topics', 'holidays', 'events'].includes(key))
@@ -213,7 +215,8 @@ function validateData(d) {
             !Array.isArray(x.attendance) &&
             Object.entries(x.attendance).every(
               ([id, v]) =>
-                keys.students.get(id)?.subjectId === x.subjectId && ['P', 'A', 'J', 'T'].includes(v),
+                keys.students.get(id)?.subjectId === x.subjectId &&
+                ['P', 'A', 'J', 'T'].includes(v),
             ),
           'Asistencia o alumno inválido',
         );
@@ -320,6 +323,53 @@ function changes(before, after) {
     }
   }
   return edits;
+}
+// El cierre protege los dos extremos de un cambio, incluso si se conserva una copia previa.
+function protectArchives(before, edits, reopen = false) {
+  const closed = before.subjects.filter((s) => s.archived);
+  if (!closed.length) return;
+  const ids = new Map(closed.map((s) => [s.id, s]));
+  const blocked = (s) => {
+    throw Error(
+      'Cursada archivada · ' +
+        s.name +
+        '. Reabrila en Ciclos lectivos antes de modificar su historial.',
+    );
+  };
+  // La agenda global puede cambiar el libro automático sin tocar una fila de la materia.
+  function suspension(event, s) {
+    if (
+      !event?.cancel ||
+      !applies(event, s) ||
+      event.date > s.end ||
+      (event.recessEnd || event.date) < s.start
+    )
+      return '';
+    const days = eventDates(event).filter((day) => scheduled(s, day));
+    return days.length ? JSON.stringify([event.title, days]) : '';
+  }
+  for (const { k, id, old, next } of edits) {
+    if (k === 'events') {
+      for (const s of closed) if (suspension(old, s) !== suspension(next, s)) blocked(s);
+    } else if (k === 'subjects') {
+      if (!ids.has(id)) continue;
+      if (reopen && next?.archived === false) {
+        const { archived, archiveLog, ...previous } = old;
+        const { archived: flag, archiveLog: log, ...rest } = next;
+        if (
+          JSON.stringify(previous) === JSON.stringify(rest) &&
+          Array.isArray(log) &&
+          log.at(-1)?.closed === false &&
+          JSON.stringify(log.slice(0, -1)) === JSON.stringify(archiveLog || [])
+        )
+          continue;
+      }
+      blocked(ids.get(id));
+    } else {
+      const locked = ids.get(old?.subjectId) || ids.get(next?.subjectId);
+      if (locked) blocked(locked);
+    }
+  }
 }
 // También reconoce grupos de la RC2 anterior, sin reescribir la base.
 function protectedGroup(group) {
@@ -497,7 +547,10 @@ const localStore = (() => {
     const row = { id: 'main', rev, raw, at, device: current?.device || uid('device'), schema: 2 };
     const data = JSON.parse(raw),
       days = retention(data);
-    const edits = current && !options.repair ? changes(JSON.parse(current.raw), JSON.parse(raw)) : [];
+    const before = current && !options.repair ? JSON.parse(current.raw) : null;
+    const edits = before ? changes(before, data) : [];
+    if (before && !options.replaceAll && !options.upgrade)
+      protectArchives(before, edits, options.reopen);
     const removed = edits.filter((x) => !x.next);
     const docRemoved = edits.some(
       (x) =>
@@ -593,7 +646,10 @@ const localStore = (() => {
       required([1, 2].includes(row.schema), 'Se necesita una versión más nueva');
       const normalized = JSON.stringify(parseDB(row.raw));
       if (row.schema === 1 || normalized !== row.raw)
-        current = await write(normalized, 'Actualización de esquema', { snapshot: true });
+        current = await write(normalized, 'Actualización de esquema', {
+          snapshot: true,
+          upgrade: true,
+        });
     } else {
       const raw = localStorage.getItem(DB_KEY) ?? localStorage.getItem('auladoc_v05');
       failedRaw = raw;
@@ -632,22 +688,17 @@ const localStore = (() => {
       'El esquema es de otra versión. Conservá la base y abrí una edición compatible.',
     );
     const raw = JSON.stringify(validateData(d));
-    if (!options.snapshot && !options.repair && current) {
-      const old = JSON.parse(current.raw),
-        closed = new Set(old.subjects.filter((x) => x.archived).map((x) => x.id));
-      if (closed.size && !options.reopen)
-        required(
-          !changes(old, d).some((e) =>
-            closed.has(e.k === 'subjects' ? e.id : (e.old || e.next).subjectId),
-          ),
-          'Cursada archivada. Reabrila para modificar registros.',
-        );
-    }
     if (raw === current?.raw && !options.recover && !options.repair) return;
     busy = true;
     document.body.setAttribute('aria-busy', 'true');
     try {
-      current = await write(raw, reason, options);
+      current = await write(raw, reason, {
+        repair: options.repair,
+        recover: options.recover,
+        reopen: options.reopen,
+        snapshot: options.snapshot,
+        replaceAll: options.replaceAll === true && options.snapshot === true,
+      });
       channel?.postMessage(current.rev);
     } catch (err) {
       const msg =

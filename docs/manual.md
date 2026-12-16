@@ -145,4 +145,6 @@ En **Biblioteca** o en **Archivos** de una materia, elegí **Ver archivo local**
 
 ## 10. Cierre de año
 
+Una materia cerrada conserva sus registros. Si una copia parcial cambia una cursada archivada, la operación se detiene completa. Para corregir el histórico, reabrí esa cursada, revisá el motivo y repetí la operación. Ante un feriado o receso que afecte una clase de una materia cerrada, elegí solo las materias abiertas que correspondan. La restauración completa confirmada sí reemplaza la base, incluidos los ciclos cerrados.
+
 Descargá una copia completa y el informe de cierre. En la institución abrí **Ciclos lectivos**, seleccioná año de inicio y materias, explicá el motivo y confirmá. La app toma una copia local previa. Para reabrir, repetí el flujo con la opción de reapertura. También hay un archivo individual por materia. **Nueva cursada** reutiliza configuración, evaluaciones, unidades, enlaces y, si lo elegís, horarios. Revisá fechas y vigencias. Las unidades empiezan pendientes, sin arrastrar alumnos, notas, listas ni comunicaciones.

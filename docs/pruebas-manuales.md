@@ -2,6 +2,12 @@
 
 El objetivo es decidir si la candidata puede pasar a una prueba con información autorizada. Usá solo datos inventados. Hacé una copia de tu versión de uso habitual antes de cualquier cambio de versión. Esta prueba no requiere tocarla.
 
+## Registro de uso físico
+
+**15/12/2026 · Resultado parcial satisfactorio.** La persona que realizó las pruebas informó que las comprobaciones físicas efectuadas hasta ese momento funcionaron bien. El informe llegó después de entregar la RC2 de referencia f83efba. El dispositivo, la edición utilizada y los pasos concretos quedaron sin detallar. Se conserva la evidencia global y quedan abiertos los controles específicos sin identificar. Los cambios posteriores se verifican por separado.
+
+Para completar el registro alcanza con identificar el equipo, si se usó el sitio, la instalación o el HTML y los pasos ya comprobados. No hace falta repetir los recorridos que siguen iguales. No incluyas información personal ni respaldos reales.
+
 ## Primer ensayo guiado con la RC2
 
 Usá el enlace privado de **AulaDoc Pruebas**. Si la pantalla dice únicamente **AulaDoc** y no ves **Pruebas RC2 · Solo datos ficticios**, no cargues nada. Evitá el modo incógnito. No se necesitan permisos de Google, acceso al USB ni una lista de alumnos real.
@@ -43,7 +49,11 @@ Usá el enlace privado de **AulaDoc Pruebas**. Si la pantalla dice únicamente *
 - **Android**. Para conectar el teléfono por USB sin publicar nada, instalá en una PC propia [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). Iniciá AulaDoc en la PC. Habilitá depuración USB solo para la prueba y autorizá esa PC. En una segunda terminal ejecutá `adb reverse tcp:4173 tcp:4173`. En Chrome del teléfono abrí `http://localhost:4173/Auladoc/`. Al terminar, ejecutá `adb reverse --remove tcp:4173`, revocá la autorización y desactivá la depuración. Si el equipo no lo permite, usá una dirección de pruebas HTTPS separada cuando exista.
 - **iOS**. Hace falta una dirección de pruebas HTTPS independiente aprobada. Abrila en Safari y agregala a inicio. WebKit automatizado cubre el motor de navegación, no la gestión de almacenamiento de un iPhone real.
 
-## Recorrido que hay que repetir en PC y celular
+## Control de cierre y reapertura
+
+En el ejemplo ficticio, descargá una copia de la materia con una nota, eliminá esa nota en la base de práctica y archivá la materia. La restauración parcial debe avisar que la cursada está cerrada. Una suspensión para todos que alteraría una clase de esa cursada también debe quedar bloqueada. Reabrí desde Ciclos lectivos y agregá el registro desde la copia. Verificá que el resto del padrón sigue igual.
+
+## Recorrido de referencia para PC y celular
 
 Usá la institución **Escuela de Prueba**, materia **Física I**, del 03/03/2025 al 31/03/2025, lunes, 75 % mínimo, clase de 18:00 a 19:20 y hora cátedra de 40 minutos. Los dos alumnos son **Alfa, Ana** y **Beta, Bruno**, con DNI de prueba 00123 y 00456. Creá la segunda base con un JSON ficticio o repetí el alta. Al iniciar una instalación distinta puede estar vacía.
 
