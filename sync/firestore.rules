@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owns(uid) { return request.auth != null && request.auth.uid == uid; }
+  match /personalSync/{uid}/records/{record} {
+   allow read: if owns(uid);
+   allow create: if owns(uid) && valid(uid) && request.resource.data.revision == 0;
+   allow update: if owns(uid) && valid(uid) && request.resource.data.revision == resource.data.revision + 1;
+   allow delete: if false;
+   function valid(uid) {
+    let d = request.resource.data;
+    return d.keys().hasAll(['version','owner','revision','operation','iv','ciphertext'])
+      && d.keys().hasOnly(['version','owner','revision','operation','iv','ciphertext'])
+      && d.version == 1 && d.owner == uid
+      && d.revision is int && d.revision >= 0
+      && d.operation is string && d.operation.size() > 0 && d.operation.size() <= 128
+      && d.iv is bytes && d.iv.size() == 12
+      && d.ciphertext is bytes && d.ciphertext.size() >= 16 && d.ciphertext.size() <= 700000;
+   }
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}
