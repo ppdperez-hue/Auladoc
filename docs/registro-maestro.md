@@ -6,9 +6,9 @@ Los números mantienen la correspondencia del plan de Pablo. Los nombres se abre
 
 | Clave | Estado | Requisitos |
 | --- | --- | ---: |
-| V | Implementado y verificado | 529 |
+| V | Implementado y verificado | 533 |
 | F | Implementado pendiente de prueba física | 11 |
-| P | Pendiente de implementación | 36 |
+| P | Pendiente de implementación | 32 |
 | B | Bloqueado por una dependencia externa | 19 |
 | J | Postergado justificadamente | 5 |
 | N | No aplicable, con explicación | 0 |
@@ -44,7 +44,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 15 | Modularizar | V | Arquitectura, almacenamiento, revisión de licencias y ejecución reproducible de la suite. |
 | 16 | Aislar cálculo académico de vistas | V | Arquitectura, almacenamiento, revisión de licencias y ejecución reproducible de la suite. |
 | 17 | Aislar persistencia de vistas | V | Arquitectura, almacenamiento, revisión de licencias y ejecución reproducible de la suite. |
-| 18 | Módulos independientes por función | P | Hay módulos por área. Aún quedan rutas y vistas heredadas acopladas en app.js. |
+| 18 | Módulos independientes por función | P | Se separaron sedes, mesas e intercambio JSON en módulos propios. Quedan rutas y vistas heredadas en app.js. |
 | 19 | Centralizar utilidades | V | Arquitectura, almacenamiento, revisión de licencias y ejecución reproducible de la suite. |
 | 20 | Gestión de errores | V | Arquitectura, almacenamiento, revisión de licencias y ejecución reproducible de la suite. |
 | 21 | Versionar esquema | V | Arquitectura, almacenamiento, revisión de licencias y ejecución reproducible de la suite. |
@@ -124,7 +124,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | ID | Requisito | Estado | Evidencia o límite |
 | ---: | --- | :---: | --- |
 | 77 | Múltiples instituciones | V | academic.spec, followup.spec, workload.spec y cycles.spec. Configuración del espacio, estimaciones y cierres por año. |
-| 78 | Sedes y aulas satélites | P | La sede se guarda y selecciona en la materia. Falta un padrón independiente de sedes y aulas con identidad y edición propias. |
+| 78 | Sedes y aulas satélites | V | campuses.spec. Padrón por institución, sedes y aulas con identidad propia, edición, desactivación, asignación, archivo, copia parcial y reutilización en otro ciclo. Se conserva el texto libre anterior. |
 | 79 | Identificación visual | V | academic.spec, followup.spec, workload.spec y cycles.spec. Configuración del espacio, estimaciones y cierres por año. |
 | 80 | Niveles | V | academic.spec, followup.spec, workload.spec y cycles.spec. Configuración del espacio, estimaciones y cierres por año. |
 | 81 | Carrera, curso, año, división y comisión | V | academic.spec, followup.spec, workload.spec y cycles.spec. Configuración del espacio, estimaciones y cierres por año. |
@@ -180,7 +180,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 121 | Observaciones pedagógicas | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
 | 122 | Intervenciones | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
 | 123 | Comunicaciones | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
-| 124 | Historial de exámenes | P | Se ven evaluaciones, recuperatorios y correcciones entre cursadas. Sigue pendiente el historial de mesas con fechas reales de examen independientes de la carga. |
+| 124 | Historial de exámenes | V | sittings.spec. Llamados con fecha del examen independiente de la carga, acta opcional, ausencia, cero, correcciones y anulación con motivo. Ficha, trayectoria y respaldo del docente. |
 | 125 | Trayectoria | V | trajectory.spec. Indicadores por cursada y escala, condición y evaluaciones desplegables en vista docente. Se comprobó que el informe individual se mantiene separado. |
 | 126 | Exportación individual | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
 | 127 | Distinguir cero de falta de datos | V | academic.spec y followup.spec. Ficha, resultados, intervenciones, alertas e informe privado individual. |
@@ -431,7 +431,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 322 | Otros cuatro informes docentes | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
 | 323 | PDF e impresión | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
 | 324 | Apertura de archivos reales | V | exchange, followup y cycles. Asistente, controles previos, planillas y comprobación de archivos con lectores independientes. |
-| 325 | Reimportación sin pérdida | P | Hay relectura de copias y matrices seleccionadas. Falta verificar ida y vuelta de todas las combinaciones, módulos y formatos. |
+| 325 | Reimportación sin pérdida | P | history-volume, module-json, exchange y storage. Ida y vuelta de cinco ciclos por JSON, listas, notas, libro y planillas seleccionadas. Falta cubrir todas las combinaciones de formatos históricos y módulos. |
 
 ## 326–343 · Tablero
 
@@ -510,7 +510,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 
 | ID | Requisito | Estado | Evidencia o límite |
 | ---: | --- | :---: | --- |
-| 379 | Auditoría visual completa | P | 54 vistas y formularios con mediciones de ancho en layout.spec.js. Faltan estados condicionales y revisión de equipos físicos. |
+| 379 | Auditoría visual completa | P | Se midió el ancho de 57 vistas y formularios con layout.spec. Quedan estados condicionales y validación específica en equipos físicos. |
 | 380 | Sistema de diseño | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 381 | Paleta petróleo y gris | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 382 | Tipografía y jerarquía | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
@@ -537,7 +537,7 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 403 | Alternativa al color | V | quality.spec, inspección de vistas, menú, diálogos, fechas locales, tablas y controles de impresión en informe.md. |
 | 404 | Evaluar modo oscuro | V | Se evaluó mantener el tema claro. Se aplaza la activación de otro tema hasta validar contraste en todos los componentes. |
 | 405 | Impresión | F | Validación automática y emulada realizada. Falta prueba con lector, orientación, impresión o interacción en dispositivos físicos. |
-| 406 | Pruebas visuales de módulos | P | Mediciones automatizadas en 54 vistas y formularios, letras grandes, fechas y foco. Falta completar todos los estados condicionales y comparar capturas. |
+| 406 | Pruebas visuales de módulos | P | Mediciones automatizadas en 57 vistas y formularios, controles de ampliación, foco y fechas. Faltan las variantes condicionales y la comparación completa de capturas. |
 
 ## 407–421 · Principios de diseño
 
@@ -563,14 +563,14 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 
 | ID | Requisito | Estado | Evidencia o límite |
 | ---: | --- | :---: | --- |
-| 422 | Apertura | P | Recursos locales y paginación disponibles. Falta perfilar el inicio, carga diferida y memoria en bases de varios años. |
-| 423 | Carga de módulos | P | Recursos locales y paginación disponibles. Falta perfilar el inicio, carga diferida y memoria en bases de varios años. |
+| 422 | Apertura | V | Se reutiliza la base ya validada para iniciar y armar la agenda. En una reapertura de cinco ciclos se redujeron de tres a una las lecturas completas del JSON en Chromium. Ver método en informe.md. |
+| 423 | Carga de módulos | P | history-volume.spec mide una lectura por vista de inicio, institución, materia y grillas. Continúa pendiente evaluar la carga diferida de scripts y el costo de arranque en equipos físicos. |
 | 424 | Procesamiento repetitivo | V | Índices en informes y grillas de hasta 800 controles. quality.spec e informe con comparación de tiempos. |
 | 425 | Búsqueda | V | Índices en informes y grillas de hasta 800 controles. quality.spec e informe con comparación de tiempos. |
 | 426 | Grillas grandes | V | Índices en informes y grillas de hasta 800 controles. quality.spec e informe con comparación de tiempos. |
 | 427 | Evaluar renderizado parcial | V | Índices en informes y grillas de hasta 800 controles. quality.spec e informe con comparación de tiempos. |
 | 428 | Intercambio masivo | V | Índices en informes y grillas de hasta 800 controles. quality.spec e informe con comparación de tiempos. |
-| 429 | Memoria | P | Recursos locales y paginación disponibles. Falta perfilar el inicio, carga diferida y memoria en bases de varios años. |
+| 429 | Memoria | V | Se eliminó la segunda copia serializada y el mapa de todas las celdas en la grilla de asistencia. Mediana del incremento de memoria JavaScript de 3.657 a 417 KiB en Chromium de escritorio. Ver alcance en informe.md. |
 | 430 | Pruebas de volumen | V | Índices en informes y grillas de hasta 800 controles. quality.spec e informe con comparación de tiempos. |
 | 431 | Comparación antes y después | V | Índices en informes y grillas de hasta 800 controles. quality.spec e informe con comparación de tiempos. |
 | 432 | Celulares limitados | F | Requiere teléfono físico con poca memoria, teclado real y presión de cuota. |

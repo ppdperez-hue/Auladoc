@@ -169,7 +169,7 @@ function studentCard(id) {
         .join(
           '',
         )}</ul>${btn('Registrar condición', 'condition:' + id)}${btn('Redactar aviso', 'messageNew:' + id)}</div>
- <section class="card">${studentOutcomes(st, p)}</section>${interventions(st)}<div class="card">${individualReport(id, d)}</div><div class="card"><h3>Corregir calificaciones</h3>${p.grades.map((g) => `<div class="item"><div class="grow">${esc(g.eval)} · ${g.value}</div>${btn('Editar', 'gradeEdit:' + g.id)}${btn('Eliminar', 'gradeDelete:' + g.id, 'danger')}</div>`).join('') || 'Sin notas'}</div>`,
+ <section class="card">${studentOutcomes(st, p)}</section>${sittingsView(st, d.subjects.find(s => s.id === st.subjectId))}${interventions(st)}<div class="card">${individualReport(id, d)}</div><div class="card"><h3>Corregir calificaciones</h3>${p.grades.map((g) => `<div class="item"><div class="grow">${esc(g.eval)} · ${g.value}</div>${btn('Editar', 'gradeEdit:' + g.id)}${btn('Eliminar', 'gradeDelete:' + g.id, 'danger')}</div>`).join('') || 'Sin notas'}</div>`,
   );
 }
 function studentOutput(id) {

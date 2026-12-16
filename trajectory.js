@@ -139,6 +139,7 @@ function trajectoryView(id) {
         ? '<ul>' + attempts.join('') + '</ul>'
         : '<p>Sin evaluaciones registradas.</p>') +
       '</details>' +
+      sittingsView(item, s, true) +
       btn('Abrir ficha de esta cursada', 'cardFromDashboard:' + s.id + ':' + item.id) +
       '</section>'
     );

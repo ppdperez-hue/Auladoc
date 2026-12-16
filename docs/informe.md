@@ -11,15 +11,15 @@ Es posible probar el circuito docente completo con una base local de ejemplo, in
 
 | Estado del registro | Cantidad |
 | --- | ---: |
-| Implementado y verificado en el alcance indicado | 529 |
+| Implementado y verificado en el alcance indicado | 533 |
 | Implementado pendiente de prueba física | 11 |
-| Pendiente de implementación o de completar la evidencia | 36 |
+| Pendiente de implementación o de completar la evidencia | 32 |
 | Bloqueado por una dependencia externa | 19 |
 | Postergado justificadamente | 5 |
 | No aplicable | 0 |
 | **Total** | **600** |
 
-Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. Las 529 filas verificadas incluyen controles de distinto alcance y no representan una tasa de aptitud para publicar. Las otras 71 indican trabajo o validación pendiente. Los antecedentes H01 a H05 se conservan fuera del total.
+Esta clasificación de ingeniería combina lectura de código, ejecución de recorridos, comprobaciones de archivos y documentos técnicos. Incluye decisiones de diseño, evaluación de alternativas y procedimientos. Las 533 filas verificadas incluyen controles de distinto alcance y no representan una tasa de aptitud para publicar. Las otras 67 indican trabajo o validación pendiente. Los antecedentes H01 a H05 se conservan fuera del total.
 
 ## 2. Punto de partida y recuperación
 
@@ -60,12 +60,14 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [d496c27](https://github.com/ppdperez-hue/Auladoc/commit/d496c27440ddad6bad53c65bf41664ab05b09f4a) · Grillas y formularios | [312 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49554561353). |
 | [d1d8daa](https://github.com/ppdperez-hue/Auladoc/commit/d1d8daae7f4374cc59dc751b29c508a8a6c87feb) · Seguimiento y datos | [348 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49556420836). |
 | [f83efba](https://github.com/ppdperez-hue/Auladoc/commit/f83efbae65980e4aae9059e8c54204505f17b661) · Horarios y archivos | [372 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49558465764). |
+| [84bd18f](https://github.com/ppdperez-hue/Auladoc/commit/84bd18f5c3b1e7d5b5cbeef9c740ff243b4c8b8f) · Cierre y restauración | [388 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49690598774). |
+| Sedes, mesas, JSON e históricos | 109 escenarios configurados en 4 perfiles, más 11 unitarias. [Ejecuciones verificables de la rama](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
 
 ### Revisión visual del 15/12
 
-Se reprodujeron cortes de fechas, del título Comunicaciones y de palabras como Recuperatorio en 320 a 390 px. La grilla reserva columnas enteras y mantiene el foco delante de la columna fija. Se corrigió un ciclo de redimensionamiento en WebKit. La prueba [layout](../tests/layout.spec.js) recorre 54 vistas y formularios a 320 y 1280 px en cuatro perfiles, y mide cortes de palabras en ocho vistas a cinco anchos y con texto al 200 % en 320 px. Se verificó el guardado después de mover y girar la grilla. Falta validar interacción en teléfonos reales.
+Se reprodujeron cortes de fechas, del título Comunicaciones y de palabras como Recuperatorio en 320 a 390 px. La grilla reserva columnas enteras y mantiene el foco delante de la columna fija. Se corrigió un ciclo de redimensionamiento en WebKit. La prueba [layout](../tests/layout.spec.js) recorre 57 vistas y formularios a 320 y 1280 px en cuatro perfiles, y mide cortes de palabras en ocho vistas a cinco anchos y con texto al 200 % en 320 px. Se verificó el guardado después de mover y girar la grilla. Falta validar interacción en teléfonos reales.
 
 La revisión adicional en Chromium de 54 vistas a 320, 360, 390, 768 y 1280 px, más 320 px con texto al 200 %, terminó sin los desbordes buscados. En esas 54 vistas a 360 px axe-core no informó infracciones de las reglas automáticas seleccionadas de WCAG 2.0 y 2.1 A y AA. Falta probar con lector de pantalla y teclado físico.
 
@@ -123,6 +125,26 @@ El historial y los datos permanecen locales. Continúan pendientes las sesiones 
 La devolución de uso físico fue satisfactoria hasta el punto ensayado. El [registro](pruebas-manuales.md#registro-de-uso-físico) diferencia esa devolución de las pruebas automatizadas y de los controles individuales de instalación y reapertura.
 
 En una base ficticia con una cursada cerrada, se reprodujeron dos modificaciones indirectas. Una copia parcial incorporó una nota y una suspensión general cambió el libro automático. [Los casos de regresión](../tests/archive-guard.spec.js) comparan el estado, los índices, la papelera, las copias y el historial antes y después del rechazo. También comprueban la reapertura con motivo, el cambio destinado a un curso activo y la restauración completa confirmada con copia previa. La escritura reutiliza la comparación que genera el historial.
+
+### Segunda revisión del 15/12 · Sedes, exámenes y datos históricos
+
+- [Sedes y aulas](../tests/campuses.spec.js) verifica la asociación explícita por institución, la conservación de nombres al cierre, la desactivación y la restauración de la sede vinculada a una materia.
+- [Mesas](../tests/sittings.spec.js) cubre la fecha efectiva del examen, los datos de acta, el cero, las ausencias, la corrección, la anulación, los duplicados y la separación del informe entregable al estudiante. Se mantiene pausado el proyecto de evaluación en línea.
+- [Intercambio JSON](../tests/module-json.spec.js) verifica el rechazo del lote ante una nota o marca contradictoria, las identidades ambiguas y los vínculos del libro. El archivo de notas o asistencia incluye únicamente las referencias de identidad necesarias, sin contactos ni actuaciones docentes.
+- [Carga de cinco ciclos](../tests/history-volume.spec.js) recorre 1.000 inscripciones, 300 listas y 60.000 marcas. Compara toda la base tras restaurar y reiniciar, comprueba matrícula por cohorte y conserva el cambio más reciente frente a un borrador antiguo.
+
+**Medición local**. Se comparó la base f83efba con esta revisión en Chromium de escritorio, 1360 × 800, sin trabajador de caché. Se usó el mismo conjunto sintético de cinco años, una pasada de calentamiento por versión y tres alternadas. Se contó cada lectura completa del JSON de más de 800.000 caracteres. Para la memoria se comparó el espacio usado por JavaScript antes y después de abrir la materia y la grilla de 800 controles, solicitando recolección de memoria en ambos extremos.
+
+| Indicador | f83efba | Segunda revisión |
+| --- | ---: | ---: |
+| Lecturas completas al reabrir | 3 | 1 |
+| Lecturas al entrar en una materia | 4 | 1 |
+| Lecturas al abrir la grilla de asistencia | 5 | 1 |
+| Incremento de memoria de JavaScript en la grilla, mediana | 3.657 KiB | 417 KiB |
+| Mostrar materia hasta calcular sus dimensiones, mediana | 205 ms | 82 ms |
+| Mostrar grilla hasta calcular sus dimensiones, mediana | 830 ms | 811 ms |
+
+Los tiempos variaron con la carga de la máquina. El dato de memoria mide el incremento del montón de JavaScript de esa navegación, sin incluir el resto del proceso, el motor de diseño o el sistema operativo. El rendimiento del teléfono requiere una medición propia.
 
 ## 6. Condiciones para avanzar
 

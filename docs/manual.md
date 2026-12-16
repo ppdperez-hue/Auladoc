@@ -28,6 +28,12 @@ Necesitás una dirección HTTPS de pruebas o el acceso por USB de la [guía fís
 
 Para cargar varios días en un solo evento usá **Calendario → Nuevo evento → Receso**. Indicá fecha inicial y **Hasta inclusive**. Dejá la hora vacía, elegí las instituciones o materias y verificá **Suspende cursado**. Se admiten hasta 366 días por evento. Si una fecha del intervalo ya tiene clase o lista, revisá el calendario y acotá el intervalo. Los datos cargados se conservan. Al acortar o borrar el receso, se habilitan los días que no estén suspendidos por otro motivo. El archivo ICS incluye el último día.
 
+### Sedes y aulas satélites
+
+Entrá en una institución y elegí **Sedes y aulas → Agregar sede o aula**. Elegí el tipo y un nombre propio de esa institución. La dirección es opcional. En la materia, abrí **Organización y horario habitual → Sede registrada**. Podés conservar el texto libre de versiones anteriores sin vincularlo al padrón. Las coincidencias de nombre por sí solas no generan vínculos.
+
+Al editar el nombre de una sede se actualizan las materias abiertas que la usan. Las cerradas conservan el nombre del cierre. **Desactivar** retira la sede del alta de nuevas materias y conserva las vinculaciones anteriores. Podés reactivarla en el mismo padrón. Cuando dupliques una cursada, revisá la sede si estaba inactiva.
+
 ## 3. Alumnos, ficha y condiciones
 
 Entrá en **Alumnos → Agregar** para escribir apellido, nombre, DNI, legajo, contacto y observaciones. El legajo puede quedar vacío. Para homónimos usá identificadores distintos. Guardá el DNI como texto en las planillas para preservar ceros iniciales. Registrá fecha de inscripción, división, comisión y situación. Para una baja conservá el historial usando la situación correspondiente. Podés marcar varios alumnos y elegir **Modificar seleccionados**.
@@ -45,6 +51,14 @@ En **Alumnos → Ficha → Ver trayectoria** se muestran las cursadas de la mism
 Para pasar a otra división o comisión, creá antes la otra cursada en la misma institución, con igual materia, carrera, curso, año de inicio, régimen y cuatrimestre. Indicá comisiones o divisiones distintas. Desde la ficha activa tocá **Cambiar de comisión**. Revisá el destino, indicá la fecha efectiva dentro de ambas cursadas y el motivo. Marcá la confirmación y seleccioná **Confirmar traslado**. Una asistencia ya tomada en origen desde la fecha elegida, un movimiento posterior o un duplicado en destino bloquean la operación.
 
 La inscripción de origen pasa a **Traslado**. Las listas anteriores y sus notas permanecen allí. En destino aparece una inscripción nueva con identidad y contacto. Verificá las dos fichas antes de cargar notas. Las observaciones, condiciones y notas no se copian.
+
+### Mesas de examen
+
+En **Alumnos → Ficha individual → Mesas de examen**, tocá **Registrar examen**. Indicá el día en que se rindió, la mesa o llamado y el resultado. Podés anotar el acta o folio. Para una nota numérica elegí **Calificado**. Se admite el cero y la coma decimal. Para registrar una ausencia elegí **Ausente** y dejá la nota sin valor. Usá Calendario para fechas futuras.
+
+Para dos llamados en la misma fecha usá nombres distintos. **Corregir** y **Anular** piden motivo y conservan el antecedente. Se mantiene la escala vigente al registrar ese examen. Una cursada archivada requiere reapertura antes de editar. Las mesas quedan en la ficha y la trayectoria docentes, separadas de las calificaciones del período. Si corresponde computar un final en el promedio, cargalo una sola vez en Calificaciones.
+
+El informe individual destinado al estudiante omite las actas y los antecedentes internos. Para conservarlos, usá la copia completa o el respaldo de la materia. No se envían preguntas ni se reciben respuestas por internet.
 
 ## 4. Asistencia
 
@@ -131,6 +145,12 @@ En **Biblioteca** o en **Archivos** de una materia, elegí **Ver archivo local**
 3. Confirmá la identificación y el año de las fechas incompletas. Conservá la equivalencia T si querés distinguir las tardanzas. Revisá el resumen de nuevos, repetidos, actualizaciones y errores. Corregí en la vista previa o en el original. Si indicás actualizar por DNI o legajo, se vuelve a pedir confirmación. Nunca infieras la identidad de un homónimo por posición de fila.
 4. Una nota o asistencia contradictoria requiere revisar el registro existente. Si hay errores, el lote entero queda sin aplicar. Una referencia como **Celda Excel C7** identifica la columna C y la fila 7 originales aunque la hoja empiece más abajo o tenga filas vacías. En la vista de corrección revisá la referencia junto a cada campo. En los bloques pegados se muestra el número de registro. Confirmá solo con cero errores. Comprobá una ficha y los totales del resumen.
 5. **Exportar informes** genera planillas de trabajo. Los informes generales permiten seleccionar módulos y alcance. Si no hay materias o Excel está indisponible, el formulario conserva la selección y muestra el motivo hasta que se cierre. Horarios, agenda, tareas, tablero y planificación tienen su propia descarga. Para guardar PDF elegí Imprimir y el destino PDF del sistema. Para trasladar todos los datos operativos usá un JSON completo. Una planilla de trabajo puede omitir vínculos o metadatos internos.
+
+### Transferir un módulo en JSON
+
+**Exportar JSON** y **Importar JSON** operan sobre el módulo de la materia. Para notas y asistencia, el padrón de destino debe estar cargado. Se controla que nombre, DNI y legajo no se contradigan y que dos personas de origen no terminen asignadas a la misma inscripción. Un conflicto de identidad, una asistencia distinta o una nota distinta detienen el lote completo e indican el registro. Revisá el origen y las grillas. Los valores idénticos se omiten.
+
+El libro conserva actividades, horas, recursos y modalidad. Si había una unidad vinculada debe existir en destino con el mismo identificador compatible o con nombre único. Importar el padrón agrega datos personales, sin trasladar la trayectoria completa. Usá **Respaldar materia** o una copia completa para recuperar el histórico. Los JSON contienen datos identificatorios y requieren resguardo.
 
 ## 9. Respaldos y recuperación
 

@@ -304,8 +304,8 @@ async function boot() {
   $('#btnRestore').onclick = () => $('#restoreFile').click();
   $('#restoreFile').onchange = chooseBackup;
   try {
-    await localStore.init();
-    home();
+    const initial = await localStore.init();
+    home(initial);
     document.body.dataset.ready = 'true';
   } catch (e) {
     $('#btnBackup').disabled = true;

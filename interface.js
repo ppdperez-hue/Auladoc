@@ -142,6 +142,23 @@ async function routeExtra(action, args, d) {
     unit = d.units.find((x) => x.id === id),
     msg = d.messages.find((x) => x.id === id);
   switch (action) {
+    case 'sittingAdd':
+    case 'sittingEdit':
+    case 'sittingCancel':
+      sittingForm(id, args[1], action === 'sittingCancel');
+      break;
+    case 'campuses':
+      campusesView();
+      break;
+    case 'campusNew':
+      campusForm();
+      break;
+    case 'campusEdit':
+      campusForm(id);
+      break;
+    case 'campusToggle':
+      await toggleCampus(id);
+      break;
     case 'cycles':
       cycleDialog();
       break;

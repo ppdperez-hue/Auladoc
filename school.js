@@ -39,9 +39,9 @@ const subjectMeta = [
 ];
 function subjectFields(s) {
   const i = institution();
-  return `<details><summary>Organización y horario habitual</summary><div class="grid">${subjectMeta.map(([key, title]) => inputGroup(key, title, s?.[key] || '', 'text', key === 'site' ? 'list="sites"' : '')).join('')}<datalist id="sites">${[
+  return `<details><summary>Organización y horario habitual</summary><div class="grid">${subjectMeta.map(([key, title]) => inputGroup(key, title, s?.[key] || '', 'text', key === 'site' ? 'list="sites"' : '')).join('')}${campusChoice(i, s)}<datalist id="sites">${[
     i.place,
-    ...(i.sites || '').split(','),
+    ...String(i.sites || '').split(','),
   ]
     .filter(Boolean)
     .map((place) => '<option>' + esc(place.trim()) + '</option>')
@@ -98,6 +98,7 @@ function generateSlots(d, s) {
 }
 async function persistSubject(form, payload, existing) {
   addSubjectMetadata(form, payload);
+  linkCampus(institution(), form, payload, existing);
   await mutate(
     (d) => {
       let s = existing

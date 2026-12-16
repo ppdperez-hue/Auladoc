@@ -49,6 +49,12 @@ Usá el enlace privado de **AulaDoc Pruebas**. Si la pantalla dice únicamente *
 - **Android**. Para conectar el teléfono por USB sin publicar nada, instalá en una PC propia [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). Iniciá AulaDoc en la PC. Habilitá depuración USB solo para la prueba y autorizá esa PC. En una segunda terminal ejecutá `adb reverse tcp:4173 tcp:4173`. En Chrome del teléfono abrí `http://localhost:4173/Auladoc/`. Al terminar, ejecutá `adb reverse --remove tcp:4173`, revocá la autorización y desactivá la depuración. Si el equipo no lo permite, usá una dirección de pruebas HTTPS separada cuando exista.
 - **iOS**. Hace falta una dirección de pruebas HTTPS independiente aprobada. Abrila en Safari y agregala a inicio. WebKit automatizado cubre el motor de navegación, no la gestión de almacenamiento de un iPhone real.
 
+## Recorridos agregados después de la devolución parcial
+
+- **Sedes y aulas**. Creá un aula satélite ficticia. Asociá dos materias, cerrá una y renombrá el aula. Solo la abierta debe mostrar el nombre nuevo. Desactivá y reactivá el aula.
+- **Mesas de examen**. Registrá una nota cero y una ausencia en llamados distintos. Corregí la primera y anulá la segunda con motivo. Comprobá la fecha real, la nota anterior y que el promedio permanezca igual. El informe para el estudiante debe omitir las referencias de acta.
+- **Intercambio**. Probá con datos inventados un JSON de dos notas cuya segunda fila contradiga una ya registrada. Debe identificarse el segundo registro y conservarse la base completa, incluida la primera fila sin agregar. Repetí con una tardanza en conflicto.
+
 ## Control de cierre y reapertura
 
 En el ejemplo ficticio, descargá una copia de la materia con una nota, eliminá esa nota en la base de práctica y archivá la materia. La restauración parcial debe avisar que la cursada está cerrada. Una suspensión para todos que alteraría una clase de esa cursada también debe quedar bloqueada. Reabrí desde Ciclos lectivos y agregá el registro desde la copia. Verificá que el resto del padrón sigue igual.

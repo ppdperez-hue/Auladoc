@@ -228,6 +228,7 @@ function duplicateCycle(s) {
         );
         for (const k of [...subjectMeta.map((x) => x[0]), 'periodMinutes', 'modality'])
           copy[k] = s[k];
+        copyCampus(d, s, copy);
         if (f.has('reuse')) {
           copy.classStart = s.classStart;
           copy.classEnd = s.classEnd;
@@ -272,7 +273,9 @@ function libraryView() {
     );
   setView(
     btn('← Inicio', 'home') +
-      '<h2>Biblioteca</h2>' + btn('Ver archivo local', 'previewLocal') + '<div class="field"><label>Buscar título, categoría, institución o materia</label><input type="search" id="findDoc"></div><div class="card">' +
+      '<h2>Biblioteca</h2>' +
+      btn('Ver archivo local', 'previewLocal') +
+      '<div class="field"><label>Buscar título, categoría, institución o materia</label><input type="search" id="findDoc"></div><div class="card">' +
       (items
         .map(
           ({ s, doc, org }) =>
@@ -286,9 +289,8 @@ function libraryView() {
       (r) => (r.hidden = !headerNorm(r.textContent).includes(headerNorm(e.target.value))),
     );
 }
-function agendaHtml() {
-  const d = db(),
-    now = today(),
+function agendaHtml(d = db()) {
+  const now = today(),
     items = [];
   const add = (date, time, title, detail, action) =>
     items.push({ date, time: time || '', title, detail, action });
@@ -302,7 +304,9 @@ function agendaHtml() {
         (e.recessEnd ? ' hasta el ' + formatDate(e.recessEnd) : ''),
       'eventEdit:' + e.id,
     );
-  for (const t of d.tasks.filter((t) => !t.done && t.remind && t.remind !== t.due && t.remind >= now))
+  for (const t of d.tasks.filter(
+    (t) => !t.done && t.remind && t.remind !== t.due && t.remind >= now,
+  ))
     add(t.remind, '', t.title, 'Recordatorio de tarea', 'taskEdit:' + t.id);
   for (const t of d.tasks.filter((t) => !t.done && t.due))
     add(
@@ -433,7 +437,12 @@ function messageOptions(m) {
       ['Informe', 'WhatsApp', 'Correo electrónico', 'Presencial'],
       m?.channel,
     ) +
-    selectGroup('delivery', 'Registro manual', ['Preparado', 'Enviado por el docente'], m?.delivery) +
+    selectGroup(
+      'delivery',
+      'Registro manual',
+      ['Preparado', 'Enviado por el docente'],
+      m?.delivery,
+    ) +
     '</div>'
   );
 }

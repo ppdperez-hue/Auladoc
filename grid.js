@@ -151,7 +151,9 @@ function gridViewport(form) {
     const start = shown[0];
     const end = shown.at(-1);
     label.textContent =
-      (start === end ? 'Columna ' + start : 'Columnas ' + start + '–' + end) + ' de ' + heads.length;
+      (start === end ? 'Columna ' + start : 'Columnas ' + start + '–' + end) +
+      ' de ' +
+      heads.length;
     prev.disabled = box.scrollLeft < 1;
     next.disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
   }
@@ -214,28 +216,23 @@ function gridViewport(form) {
 // Un borrador reúne todas las páginas. El pegado se limita a las celdas de la página.
 function academicGrid(kind) {
   const sid = ctx.subjectId,
-    st = subjectStudents(),
+    version = localStore.info().revision,
+    d = db(),
+    st = subjectStudents(d),
     isGrade = kind === 'grades',
-    s = subject(),
+    s = subject(d),
     maxScore = scaleMax(s);
-  const cols = isGrade
-    ? evaluations().map((e) => e.name)
-    : attendanceRecords()
-        .map((r) => r.date)
-        .sort();
-  const d = db(),
-    snapshot = JSON.stringify(d),
-    existing = new Map(),
+  const grades = isGrade ? d.grades.filter((x) => x.subjectId === sid) : [];
+  // Cada lista conserva sus celdas originales. Se evita crear otra clave por alumno y fecha.
+  const lists = new Map();
+  if (!isGrade)
+    for (const r of d.attendance) if (r.subjectId === sid) lists.set(r.date, r.attendance);
+  const cols = isGrade ? evaluationList(s, grades).map((e) => e.name) : [...lists.keys()].sort();
+  const scores = new Map(),
     draft = new Map();
   const key = (id, c) => JSON.stringify([id, c]);
-  if (isGrade)
-    d.grades
-      .filter((g) => g.subjectId === sid)
-      .forEach((g) => existing.set(key(g.studentId, g.eval), String(g.value)));
-  else
-    for (const r of d.attendance.filter((r) => r.subjectId === sid)) {
-      for (const [id, v] of Object.entries(r.attendance)) existing.set(key(id, r.date), v);
-    }
+  for (const g of grades) scores.set(key(g.studentId, g.eval), String(g.value));
+  const original = (id, date, k) => (isGrade ? scores.get(k) : lists.get(date)?.[id]);
   const rowSize = 40,
     colSize = 20,
     roster = st.map((x, i) => ({ i, x, label: studentNorm([x.name, x.dni, x.legajo].join(' ')) }));
@@ -257,6 +254,7 @@ function academicGrid(kind) {
  </div>
  <div class="ad-grid-scroll" role="region" aria-label="Grilla editable de ${isGrade ? 'calificaciones' : 'asistencia'}" tabindex="0"></div>
  <p id="gridChanges" role="status"></p><button class="btn primary" type="submit">Guardar cambios</button></form>`,
+    d,
   );
   const form = $('#academicGrid'),
     search = $('#gridSearch');
@@ -267,7 +265,7 @@ function academicGrid(kind) {
     for (const [coord, v] of new FormData(form)) {
       const [i, j] = coord.split('_').map(Number),
         k = key(st[i].id, cols[j]);
-      if (v === '' || v === existing.get(k)) draft.delete(k);
+      if (v === '' || v === original(st[i].id, cols[j], k)) draft.delete(k);
       else draft.set(k, v);
     }
     return true;
@@ -323,7 +321,7 @@ function academicGrid(kind) {
                 columns
                   .map((c, j) => {
                     const k = key(x.id, c),
-                      v = draft.get(k) ?? existing.get(k) ?? '';
+                      v = draft.get(k) ?? original(x.id, c, k) ?? '';
                     const attrs = ` aria-label="${esc(x.name + ' ' + c)}" name="${i}_${j + col}"`;
                     return (
                       '<td>' +
@@ -334,7 +332,8 @@ function academicGrid(kind) {
                           '>' +
                           ['', 'P', 'A', 'J', 'T']
                             .map(
-                              (a) => '<option ' + (a === v ? 'selected' : '') + '>' + a + '</option>',
+                              (a) =>
+                                '<option ' + (a === v ? 'selected' : '') + '>' + a + '</option>',
                             )
                             .join('') +
                           '</select>') +
@@ -362,11 +361,14 @@ function academicGrid(kind) {
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (!read()) return;
-    if (JSON.stringify(db()) !== snapshot)
+    const info = localStore.info();
+    if (info.stale || info.revision !== version || sid !== ctx.subjectId)
       return toast('Los datos cambiaron. Volvé a abrir la grilla.');
-    const next = cloneData(d),
+    const next = db(),
       blocked = new Set(excludedDates(s, next));
-    const dates = new Map(next.attendance.filter((x) => x.subjectId === sid).map((x) => [x.date, x]));
+    const dates = new Map(
+      next.attendance.filter((x) => x.subjectId === sid).map((x) => [x.date, x]),
+    );
     for (const [k, v] of draft) {
       const [id, c] = JSON.parse(k);
       if (isGrade) {

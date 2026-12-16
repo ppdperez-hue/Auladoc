@@ -43,7 +43,9 @@ function maskDate(value) {
     .replace(/\D/g, '')
     .slice(0, 8);
   return (
-    d.slice(0, 2) + (d.length > 2 ? '/' + d.slice(2, 4) : '') + (d.length > 4 ? '/' + d.slice(4) : '')
+    d.slice(0, 2) +
+    (d.length > 2 ? '/' + d.slice(2, 4) : '') +
+    (d.length > 4 ? '/' + d.slice(4) : '')
   );
 }
 function dateFields(name, value) {
@@ -138,19 +140,19 @@ function emptyState(icon, title, description, actionLabel = '', action = '') {
   return `<div class="empty-state"><div class="empty-icon" aria-hidden="true">${icon}</div><h3>${esc(title)}</h3><p>${esc(description)}</p>${action ? btn(esc(actionLabel), action, 'primary') : ''}</div>`;
 }
 let fabOpen = false;
-function renderFab() {
+function renderFab(source) {
   const root = $('#uiExtras');
   root.querySelector('.fab')?.remove();
   root.querySelector('.fab-menu')?.remove();
   let actions = [];
-  if (ctx.subjectId && subject())
+  if (ctx.subjectId && subject(source))
     actions = [
       ['Nuevo alumno', 'newStudent'],
       ['Cargar nota', 'grades'],
       ['Tomar asistencia', 'attendance'],
       ['Registrar clase', 'topics'],
     ];
-  else if (ctx.institutionId && institution()) actions = [['Nueva materia', 'newSubject']];
+  else if (ctx.institutionId && institution(source)) actions = [['Nueva materia', 'newSubject']];
   else actions = [['Nueva institución', 'newInstitution']];
   const fab = document.createElement('button');
   fab.className = 'fab';
@@ -215,22 +217,23 @@ let ctx = {
   attendanceDate: null,
   editingAttendanceId: null,
 };
-function institution() {
-  return db().institutions.find((x) => x.id === ctx.institutionId);
+function institution(d = db()) {
+  return d.institutions.find((x) => x.id === ctx.institutionId);
 }
-function subject() {
-  return db().subjects.find((x) => x.id === ctx.subjectId);
+function subject(d = db()) {
+  return d.subjects.find((x) => x.id === ctx.subjectId);
 }
-function subjectStudents() {
-  return db()
-    .students.filter((x) => x.subjectId === ctx.subjectId)
+const rosterOrder = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+function subjectStudents(d = db()) {
+  const order = preferences.get('adStudentOrder') === 'desc' ? -1 : 1;
+  return d.students
+    .filter((x) => x.subjectId === ctx.subjectId)
     .sort(
       (a, b) =>
-        String(a[ctx.order || 'apellido'] || a.name).localeCompare(
-          String(b[ctx.order || 'apellido'] || b.name),
-          'es',
-          { sensitivity: 'base', numeric: true },
-        ) * (preferences.get('adStudentOrder') === 'desc' ? -1 : 1),
+        rosterOrder.compare(
+          a[ctx.order || 'apellido'] || a.name,
+          b[ctx.order || 'apellido'] || b.name,
+        ) * order,
     );
 }
 function attendanceRecords() {
@@ -244,11 +247,11 @@ function subjectTopics() {
     .topics.filter((x) => x.subjectId === ctx.subjectId)
     .concat(autoTopics(subject()));
 }
-function setView(h) {
+function setView(h, source) {
   fabOpen = false;
   view.innerHTML = h;
   prepareForms(view);
-  renderFab();
+  renderFab(source);
   window.scrollTo(0, 0);
 }
 function btn(label, action, kind = 'ghost') {
@@ -260,31 +263,32 @@ function tabButton(label, action, active) {
 function moduleCard(icon, title, meta, action) {
   return `<button type="button" class="card clickable" data-action="${action}"><div class="module-icon">${icon}</div><div class="module-title">${title}</div><div class="meta">${meta}</div></button>`;
 }
-function home() {
+function home(d = db()) {
   resetContext();
-  const d = db();
   setView(
-    `<div class="hero homeHero"><div><p class="eyebrow">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Mi aula</h1><p>${d.institutions.length} ${d.institutions.length === 1 ? 'institución' : 'instituciones'} · ${d.subjects.length} ${d.subjects.length === 1 ? 'materia' : 'materias'} · ${d.tasks.filter((x) => !x.done).length} tareas pendientes</p></div>${btn('Ver tablero', 'dashboard')}</div><div class="agenda-gap">${btn('Calendario general', 'calendar')}${btn('Centro de alertas', 'allAlerts')}${btn('Mi horario semanal', 'weekly')}${btn('Exportar Excel general', 'fullExport:all')}${btn('Mis tareas', 'tasks')}${btn('Recuperar último cambio', 'undoLocal')}</div>${agendaHtml()}<div class="section-head"><h2>Instituciones</h2>${btn('+ Nueva institución', 'newInstitution')}</div>${d.institutions.length ? d.institutions.map((i) => `<div class="card item" style="border-left:6px solid ${stripe(i)}"><div class="grow"><b>${esc(i.name)}</b><div class="meta">${esc([i.level, i.place || 'Sin sede cargada'].filter(Boolean).join(' · '))}</div></div><div class="actions">${btn('Entrar', `openInstitution:${i.id}`)}${btn('Editar', `editInstitution:${i.id}`)}${btn('Eliminar', `deleteInstitution:${i.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('🏫', 'Sin instituciones', 'Creá tu primera institución para comenzar.', 'Crear institución', 'newInstitution')}</div>`}`,
+    `<div class="hero homeHero"><div><p class="eyebrow">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Mi aula</h1><p>${d.institutions.length} ${d.institutions.length === 1 ? 'institución' : 'instituciones'} · ${d.subjects.length} ${d.subjects.length === 1 ? 'materia' : 'materias'} · ${d.tasks.filter((x) => !x.done).length} tareas pendientes</p></div>${btn('Ver tablero', 'dashboard')}</div><div class="agenda-gap">${btn('Calendario general', 'calendar')}${btn('Centro de alertas', 'allAlerts')}${btn('Mi horario semanal', 'weekly')}${btn('Exportar Excel general', 'fullExport:all')}${btn('Mis tareas', 'tasks')}${btn('Recuperar último cambio', 'undoLocal')}</div>${agendaHtml(d)}<div class="section-head"><h2>Instituciones</h2>${btn('+ Nueva institución', 'newInstitution')}</div>${d.institutions.length ? d.institutions.map((i) => `<div class="card item" style="border-left:6px solid ${stripe(i)}"><div class="grow"><b>${esc(i.name)}</b><div class="meta">${esc([i.level, i.place || 'Sin sede cargada'].filter(Boolean).join(' · '))}</div></div><div class="actions">${btn('Entrar', `openInstitution:${i.id}`)}${btn('Editar', `editInstitution:${i.id}`)}${btn('Eliminar', `deleteInstitution:${i.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('🏫', 'Sin instituciones', 'Creá tu primera institución para comenzar.', 'Crear institución', 'newInstitution')}</div>`}`,
   );
 }
 function institutionView() {
   ctx.subjectId = null;
   ctx.attendanceDraft = {};
-  const i = institution();
-  if (!i) return home();
-  const subs = db().subjects.filter((s) => s.institutionId === i.id);
+  const d = db(),
+    i = institution(d);
+  if (!i) return home(d);
+  const subs = d.subjects.filter((s) => s.institutionId === i.id);
   setView(
-    `${btn('← Instituciones', 'home')}<div class="hero"><h2>${esc(i.name)}</h2><p>${esc(i.place || '')}</p></div><div class="section-head"><h2>Materias</h2>${btn('Ciclos lectivos', 'cycles')}${btn('Respaldar institución', 'scopeInstitution:' + i.id)}${btn('Tablero institucional', 'dashboard:' + i.id)}${btn('+ Nueva materia', 'newSubject')}${btn('Exportar institución', 'fullExport:institution')}</div>${subs.length ? subs.map((s) => `<div class="card item"><div class="grow"><b>${esc(s.name)}</b><div class="meta">${s.archived ? 'Archivada · ' : ''}${s.start.slice(0, 4)} · ${esc([s.career, s.course, s.division, s.commission, s.site, s.modality, s.type].filter(Boolean).join(' · '))} · ${esc(s.regime)}${s.semester ? ' · ' + esc(s.semester) : ''} · mínimo ${s.minAttendance}%</div></div><div class="actions">${btn('Abrir', `openSubject:${s.id}`)}${btn('Editar', `editSubject:${s.id}`)}${btn(s.archived ? 'Reabrir' : 'Archivar', 'archiveSubject:' + s.id)}${btn('Nueva cursada', 'cycle:' + s.id)}${btn('Eliminar', `deleteSubject:${s.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('📚', 'Sin materias', 'Agregá una materia para registrar alumnos y clases.', 'Nueva materia', 'newSubject')}</div>`}`,
+    `${btn('← Instituciones', 'home')}<div class="hero"><h2>${esc(i.name)}</h2><p>${esc(i.place || '')}</p></div><div class="section-head"><h2>Materias</h2>${btn('Ciclos lectivos', 'cycles')}${btn('Sedes y aulas', 'campuses')}${btn('Respaldar institución', 'scopeInstitution:' + i.id)}${btn('Tablero institucional', 'dashboard:' + i.id)}${btn('+ Nueva materia', 'newSubject')}${btn('Exportar institución', 'fullExport:institution')}</div>${subs.length ? subs.map((s) => `<div class="card item"><div class="grow"><b>${esc(s.name)}</b><div class="meta">${s.archived ? 'Archivada · ' : ''}${s.start.slice(0, 4)} · ${esc([s.career, s.course, s.division, s.commission, s.site, s.modality, s.type].filter(Boolean).join(' · '))} · ${esc(s.regime)}${s.semester ? ' · ' + esc(s.semester) : ''} · mínimo ${s.minAttendance}%</div></div><div class="actions">${btn('Abrir', `openSubject:${s.id}`)}${btn('Editar', `editSubject:${s.id}`)}${btn(s.archived ? 'Reabrir' : 'Archivar', 'archiveSubject:' + s.id)}${btn('Nueva cursada', 'cycle:' + s.id)}${btn('Eliminar', `deleteSubject:${s.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('📚', 'Sin materias', 'Agregá una materia para registrar alumnos y clases.', 'Nueva materia', 'newSubject')}</div>`}`,
+    d,
   );
 }
 function subjectView() {
-  const s = subject();
-  if (!s) return institutionView();
   const d = db(),
-    excluded = excludedDates(s, d),
+    s = subject(d);
+  if (!s) return institutionView();
+  const excluded = excludedDates(s, d),
     estimated = countScheduledClasses(s.start, s.end, s.weekdays, excluded),
     allowed = Math.floor((estimated * (100 - s.minAttendance)) / 100),
-    alerts = calculateSubjectAlerts();
+    alerts = metrics(d, s).alerts;
   setView(
     `${btn('← Materias', 'backInstitution')}<div class="hero"><h2>${esc(s.name)}</h2><p>${s.archived ? 'Archivada · Consulta · ' : ''}${esc(s.type)} · ${esc(s.regime)}${s.semester ? ' · ' + esc(s.semester) : ''}</p></div><div class="kpis"><div class="kpi"><b>${s.minAttendance}%</b><small>asistencia mínima</small></div><div class="kpi"><b>${estimated}</b><small>clases estimadas</small></div><div class="kpi"><b>${allowed}</b><small>faltas permitidas estimadas para la cursada completa</small></div><div class="kpi"><b>${alerts.length}</b><small>alertas activas</small></div></div>${btn('Condiciones', 'conditions')}${btn('Respaldar materia', 'scopeSubject:' + s.id)}${btn('Exportar materia completa', 'fullExport:subject', 'primary')}<div class="grid">${moduleCard('✓', 'Asistencia', 'Lista, atrasadas, historial y alertas', 'attendance')}${moduleCard('◎', 'Calificaciones', 'Carga continua, resumen y alertas', 'grades')}${moduleCard('≡', 'Libro de temas', 'Nueva clase e historial', 'topics')}${moduleCard('♙', 'Alumnos', 'Padrón y ficha individual', 'students')}${moduleCard('▤', 'Calendario', 'Feriados y suspensiones', 'exceptions')}${moduleCard('⚙', 'Reglas', 'Alertas académicas configurables', 'rules')}${moduleCard('📁', 'Archivos', 'DCP, programa, planificación y otros', 'documents')}${moduleCard('◫', 'Planificación', 'Unidades y horas de clase', 'plan')}${moduleCard('✉', 'Comunicaciones', 'Borradores e informes', 'messages')}</div>${
       alerts.length
@@ -297,6 +301,7 @@ function subjectView() {
             .join('')}${alerts.length > 8 ? btn('Ver todas las alertas', 'allAlerts') : ''}</div>`
         : ''
     }`,
+    d,
   );
 }
 function institutionForm(existing = null) {
@@ -343,6 +348,7 @@ function subjectForm(existing = null) {
   );
   const form = $('#subjectForm');
   setupDateFields(form);
+  wireCampus(form);
   const reg = $('#regimeSelect'),
     sem = $('#semesterWrap'),
     syncSem = () => (sem.style.display = reg.value === 'Cuatrimestral' ? 'flex' : 'none');
@@ -499,16 +505,19 @@ function attendanceTakeHtml() {
 }
 function attendanceHistoryHtml() {
   const rec = [...attendanceRecords()].sort((a, b) => b.date.localeCompare(a.date));
-  return classCheckButton('attendance') + `<div class="card">${
-    rec.length
-      ? rec
-          .map((r) => {
-            const vals = Object.values(r.attendance || {});
-            return `<div class="item"><div class="grow"><b>${formatDate(r.date)}</b><div class="meta">${vals.filter((x) => x === 'P').length} P · ${vals.filter((x) => x === 'A').length} A · ${vals.filter((x) => x === 'J').length} J · ${vals.filter((x) => x === 'T').length} T</div></div><div class="actions">${btn('Editar', `editAttendance:${r.id}`)}${btn('Eliminar', `deleteAttendance:${r.id}`, 'danger')}</div></div>`;
-          })
-          .join('')
-      : `${emptyState('✓', 'Sin asistencias', 'Todavía no registraste asistencia en esta materia.', 'Tomar lista', 'attendanceTake')}`
-  }</div>`;
+  return (
+    classCheckButton('attendance') +
+    `<div class="card">${
+      rec.length
+        ? rec
+            .map((r) => {
+              const vals = Object.values(r.attendance || {});
+              return `<div class="item"><div class="grow"><b>${formatDate(r.date)}</b><div class="meta">${vals.filter((x) => x === 'P').length} P · ${vals.filter((x) => x === 'A').length} A · ${vals.filter((x) => x === 'J').length} J · ${vals.filter((x) => x === 'T').length} T</div></div><div class="actions">${btn('Editar', `editAttendance:${r.id}`)}${btn('Eliminar', `deleteAttendance:${r.id}`, 'danger')}</div></div>`;
+            })
+            .join('')
+        : `${emptyState('✓', 'Sin asistencias', 'Todavía no registraste asistencia en esta materia.', 'Tomar lista', 'attendanceTake')}`
+    }</div>`
+  );
 }
 function evaluationConfig() {
   setView(
@@ -528,7 +537,8 @@ function evalForm(i) {
     `<div class="field"><label>Tipo</label><select name="type">${['Parcial', 'Trabajo Práctico', 'Integrador', 'Final', 'Coloquio', 'Proyecto', 'Otra'].map((x) => `<option>${x}</option>`).join('')}</select></div><div class="field"><label>Número (opcional)</label><input name="number" type="number" min="1" max="999"></div><div class="field"><label>Nombre personalizado (opcional, reemplaza tipo y número)</label><input name="custom" value="${esc(old?.name || '')}"></div><div class="field"><label>Rúbrica, un criterio por línea</label><textarea name="rubric">${esc((old?.rubric || []).join('\n'))}</textarea></div>${old?.parent ? '' : `<label class="check"><input type="checkbox" name="practical" ${old?.practical ? 'checked' : ''}> Trabajo práctico</label><div class="field"><label>Peso relativo (0 excluye del promedio)</label><input type="number" step="any" name="weight" value="${old?.weight ?? 1}" required min="0" max="10000"></div><label class="check"><input type="checkbox" name="required" ${old?.required ? 'checked' : ''}> Obligatoria</label><label class="check"><input type="checkbox" name="recovery"> Crear recuperatorio vinculado</label>`}`,
     async (f) => {
       const name =
-          String(f.get('custom')).trim() || [f.get('type'), f.get('number')].filter(Boolean).join(' '),
+          String(f.get('custom')).trim() ||
+          [f.get('type'), f.get('number')].filter(Boolean).join(' '),
         rec = 'Recuperatorio de ' + name;
       if (
         list.some((x, j) => j !== i && x.name === name) ||
@@ -621,124 +631,6 @@ function csvModule(kind) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-function importModule(kind) {
-  modal(
-    'Importar ' + kind,
-    `<div class="notice">Seleccioná un JSON exportado por AulaDoc. Solo se agregan registros nuevos; los existentes se conservan. Para notas y asistencia, los alumnos deben existir con el mismo nombre o legajo.</div><input type="file" id="moduleFile" accept=".json" required>`,
-    async () => {
-      try {
-        const f = $('#moduleFile').files[0];
-        if (!f || f.size > 5000000) throw Error('Archivo inválido o demasiado grande');
-        const p = JSON.parse(await f.text());
-        if (p.app !== 'AulaDoc-module' || p.kind !== kind || !Array.isArray(p.rows))
-          throw Error('Formato incorrecto');
-        const d = db(),
-          students = subjectStudents(),
-          source = Array.isArray(p.students) ? p.students : [],
-          match = (id) => {
-            const a = source.find((x) => x.id === id);
-            if (!a) return;
-            const found = students.filter((x) =>
-              a.dni && x.dni ? x.dni === a.dni : a.legajo ? x.legajo === a.legajo : x.name === a.name,
-            );
-            return found.length === 1 ? found[0].id : null;
-          };
-        let add = 0,
-          skip = 0;
-        for (const r of p.rows) {
-          let x = { id: uid(kind), subjectId: ctx.subjectId };
-          let duplicate = false;
-          if (['attendance', 'topics'].includes(kind) && excludedDates(subject(), d).includes(r.date))
-            throw Error('Fecha sin cursado');
-          if (kind === 'attendance' && r.date > today()) throw Error('Asistencia futura');
-          if (kind === 'students') {
-            if (typeof r.name !== 'string' || !r.name.trim()) throw Error('Nombre inválido');
-            Object.assign(x, { name: r.name, legajo: String(r.legajo || '') });
-            for (const field of [
-              'dni',
-              'nombre',
-              'apellido',
-              'email',
-              'phone',
-              'observations',
-              'condition',
-            ])
-              x[field] = String(r[field] ?? '');
-            duplicate = d.students.some((y) => y.subjectId === ctx.subjectId && studentDuplicate(x, y));
-          }
-          if (kind === 'grades') {
-            const id = match(r.studentId);
-            if (
-              !id ||
-              typeof r.eval !== 'string' ||
-              typeof r.value !== 'number' ||
-              r.value < 0 ||
-              r.value > scaleMax(subject())
-            )
-              throw Error('Nota o alumno inválido');
-            Object.assign(x, { studentId: id, eval: r.eval, value: r.value });
-            duplicate = d.grades.some(
-              (y) => y.subjectId === ctx.subjectId && y.studentId === id && y.eval === x.eval,
-            );
-          }
-          if (kind === 'attendance') {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date) || !r.attendance) throw Error('Asistencia inválida');
-            x.date = r.date;
-            x.attendance = {};
-            for (const [id, v] of Object.entries(r.attendance)) {
-              const m = match(id);
-              if (!m || !['P', 'A', 'J', 'T'].includes(v)) throw Error('Alumno o estado inválido');
-              x.attendance[m] = v;
-            }
-            const prior = d.attendance.find((y) => y.subjectId === ctx.subjectId && y.date === x.date);
-            if (prior) {
-              for (const [key, value] of Object.entries(x.attendance)) {
-                if (Object.hasOwn(prior.attendance, key)) skip++;
-                else {
-                  prior.attendance[key] = value;
-                  add++;
-                }
-              }
-              continue;
-            }
-          }
-          if (kind === 'topics') {
-            if (
-              !/^\d{4}-\d{2}-\d{2}$/.test(r.date) ||
-              !Number.isInteger(r.number) ||
-              r.number < 1 ||
-              typeof r.content !== 'string'
-            )
-              throw Error('Clase inválida');
-            Object.assign(x, {
-              date: r.date,
-              number: r.number,
-              content: r.content,
-              activities: String(r.activities || ''),
-              hours: r.hours ?? null,
-            });
-            duplicate = d.topics.some(
-              (y) => y.subjectId === ctx.subjectId && (y.date === x.date || y.number === x.number),
-            );
-          }
-          if (duplicate) skip++;
-          else {
-            d[kind].push(x);
-            add++;
-          }
-        }
-        if (!confirm(`Vista previa: ${add} nuevos, ${skip} duplicados omitidos. ¿Confirmar?`)) return;
-        await commit(d, 'Importación JSON');
-        $('#modalRoot').innerHTML = '';
-        ctx.attendanceDraft = {};
-        subjectView();
-        toast(`${add} importados, ${skip} omitidos`);
-      } catch (e) {
-        toast(e.message || 'Importación inválida');
-      }
-    },
-  );
-}
 function gradesView(tab = 'load') {
   const st = subjectStudents();
   setView(
@@ -761,13 +653,23 @@ function gradesView(tab = 'load') {
         studentId = f.get('student'),
         evaluation = f.get('eval'),
         value = Number(f.get('value'));
-      if (!studentId || !evaluation || Number.isNaN(value) || value < 0 || value > scaleMax(subject()))
+      if (
+        !studentId ||
+        !evaluation ||
+        Number.isNaN(value) ||
+        value < 0 ||
+        value > scaleMax(subject())
+      )
         return toast('Revisá la evaluación y la escala');
-      await mutate((d) => storeScore(d, studentId, evaluation, value, form), 'Guardar calificación');
+      await mutate(
+        (d) => storeScore(d, studentId, evaluation, value, form),
+        'Guardar calificación',
+      );
       delete form.rubric;
       if (exit) return subjectView();
       form.elements.value.value = '';
-      if (form.elements.student.selectedIndex + 1 < st.length) form.elements.student.selectedIndex++;
+      if (form.elements.student.selectedIndex + 1 < st.length)
+        form.elements.student.selectedIndex++;
       form.elements.value.focus();
       toast('Nota guardada. Podés seguir cargando.');
     };
@@ -777,7 +679,10 @@ function topicsHistoryHtml() {
   const list = [...subjectTopics()].sort(
     (a, b) => (preferences.get('adTopicOrder') === 'asc' ? 1 : -1) * a.date.localeCompare(b.date),
   );
-  return classCheckButton('topics') + `${btn('Cambiar orden de fechas', 'sortTopics')}<div class="card">${list.length ? list.map((t) => `<div class="item"><div class="grow"><b>${formatDate(t.date)} · ${t.automatic ? 'Sin cursado' : 'Clase ' + t.number}</b><div>${esc(t.content)}</div><div class="meta">${esc(units.find((u) => u.id === t.unitId)?.title || '')} ${t.hours != null ? t.hours + ' h cátedra · ' : ''}${esc(t.activities || '')}</div></div><div class="actions">${t.automatic ? 'Desde calendario' : btn('Editar', `editTopic:${t.id}`) + btn('Eliminar', `deleteTopic:${t.id}`, 'danger')}</div></div>`).join('') : `<div class="empty">Sin clases cargadas.</div>`}</div>`;
+  return (
+    classCheckButton('topics') +
+    `${btn('Cambiar orden de fechas', 'sortTopics')}<div class="card">${list.length ? list.map((t) => `<div class="item"><div class="grow"><b>${formatDate(t.date)} · ${t.automatic ? 'Sin cursado' : 'Clase ' + t.number}</b><div>${esc(t.content)}</div><div class="meta">${esc(units.find((u) => u.id === t.unitId)?.title || '')} ${t.hours != null ? t.hours + ' h cátedra · ' : ''}${esc(t.activities || '')}</div></div><div class="actions">${t.automatic ? 'Desde calendario' : btn('Editar', `editTopic:${t.id}`) + btn('Eliminar', `deleteTopic:${t.id}`, 'danger')}</div></div>`).join('') : `<div class="empty">Sin clases cargadas.</div>`}</div>`
+  );
 }
 function calendarView() {
   const items = db()
@@ -879,7 +784,9 @@ async function handleClick(e) {
   if (action === 'editStudent') studentForm(d.students.find((x) => x.id === args[0]));
   if (
     action === 'deleteStudent' &&
-    confirm('Se eliminará el alumno y sus notas; también se quitará de asistencias previas. ¿Continuar?')
+    confirm(
+      'Se eliminará el alumno y sus notas; también se quitará de asistencias previas. ¿Continuar?',
+    )
   ) {
     await cascadeDeleteStudent(args[0]);
     studentsView();
@@ -953,14 +860,7 @@ async function handleClick(e) {
     }
   }
   if (action === 'exportModule')
-    download(
-      'AulaDoc-' + args[0] + '.json',
-      JSON.stringify(
-        { app: 'AulaDoc-module', kind: args[0], rows: moduleRows(args[0]), students: subjectStudents() },
-        null,
-        2,
-      ),
-    );
+    download('AulaDoc-' + args[0] + '.json', JSON.stringify(packModule(args[0], d), null, 2));
   if (action === 'importModule') importModule(args[0]);
   if (action === 'csvModule') csvModule(args[0]);
   if (action === 'allAlerts') allAlerts();
@@ -980,7 +880,10 @@ async function handleClick(e) {
   }
   if (action === 'calendar') calendarGeneral();
   if (action === 'sortStudents') {
-    preferences.set('adStudentOrder', preferences.get('adStudentOrder') === 'desc' ? 'asc' : 'desc');
+    preferences.set(
+      'adStudentOrder',
+      preferences.get('adStudentOrder') === 'desc' ? 'asc' : 'desc',
+    );
     studentsView();
   }
   if (action === 'sortTopics') {

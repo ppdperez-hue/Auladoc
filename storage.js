@@ -93,7 +93,13 @@ function validateData(d) {
         required(validDate(x.date), 'Fecha inválida en ' + label);
       if (['institutions', 'subjects', 'students'].includes(key))
         required(textValue(x.name), 'Falta un nombre en ' + label);
+      if (key === 'institutions') validateCampuses(x);
       if (key === 'subjects') {
+        if (x.campusId)
+          required(
+            keys.institutions.get(x.institutionId)?.campuses?.some((c) => c.id === x.campusId),
+            'La sede no corresponde a la institución de la materia.',
+          );
         const rules = x.alertRules || {};
         required(
           rules.maximum == null ||
@@ -172,6 +178,7 @@ function validateData(d) {
         }
       }
       if (key === 'students') {
+        validateSittings(x);
         required(
           !x.marks ||
             (Array.isArray(x.marks) &&
@@ -640,11 +647,13 @@ const localStore = (() => {
   async function init() {
     await connect();
     const row = await read('state', 'main');
+    let initial;
     if (row) {
       current = row;
       failedRaw = row.raw;
       required([1, 2].includes(row.schema), 'Se necesita una versión más nueva');
-      const normalized = JSON.stringify(parseDB(row.raw));
+      initial = parseDB(row.raw);
+      const normalized = JSON.stringify(initial);
       if (row.schema === 1 || normalized !== row.raw)
         current = await write(normalized, 'Actualización de esquema', {
           snapshot: true,
@@ -657,8 +666,8 @@ const localStore = (() => {
         !localStorage.getItem('auladoc_idb_ready'),
         'No se encontró la base migrada. Recuperá un respaldo para evitar volver a una copia antigua.',
       );
-      const d = raw === null ? emptyDB() : parseDB(raw);
-      current = await write(JSON.stringify(d), raw === null ? 'Inicio' : 'Migración local', {
+      initial = raw === null ? emptyDB() : parseDB(raw);
+      current = await write(JSON.stringify(initial), raw === null ? 'Inicio' : 'Migración local', {
         legacyPrevious: localStorage.getItem(DB_KEY + '_previous'),
       });
       const verified = await read('state', 'main');
@@ -674,6 +683,7 @@ const localStore = (() => {
         if (e.data > current.rev && !busy) warnStale();
       };
     }
+    return initial;
   }
   function copy() {
     return JSON.parse(current.raw);

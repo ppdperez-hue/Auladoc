@@ -19,6 +19,9 @@ AulaDoc sigue siendo una aplicación estática en JavaScript. La página carga s
 | `indicators.js` | Umbrales por materia y seguimiento por primera inscripción observada en la institución y carrera. Se informan exclusiones de identidad. |
 | `reschedule.js` | Historial opcional en `workSlots[].moves`. La proyección por fecha aplica una excepción a la vez sobre el horario habitual. La anulación queda registrada. |
 | `preview.js` | Lectura en memoria de un archivo local elegido por el usuario. El texto se inserta como texto plano. Los bytes quedan fuera de la base y de las copias. |
+| `campuses.js` | Padrón opcional de la institución. El identificador de sede se valida en su institución. El nombre al cierre permanece en la materia. |
+| `sittings.js` | Registro docente de mesas por inscripción, con identificadores, fechas, escala, correcciones y anulaciones. Los exámenes no ingresan al cálculo de notas. |
+| `module-json.js` | Lectura e intercambio de cuatro módulos. Índices de identidad, conflictos por fila, revisión previa y escritura atómica. |
 | `pilot/` | Entorno institucional de práctica en otro origen, excluido de los recursos de la PWA y del servidor docente. |
 
 ## Persistencia y recuperación
@@ -32,6 +35,8 @@ La unidad transaccional de trabajo es una operación docente. `db()` devuelve un
 - **Compatibilidad**. El esquema de la base es distinto del formato operativo 61 y de la versión del sobre de exportación 63. También se aceptan sobres históricos 5, 61 y 70. Hay sobres propios para copias parciales y cifradas. Nunca restaurar una copia nueva sobre una edición antigua sin un ensayo en otro perfil.
 - **Auditoría**. Hasta 1.000 operaciones con hora y cantidades por colección, detalle de campos e ID de hasta 50 elementos por operación. El historial RC1 se muestra por separado del cálculo de cambios. Hasta 100 grupos ordinarios eliminados y grupos académicos protegidos de la rotación, verificación de conflictos y recuperación de asistencias de compañeros que hayan cambiado. Las instantáneas diarias se renuevan con actividad. La copia de un día no equivale a una por clase.
 - **Límite**. Varias vistas todavía deserializan el estado completo. El documento canónico, los índices y las copias consumen espacio adicional. Probar acumulación de varios años, cuotas y equipos de baja memoria antes de aumentar los volúmenes admitidos. No existe garantía de conservación si el navegador limpia el origen.
+
+Al iniciar se reutiliza el documento validado para la primera pantalla. Las grillas consultan la revisión local y el estado de las otras pestañas antes de guardar. El borrador conserva solo ediciones. Cada fecha consulta su lista de asistencia sin duplicar cada celda en otro mapa. La transacción final mantiene la comparación contra la revisión persistida, aunque el navegador no disponga de BroadcastChannel.
 
 ## Reglas y experiencia de uso
 

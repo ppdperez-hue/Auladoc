@@ -10,6 +10,12 @@ function sliceSchool(d, kind, id) {
   out.subjects = d.subjects.filter((x) =>
     kind === 'subjects' ? x.id === id : x.institutionId === id,
   );
+  if (kind === 'subjects' && out.institutions[0]?.campuses) {
+    const org = out.institutions[0];
+    out.institutions = [
+      { ...org, campuses: org.campuses.filter((c) => c.id === out.subjects[0].campusId) },
+    ];
+  }
   const selected = new Set(out.subjects.map((x) => x.id));
   for (const k of Object.keys(COLLECTIONS)) {
     if (['institutions', 'subjects', 'events'].includes(k)) continue;
@@ -58,6 +64,14 @@ function combineScope(base, p) {
             (x.subjectId || '') === (here.subjectId || ''),
           'El registro cambió de institución o materia.',
         );
+        if (k === 'institutions' && x.campuses?.length) {
+          for (const campus of x.campuses) {
+            const known = here.campuses?.find((c) => c.id === campus.id);
+            if (known) continue;
+            (here.campuses ??= []).push(campus);
+            added++;
+          }
+        }
         if (k === 'students')
           required(
             !(x.dni && here.dni && x.dni !== here.dni),
