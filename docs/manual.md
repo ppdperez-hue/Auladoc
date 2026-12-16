@@ -169,3 +169,11 @@ El libro conserva actividades, horas, recursos y modalidad. Si había una unidad
 Una materia cerrada conserva sus registros. Si una copia parcial cambia una cursada archivada, la operación se detiene completa. Para corregir el histórico, reabrí esa cursada, revisá el motivo y repetí la operación. Ante un feriado o receso que afecte una clase de una materia cerrada, elegí solo las materias abiertas que correspondan. La restauración completa confirmada sí reemplaza la base, incluidos los ciclos cerrados.
 
 Descargá una copia completa y el informe de cierre. En la institución abrí **Ciclos lectivos**, seleccioná año de inicio y materias, explicá el motivo y confirmá. La app toma una copia local previa. Para reabrir, repetí el flujo con la opción de reapertura. También hay un archivo individual por materia. **Nueva cursada** reutiliza configuración, evaluaciones, unidades, enlaces y, si lo elegís, horarios. Revisá fechas y vigencias. Las unidades empiezan pendientes, sin arrastrar alumnos, notas, listas ni comunicaciones.
+
+## Antes de descargar o abrir un archivo
+
+**Backup** genera una copia completa legible. El aviso de JSON sin cifrar permite cancelar la descarga. Para guardar una copia completa con contraseña, usá **Respaldos locales → Descargar con contraseña**. Guardá la contraseña por separado. El archivo protegido no cifra lo que ya está en el navegador. Las copias parciales y los archivos para planillas siguen siendo legibles.
+
+Si el respaldo figura como incompleto, conservá el archivo y buscá otra copia verificada. Si se informa contraseña incorrecta o archivo alterado, revisá la contraseña y el origen de la copia. No elimines la base actual. Comprobá cualquier restauración completa en un perfil separado y vacío.
+
+Para importar, elegí CSV de texto o un XLSX estándar de hasta 5 MB. Si el libro es muy complejo o supera los límites, guardá una copia de la hoja necesaria en XLSX o CSV. Cambiar la extensión no convierte el archivo. Los límites internos son 1.024 entradas y 50 MiB declarados para el conjunto de archivos del XLSX.

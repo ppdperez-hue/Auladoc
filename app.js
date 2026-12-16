@@ -192,7 +192,16 @@ function dispatchQuickAction(action) {
   else if (action === 'attendance') attendanceView('take');
   else if (action === 'topics') topicsView('new');
 }
-function download(name, text) {
+function download(name, text, { encrypted = false } = {}) {
+  if (
+    name.toLowerCase().endsWith('.json') &&
+    !encrypted &&
+    !confirm(
+      'Este JSON se descarga sin cifrar. Quien tenga el archivo podrá leerlo. Para proteger una copia completa, usá Respaldos locales → Descargar con contraseña. ¿Descargar sin cifrar?',
+    )
+  )
+    return;
+
   const blob = new Blob([text], {
       type: name.endsWith('.csv')
         ? 'text/csv;charset=utf-8'

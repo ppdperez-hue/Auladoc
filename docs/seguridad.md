@@ -52,3 +52,7 @@ Se revisaron [seguridad de SheetJS](https://docs.sheetjs.com/docs/miscellany/sec
 El informe RC1 recuperado identificaba Classi, Cuaderno FP, Gibbon y Cuaderno del Profesor como antecedentes funcionales de gestión, planificación, seguimiento y documentación. Se recuperaron las necesidades y se implementaron con las estructuras de AulaDoc. [Gibbon](https://gibbonedu.org/download/) mantiene una distribución completa de gestión escolar. Su alcance y despliegue son mayores que los requeridos para esta herramienta local. El informe anterior no identifica inequívocamente versión y licencia de todos los otros proyectos. No se incorporó código de esas aplicaciones. Para reutilizarlo en el futuro se deberá fijar repositorio y versión, licencia compatible, historial de mantenimiento, avisos de seguridad y prueba aislada. No se certificó la calidad integral de esos proyectos.
 
 No se contrató infraestructura. Los escenarios de costos y acceso externo están en [Sincronización e integraciones](sync-design.md).
+
+## Actualización del 16/12/2026
+
+[Hallazgos S01 a S05, límites del análisis y pasos de mantenimiento](revision-seguridad.md) · [Inventario de componentes](componentes.cdx.json). Las verificaciones de formato y de integridad local no equivalen a una auditoría de seguridad integral.

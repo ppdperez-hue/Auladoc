@@ -34,9 +34,13 @@ const bytes64 = (bytes) => {
 };
 const from64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 async function backupKey(pass, salt) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, [
-    'deriveKey',
-  ]);
+  const base = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(pass),
+    'PBKDF2',
+    false,
+    ['deriveKey'],
+  );
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 },
     base,
@@ -63,11 +67,11 @@ async function sealBackup(raw, pass) {
   });
 }
 async function unsealBackup(p, pass) {
-  required(p.app === 'AulaDoc-encrypted' && p.version === 1, 'Copia cifrada incompatible');
+  const { salt, iv } = verifyEnvelope(p);
   try {
     const data = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: from64(p.iv) },
-      await backupKey(pass, from64(p.salt)),
+      { name: 'AES-GCM', iv },
+      await backupKey(pass, salt),
       from64(p.data),
     );
     return new TextDecoder().decode(data);
@@ -85,7 +89,7 @@ function passwordDialog(raw) {
       if (opening) return proposeRestore(decodeBackup(await unsealBackup(raw, pass)));
       required(pass === f.get('verify'), 'Las contraseñas deben coincidir');
       const file = await sealBackup(backup(), pass);
-      download('AulaDoc-protegido-' + today() + '.json', file);
+      download('AulaDoc-protegido-' + today() + '.json', file, { encrypted: true });
       closeDialog();
     },
   );
@@ -139,7 +143,10 @@ async function chooseBackup(e) {
     const raw = await file.text(),
       p = JSON.parse(raw);
     if (p?.app === 'AulaDoc-scope') return restoreScope(p);
-    if (p?.app === 'AulaDoc-encrypted') return passwordDialog(p);
+    if (p?.app === 'AulaDoc-encrypted') {
+      verifyEnvelope(p);
+      return passwordDialog(p);
+    }
     proposeRestore(decodeBackup(raw));
   } catch (e) {
     toast('No se restauró. ' + e.message);
@@ -152,7 +159,10 @@ async function undoLocal() {
 }
 // Abre la base experimental únicamente si existe. No la borra ni escribe en ella.
 async function legacyArchives() {
-  if (indexedDB.databases && !(await indexedDB.databases()).some((x) => x.name === 'AulaDocArchive'))
+  if (
+    indexedDB.databases &&
+    !(await indexedDB.databases()).some((x) => x.name === 'AulaDocArchive')
+  )
     return [];
   return new Promise((resolve) => {
     const req = indexedDB.open('AulaDocArchive');
@@ -209,7 +219,8 @@ async function archiveView(tab = 'backups') {
         'Las copias locales se pierden al borrar los datos del navegador. Descargá también una copia externa.',
       trash:
         'Las eliminaciones de alumnos, notas, listas y comunicaciones individuales quedan protegidas del límite de 100 grupos ordinarios en este navegador. Recuperar incluye los registros asociados y comprueba conflictos. Descargá también copias antes de eliminar.',
-      history: 'Últimos 1.000 cambios. Los símbolos +, ~ y − indican altas, modificaciones y bajas.',
+      history:
+        'Últimos 1.000 cambios. Los símbolos +, ~ y − indican altas, modificaciones y bajas.',
     };
     setView(
       btn('← Inicio', 'home') +

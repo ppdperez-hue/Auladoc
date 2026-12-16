@@ -53,9 +53,13 @@ function reportSheets(d, subs, kinds) {
     out[n].push(...rows);
   };
   const dates = [
-      ...new Set(d.attendance.filter((x) => subs.some((s) => s.id === x.subjectId)).map((x) => x.date)),
+      ...new Set(
+        d.attendance.filter((x) => subs.some((s) => s.id === x.subjectId)).map((x) => x.date),
+      ),
     ].sort(),
-    ev = [...new Set(d.grades.filter((x) => subs.some((s) => s.id === x.subjectId)).map((x) => x.eval))];
+    ev = [
+      ...new Set(d.grades.filter((x) => subs.some((s) => s.id === x.subjectId)).map((x) => x.eval)),
+    ];
   for (const sub of subs) {
     const inst = d.institutions.find((i) => i.id === sub.institutionId),
       b = [inst?.name || '', sub.name, sub.id],
@@ -229,7 +233,9 @@ function reportSheets(d, subs, kinds) {
               : summary.people.get(x.id).pct < sub.minAttendance
                 ? 'Debajo del mínimo'
                 : 'Alcanza mínimo registrado',
-            summary.people.get(x.id).average == null ? '' : rounded(summary.people.get(x.id).average),
+            summary.people.get(x.id).average == null
+              ? ''
+              : rounded(summary.people.get(x.id).average),
             summary.people.get(x.id).status,
             x.condition || '',
             summary.people.get(x.id).planned,
@@ -508,7 +514,16 @@ function importColumn(i) {
 }
 function importFields(k) {
   return k === 'students'
-    ? ['Apellido y nombre', 'Legajo', 'Apellido', 'Nombre', 'DNI', 'Correo', 'Teléfono', 'Observaciones']
+    ? [
+        'Apellido y nombre',
+        'Legajo',
+        'Apellido',
+        'Nombre',
+        'DNI',
+        'Correo',
+        'Teléfono',
+        'Observaciones',
+      ]
     : tableHeaders[k];
 }
 function guessHeader(k, rows) {
@@ -593,7 +608,11 @@ function matrixAttendanceRows(h, rows, id, cols, year, codes, headerRow = 1) {
         ? []
         : [
             Object.assign([matrixAttendanceDate(h[j], year), String(r[id] ?? '').trim(), state], {
-              sourceCells: [importColumn(j) + headerRow, importColumn(id) + row, importColumn(j) + row],
+              sourceCells: [
+                importColumn(j) + headerRow,
+                importColumn(id) + row,
+                importColumn(j) + row,
+              ],
             }),
           ];
     }),
@@ -876,7 +895,9 @@ function tableImport(k) {
         const mapped = rows
           .slice(offset + 1)
           .map((r, i) => Object.assign(r.slice(), { sourceRow: offset + i + 2 }))
-          .filter((r) => r.some((v) => String(v).trim()) && (sidCol < 0 || String(r[sidCol]) === sid))
+          .filter(
+            (r) => r.some((v) => String(v).trim()) && (sidCol < 0 || String(r[sidCol]) === sid),
+          )
           .map((r) =>
             Object.assign(
               ix.map((i) => (i < 0 ? '' : String(r[i] ?? '').trim())),
@@ -932,10 +953,10 @@ function tableImport(k) {
     async () => {
       try {
         const f = $('#tableFile').files[0];
-        if (!f || f.size > 5000000) throw Error('Archivo inválido o mayor a 5 MB');
         if (!window.XLSX) throw Error('Biblioteca Excel no disponible');
-        w = XLSX.read(await f.arrayBuffer(), {
-          type: 'array',
+        const input = await readSpreadsheet(f);
+        w = XLSX.read(input, {
+          type: typeof input === 'string' ? 'string' : 'array',
           cellDates: false,
           cellNF: true,
           dateNF: 'yyyy-mm-dd',
@@ -1127,7 +1148,8 @@ function tablePreview(k, sid, rows, update = false) {
       rows
         .slice(0, 10)
         .map(
-          (r) => '<tr>' + r.map((v) => '<td style="padding:5px">' + esc(v) + '</td>').join('') + '</tr>',
+          (r) =>
+            '<tr>' + r.map((v) => '<td style="padding:5px">' + esc(v) + '</td>').join('') + '</tr>',
         )
         .join('') +
       '</table></div><div id="rowEditor"></div>' +
