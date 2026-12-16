@@ -168,8 +168,13 @@ function gridViewport(form) {
       const free = box.clientWidth - roster;
       const minimum = table.classList.contains('grid-dates') ? 112 : 162;
       const visible = Math.max(1, Math.min(count, Math.floor(free / minimum)));
+      // Si aparece una barra vertical, mantener al menos un campo completo a la vista.
+      const column = Math.max(112, free / visible);
       corner.style.width = roster + 'px';
-      table.style.width = roster + Math.max(minimum, free / visible) * count + 'px';
+      table.style.width = roster + column * count + 'px';
+      box.style.scrollPaddingLeft = roster + 'px';
+      box.style.scrollPaddingTop = Math.ceil(corner.getBoundingClientRect().height) + 'px';
+      reveal(document.activeElement);
     }
     refresh();
   }
@@ -188,17 +193,25 @@ function gridViewport(form) {
   prev.onclick = () => move(true);
   next.onclick = () => move(false);
   box.onscroll = refresh;
-  box.addEventListener('focusin', (event) => {
-    const cell = event.target.closest('td');
-    if (!cell) return;
+  function reveal(field) {
+    if (!field || !box.contains(field) || !field.closest('td')) return;
     const { first, right } = columns();
-    const r = cell.getBoundingClientRect();
+    const r = field.getBoundingClientRect();
     const top = box.querySelector('thead th').getBoundingClientRect().bottom;
     const bottom = box.getBoundingClientRect().top + box.clientHeight;
-    if (r.left < first) box.scrollLeft += r.left - first;
-    else if (r.right > right) box.scrollLeft += r.right - right;
-    if (r.top < top) box.scrollTop += r.top - top;
-    else if (r.bottom > bottom) box.scrollTop += r.bottom - bottom;
+    const horizontal = Math.min(5, Math.max(0, (right - first - r.width) / 2));
+    if (r.left < first + horizontal) box.scrollLeft += Math.floor(r.left - first - horizontal);
+    else if (r.right > right - horizontal)
+      box.scrollLeft += Math.ceil(r.right - right + horizontal);
+    if (r.top < top) box.scrollTop += Math.floor(r.top - top);
+    else if (r.bottom > bottom) box.scrollTop += Math.ceil(r.bottom - bottom);
+  }
+  box.addEventListener('focusin', ({ target }) => {
+    reveal(target);
+    // Algunos navegadores completan el desplazamiento nativo después de focusin y select().
+    requestAnimationFrame(() => {
+      if (document.activeElement === target) reveal(target);
+    });
   });
   let width;
   const observer = new ResizeObserver(() => {

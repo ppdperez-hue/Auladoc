@@ -1,5 +1,5 @@
 "use strict";
-const VERSION = '6a82cce79ee9d7381f99';
+const VERSION = 'c82f80fa165c76000029';
 const CORE = ['./rescate.html','./rescate.js','./index.html','./app.css','./app.js','./academic.js','./teaching.js','./recovery.js','./metrics.js','./agenda.js','./exchange.js','./selective.js','./school.js','./trajectory.js','./assessment.js','./reschedule.js','./workload.js','./indicators.js','./dashboard.js','./grid.js','./cycles.js','./preview.js','./campuses.js','./sittings.js','./module-json.js','./interface.js','./storage.js','./pwa.js','./manifest.webmanifest','./icons/app.svg','./icons/app-192.png','./icons/app-512.png','./vendor/xlsx.full.min.js'];
 const scope = self.registration.scope;
 const prefix = 'auladoc-070:' + scope + ':',

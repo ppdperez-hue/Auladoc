@@ -7,6 +7,7 @@ import { laboratory, fail } from './model.mjs';
 const random = () => randomBytes(32).toString('hex');
 export async function startPilot() {
   const db = laboratory(),
+    queues = new Map(),
     sessions = new Map(),
     tokens = new Map();
   function invite(actor) {
@@ -37,7 +38,10 @@ export async function startPilot() {
     }
     try {
       if (req.headers.host !== new URL(url).host) fail();
-      if (req.method === 'GET' && ['/', '/outbox.js', '/client.js', '/app.css'].includes(req.url)) {
+      if (
+        req.method === 'GET' &&
+        ['/', '/outbox.js', '/journal.js', '/client.js', '/app.css'].includes(req.url)
+      ) {
         const path =
           req.url === '/' ? 'index.html' : req.url === '/app.css' ? '../app.css' : req.url.slice(1);
         const bytes = await readFile(new URL(path, import.meta.url));
@@ -73,7 +77,10 @@ export async function startPilot() {
         tokens.delete(data.code);
         const key = random();
         sessions.set(key, { actor, until: Date.now() + 30 * 60 * 1000 });
-        return json({ key });
+        // Identidad opaca y clave distintas por docente y ejecución del laboratorio.
+        if (db.view(actor).role === 'Docente' && !queues.has(actor))
+          queues.set(actor, { scope: random(), seal: random() });
+        return json({ key, journal: queues.get(actor) });
       }
       const key = req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
       const actor = valid(sessions, key);
@@ -89,7 +96,9 @@ export async function startPilot() {
       json({ error: 'Revisá la operación o volvé a iniciar sesión.' });
     }
   });
-  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve, reject) =>
+    server.once('error', reject).listen(0, '127.0.0.1', resolve),
+  );
   const url = 'http://127.0.0.1:' + server.address().port;
   return {
     url,
@@ -98,6 +107,9 @@ export async function startPilot() {
     close: () => {
       server.close();
       server.closeAllConnections();
+      queues.clear();
+      sessions.clear();
+      tokens.clear();
       db.close();
     },
   };
@@ -106,7 +118,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const demo = await startPilot();
   console.log('AulaDoc · simulación local con datos ficticios · ' + demo.url);
   console.log(
-    'Códigos de un uso por 15 minutos. Para probar dos dispositivos hay dos códigos de docente.',
+    'Códigos de un uso por 15 minutos. Hay tres códigos de docente para comparar y reabrir.',
   );
-  for (const role of [...demo.accounts, 'Docente']) console.log(role, '·', demo.invite(role));
+  for (const role of [...demo.accounts, 'Docente', 'Docente'])
+    console.log(role, '·', demo.invite(role));
 }

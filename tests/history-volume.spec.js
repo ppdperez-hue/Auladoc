@@ -1,16 +1,4 @@
-import {
-  test,
-  expect,
-  fixture,
-  enter,
-  open,
-  field,
-  data,
-  act,
-  download,
-  upload,
-  submit,
-} from './base.js';
+import { test, expect, fixture, open, field, data, act, download, upload, submit } from './base.js';
 import { readFile } from 'node:fs/promises';
 function years() {
   const d = fixture(),
@@ -46,12 +34,26 @@ function years() {
   }
   return d;
 }
+// En la primera apertura se crea el índice de cinco años en una sola transacción.
+// Este presupuesto solo se aplica a la migración inicial de la base grande.
+async function migrateYears(p) {
+  const d = years();
+  const start = performance.now();
+  await open(p, d, 'auladoc_v061', './', 15000);
+  const duration = Math.round(performance.now() - start);
+  test
+    .info()
+    .annotations.push({ type: 'Apertura con migración (ms)', description: String(duration) });
+  console.log('Apertura y migración de 5 ciclos en ' + duration + ' ms');
+  const imported = await data(p);
+  expect(imported.students).toEqual(d.students);
+  expect(imported.attendance).toEqual(d.attendance);
+}
 test('cinco ciclos y 60.000 marcas sobreviven a un respaldo y recuperación completos', async ({
   page: p,
 }) => {
   test.setTimeout(90000);
-  const d = years();
-  await open(p, d);
+  await migrateYears(p);
   const start = await data(p);
   const file = await download(p, () => p.locator('#btnBackup').click());
   const raw = await readFile(await file.path());
@@ -82,7 +84,9 @@ test('una lectura por vista y un borrador no pisan cambios de otra revisión', a
   page: p,
 }) => {
   test.setTimeout(60000);
-  await enter(p, years());
+  await migrateYears(p);
+  await act(p, 'openInstitution:i');
+  await act(p, 'openSubject:s');
   const counts = await p.evaluate(() => {
     const origin = localStore.copy;
     const result = [];

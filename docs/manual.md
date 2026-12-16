@@ -81,6 +81,7 @@ En **Materia → Reglas → Cálculo de asistencia y faltas** podés mantener **
 
 Configurá primero la escala. El máximo queda protegido una vez cargadas notas. En **Configurar evaluaciones** definí nombre, tipo, peso, obligatoriedad, si es trabajo práctico, relación con la evaluación original y criterios de rúbrica. Se admiten evaluaciones personalizadas.
 
+- Al girar el celular, la grilla vuelve a mostrar el campo en el que estabas escribiendo. Usá las flechas de la grilla para moverte por columnas. En PC podés usar **Alt + flechas**. Guardá los cambios antes de salir.
 - **Guardar y seguir cargando** conserva el flujo. **Guardar y volver** sale de la carga. Para corregir una nota, usá la ficha o la grilla.
 - **Resultado sin nota** registra situaciones como ausente, pendiente o un nivel cualitativo. El cero numérico es una calificación real. La rúbrica permite introducir valores por criterio y revisar la nota antes de guardar.
 - El promedio ponderado usa los pesos de evaluaciones con nota y peso positivo. Un recuperatorio se agrupa con su original según la regla elegida. Se usa la mejor nota o la última recuperación con nota según el orden configurado. El promedio simple de la planilla incluye las notas numéricas registradas. Comparalos teniendo en cuenta esa diferencia. Las alertas de nota baja usan la nota efectiva del grupo. La ficha mantiene cada intento y su valor original.

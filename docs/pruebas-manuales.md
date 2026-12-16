@@ -2,6 +2,15 @@
 
 El objetivo es decidir si la candidata puede pasar a una prueba con información autorizada. Usá solo datos inventados. Hacé una copia de tu versión de uso habitual antes de cualquier cambio de versión. Esta prueba no requiere tocarla.
 
+## Controles nuevos de esta revisión
+
+Usá una institución ficticia separada de la escuela del recorrido guiado. No hace falta repetir los controles que ya hiciste en el mismo dispositivo si dejaste asentado el resultado.
+
+1. En **Sedes y aulas**, vinculá una sede a una cursada abierta y a otra que luego cierres. Renombrá la sede. La abierta debe mostrar el nombre nuevo y la cerrada conservar el anterior.
+2. En la ficha docente, registrá un examen con cero y otro como ausente. Comprobá que se diferencien y que el promedio de la cursada no cambie. Corregí con motivo y revisá el historial.
+3. En la grilla de notas, escribí un valor en la última columna, girá el teléfono y volvé a la posición anterior. La celda debe seguir visible, con el valor intacto. Guardá y volvé a abrir.
+4. En una cursada cerrada de prueba intentá restaurar solo la materia o marcar un feriado que la afecte. El registro histórico debe quedar intacto. Evitá la restauración completa en esta prueba.
+
 ## Registro de uso físico
 
 **15/12/2026 · Resultado parcial satisfactorio.** La persona que realizó las pruebas informó que las comprobaciones físicas efectuadas hasta ese momento funcionaron bien. El informe llegó después de entregar la RC2 de referencia f83efba. El dispositivo, la edición utilizada y los pasos concretos quedaron sin detallar. Se conserva la evidencia global y quedan abiertos los controles específicos sin identificar. Los cambios posteriores se verifican por separado.

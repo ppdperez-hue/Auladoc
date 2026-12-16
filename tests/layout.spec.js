@@ -104,6 +104,11 @@ test('mover columnas con botones o teclado mantiene el foco visible y conserva l
   }
   await p.setViewportSize({ width: 900, height: 440 });
   await expect(p.locator('#gridMove')).toBeHidden();
+  await cells.last().focus();
+  await p.setViewportSize({ width: 320, height: 780 });
+  await expect(p.locator('#gridMove')).toBeVisible();
+  await expect(cells.last()).toBeFocused();
+  await expect.poll(() => visible(cells.last())).toBe(true);
   await expect(cells.first()).toHaveValue('7');
   await p.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect.poll(async () => (await data(p)).grades.length).toBe(2);
@@ -185,7 +190,8 @@ test('vistas y formularios mantienen el ancho disponible para leer y guardar', a
         if (document.querySelector('#modalForm')) closeDialog();
         openSubjectById('s');
         await show();
-        const root = document.querySelector('[role="dialog"]') || document.querySelector('#appView');
+        const root =
+          document.querySelector('[role="dialog"]') || document.querySelector('#appView');
         if (
           !root.innerText.trim() ||
           root.scrollWidth > root.clientWidth + 1 ||

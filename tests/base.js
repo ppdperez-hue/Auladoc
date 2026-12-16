@@ -61,7 +61,13 @@ export function fixture() {
     workSlots: [],
   };
 }
-export async function open(page, d = fixture(), key = 'auladoc_v061', url = './') {
+export async function open(
+  page,
+  d = fixture(),
+  key = 'auladoc_v061',
+  url = './',
+  readyTimeout = 5000,
+) {
   if (d)
     await page.addInitScript(
       ([k, v]) => {
@@ -70,7 +76,9 @@ export async function open(page, d = fixture(), key = 'auladoc_v061', url = './'
       [key, d],
     );
   await page.goto(url);
-  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', 'true', {
+    timeout: readyTimeout,
+  });
 }
 export async function act(p, id) {
   const controls = p.locator('[data-action="' + id + '"]:visible');
@@ -85,7 +93,9 @@ export async function act(p, id) {
 }
 export async function idle(p) {
   await expect
-    .poll(() => p.evaluate(() => !localStore.pending() && !document.querySelector('form[data-busy]')))
+    .poll(() =>
+      p.evaluate(() => !localStore.pending() && !document.querySelector('form[data-busy]')),
+    )
     .toBe(true);
 }
 export async function enter(p, d, url) {
@@ -104,7 +114,9 @@ export async function download(p, fn) {
   return dl;
 }
 export async function upload(p, name, buffer, type = 'application/json') {
-  await p.locator('#restoreFile').setInputFiles({ name, mimeType: type, buffer: Buffer.from(buffer) });
+  await p
+    .locator('#restoreFile')
+    .setInputFiles({ name, mimeType: type, buffer: Buffer.from(buffer) });
 }
 
 // WebKit bloquea la navegación antes de consultar el worker si se activa setOffline.

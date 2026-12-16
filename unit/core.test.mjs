@@ -7,7 +7,8 @@ import { Outbox } from '../pilot/outbox.js';
 import { startPilot } from '../pilot/server.mjs';
 
 const core = vm.createContext({});
-for (const name of ['metrics', 'workload']) vm.runInContext(readFileSync(name + '.js', 'utf8'), core);
+for (const name of ['metrics', 'workload'])
+  vm.runInContext(readFileSync(name + '.js', 'utf8'), core);
 const tests = [
   { name: 'Parcial', required: true, weight: 70 },
   { name: 'Recuperatorio', parent: 'Parcial' },
@@ -157,4 +158,40 @@ test('el margen admite solo ausencias completas compatibles con la asistencia m�
           assert.equal(core.absenceBudget(planned, n, credit, minimum).remaining, expected);
         }
     }
+});
+
+test('la clave de pendientes pertenece al docente y a una ejecución del laboratorio', async () => {
+  const one = await startPilot(),
+    two = await startPilot();
+  try {
+    const auth = async (pilot, user) => {
+      const response = await fetch(pilot.url + '/login', {
+        method: 'POST',
+        headers: { origin: pilot.url, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: pilot.invite(user) }),
+      });
+      assert.equal(response.status, 200);
+      return response.json();
+    };
+    const a = await auth(one, 'Docente'),
+      b = await auth(one, 'Docente');
+    assert.notEqual(a.key, b.key);
+    assert.match(a.journal.scope, /^[0-9a-f]{64}$/);
+    assert.match(a.journal.seal, /^[0-9a-f]{64}$/);
+    assert.notEqual(a.journal.seal, a.key);
+    assert.deepEqual(a.journal, b.journal);
+    for (const c of [
+      await auth(one, 'Otro docente'),
+      await auth(one, 'Docente Sur'),
+      await auth(two, 'Docente'),
+    ]) {
+      assert.notEqual(a.journal.scope, c.journal.scope);
+      assert.notEqual(a.journal.seal, c.journal.seal);
+    }
+    for (const user of ['Directivo', 'Estudiante A', 'Bedelía', 'Administrador', 'Secretaría'])
+      assert.equal((await auth(one, user)).journal, undefined);
+  } finally {
+    one.close();
+    two.close();
+  }
 });

@@ -3,6 +3,12 @@ export class Outbox {
   #items = new Map();
   #busy = false;
   #conflicts = new Map();
+  constructor(items = []) {
+    for (const { op, id, base, value, conflict } of items) {
+      this.#items.set(id, { op, id, base, value });
+      if (conflict) this.#conflicts.set(id, { version: conflict.version, nota: conflict.nota });
+    }
+  }
   list() {
     return Array.from(this.#items.values(), (x) => ({ ...x, conflict: this.#conflicts.get(x.id) }));
   }
@@ -18,8 +24,10 @@ export class Outbox {
         if (this.#conflicts.has(id)) continue;
         const result = await send({ ...op });
         if (result.ok) this.#items.delete(id);
-        else if (result.conflict) this.#conflicts.set(id, result.conflict);
-        else throw Error('Sin confirmación');
+        else if (result.conflict) {
+          const { version, nota } = result.conflict;
+          this.#conflicts.set(id, { version, nota });
+        } else throw Error('Sin confirmación');
       }
     } finally {
       this.#busy = false;

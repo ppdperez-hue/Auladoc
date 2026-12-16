@@ -61,9 +61,16 @@ Esta clasificación de ingeniería combina lectura de código, ejecución de rec
 | [d1d8daa](https://github.com/ppdperez-hue/Auladoc/commit/d1d8daae7f4374cc59dc751b29c508a8a6c87feb) · Seguimiento y datos | [348 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49556420836). |
 | [f83efba](https://github.com/ppdperez-hue/Auladoc/commit/f83efbae65980e4aae9059e8c54204505f17b661) · Horarios y archivos | [372 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49558465764). |
 | [84bd18f](https://github.com/ppdperez-hue/Auladoc/commit/84bd18f5c3b1e7d5b5cbeef9c740ff243b4c8b8f) · Cierre y restauración | [388 pruebas de navegador y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49690598774). |
-| Sedes, mesas, JSON e históricos | 109 escenarios configurados en 4 perfiles, más 11 unitarias. [Ejecuciones verificables de la rama](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
+| [ad9a5e5](https://github.com/ppdperez-hue/Auladoc/commit/ad9a5e56211f38d721307aff11b509628a742acf) · Sedes, mesas, JSON e históricos | [435 de 436 en navegadores y 11 unitarias aprobadas](https://github.com/ppdperez-hue/Auladoc/actions/runs/49692429746). Falló el control del foco al retroceder en Firefox. |
+| Foco de grilla y pendientes cifrados del simulador | 113 escenarios configurados en cuatro perfiles más 12 unitarias. [Ejecuciones verificables de la rama](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070). |
 
 Las cifras de distintas revisiones son acumulativas en cobertura y no deben sumarse. Los perfiles son Chromium, Firefox, WebKit y Chromium táctil de 360 × 800. Se usó configuración regional española de Argentina y zona horaria de Mendoza. Ver [configuración](../playwright.config.js), [workflow](../.github/workflows/test.yml) y [controles estáticos](../scripts/check.mjs). El workflow usa Node 22, contenedor Playwright fijado, instalación a partir del lock y cero reintentos.
+
+### Pruebas complementarias del 15/12
+
+- En la prueba local de cinco ciclos, dos inicios de Firefox excedieron los cinco segundos destinados a esperar la migración. La captura mostraba la pantalla de inicio. Se reservan hasta 15 segundos solo para esa primera carga de gran volumen. Se comparan además las 1.000 matrículas y 60.000 marcas con el original. En cuatro repeticiones los tiempos medidos desde la preparación del navegador hasta la apertura fueron de 2.486 a 8.061 ms. La espera normal sigue en cinco segundos.
+- El fallo de foco de Firefox fue intermitente. En una prueba adicional se reprodujo una pérdida de visibilidad al pasar de 900 a 320 px en los tres motores. Se reposiciona la celda al cambiar el ancho y al completar el desplazamiento del navegador. La prueba conserva la nota del borrador y revisa ambos cambios de orientación.
+- En el simulador aislado se prueba la reanudación de cambios cifrados, la separación entre docentes, la respuesta perdida, la retirada de nota, los conflictos simultáneos y el rechazo de un lote alterado. El simulador sigue excluido de la PWA.
 
 ### Revisión visual del 15/12
 

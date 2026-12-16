@@ -10,8 +10,17 @@ El directorio [pilot](../pilot/) implementa un servicio de prueba con SQLite en 
 
 1. En la carpeta raíz, con Node 22 actualizado que incluya `node:sqlite` o Node 24, ejecutá `node pilot/server.mjs`. En Node 22 puede aparecer el aviso de SQLite experimental. Copiá la dirección de la consola en una pestaña. Será distinta a la de la PWA.
 2. Ingresá el código temporal de Docente. Abrí otra pestaña y utilizá el segundo código del mismo docente. Cada código admite un ingreso en 15 minutos. La sesión vive en memoria durante 30 minutos como máximo. Si recargás, necesitás un código nuevo.
-3. Modificá a 8 la primera nota en una pestaña. Sin refrescar la segunda, probá poner 9. Revisá el conflicto y elegí conservar la actual o confirmar tu reemplazo. El servidor vuelve a comprobar la revisión. Para probar la cola, desconectá la pestaña desde las herramientas del navegador y guardá una nota ficticia. Al volver a conectar hay un reintento. También podés usar **Actualizar**. El borrador se pierde si se cierra la pestaña.
-4. Cerrá sesión. Probá como Estudiante A y compará con Directivo. Cerrá el proceso con Ctrl+C. Los códigos y el conjunto de prueba pierden vigencia.
+3. Modificá a 8 la primera nota en una pestaña. Sin refrescar la segunda, probá poner 9. Revisá el conflicto y elegí conservar la actual o confirmar tu reemplazo. El servidor vuelve a comprobar la revisión. Para probar la cola, desconectá la pestaña desde las herramientas del navegador y guardá una nota ficticia. Al volver a conectar hay un reintento. También podés usar **Actualizar**. Esperá el aviso de que el pendiente se guardó antes de cerrar.
+4. Para probar el reingreso, desconectá la primera pestaña, registrá un cero y esperá a ver **Pendientes cifrados**. Cerrá esa pestaña. Volvé a conectarte, ingresá desde el mismo navegador con el tercer código de Docente y comprobá el cero o resolvé el conflicto que aparezca.
+5. Cerrá sesión. Probá como Estudiante A y compará con Directivo. Cerrá el proceso con Ctrl+C. Los códigos y el conjunto de prueba pierden vigencia.
+
+### Pendientes del simulador
+
+Antes de enviar una calificación o un retiro, el navegador guarda en IndexedDB el cambio con su identificador único y la versión de partida. **Actualizar**, la reconexión o un nuevo ingreso del mismo docente reintentan el envío. Si se pierde la respuesta, el servidor reconoce la operación y evita una segunda modificación. Ante un conflicto, **Conservar actual** mantiene la versión del servidor. **Aplicar mi cambio** pide confirmación y vuelve a cotejar esa versión. Con un cambio intermedio hay que decidir de nuevo.
+
+La base de práctica `AulaDocPiloto` guarda en `pendientes` el lote cifrado con AES-GCM, un vector aleatorio y una revisión. La revisión y el identificador opaco del docente se autentican junto con el contenido. Al escribir, una sola transacción contrasta la revisión leída con la existente. Si otra pestaña se adelantó, la pantalla pide actualizar. No se conserva un código de acceso o sesión en el disco. La clave se entrega a la sesión de ese docente y existe solo durante esa ejecución local. Al cambiar de rol, los pendientes previos se ocultan. Si el lote no puede verificarse, se frena el envío y se conserva para diagnóstico.
+
+Cuando se confirma todo el lote se borra su entrada. Al parar el proceso, cualquier lote sin enviar queda ilegible. Para retirar esos restos, borrá el almacenamiento **solo del origen local del piloto**. La base SQLite es efímera. Esta práctica no sirve como copia externa, no cifra el espacio docente de la aplicación y no ofrece recuperación entre equipos. La implementación está limitada a resultados ficticios de una evaluación por matrícula. Queda pendiente el resto de las entidades, la administración duradera de claves y el servicio institucional.
 
 ### Permisos comprobados en el entorno de práctica
 

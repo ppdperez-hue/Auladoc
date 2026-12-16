@@ -612,14 +612,14 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 458 | Identificadores estables | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 459 | Diseño PC y teléfono | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 460 | Reintento al reconectar | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
-| 461 | Cola de operaciones | P | Funciona en el piloto de una nota y cola en memoria. Falta la cola duradera por usuario y su integración con todas las entidades docentes. |
-| 462 | Idempotencia | P | Funciona en el piloto de una nota y cola en memoria. Falta la cola duradera por usuario y su integración con todas las entidades docentes. |
-| 463 | Conflictos | P | Funciona en el piloto de una nota y cola en memoria. Falta la cola duradera por usuario y su integración con todas las entidades docentes. |
-| 464 | Revisiones por registro | P | Funciona en el piloto de una nota y cola en memoria. Falta la cola duradera por usuario y su integración con todas las entidades docentes. |
+| 461 | Cola de operaciones | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
+| 462 | Idempotencia | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
+| 463 | Conflictos | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
+| 464 | Revisiones por registro | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
 | 465 | Resolución segura | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 466 | Evitar sobrescrituras | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
-| 467 | Propagar eliminaciones | P | Funciona en el piloto de una nota y cola en memoria. Falta la cola duradera por usuario y su integración con todas las entidades docentes. |
-| 468 | Estado visible | P | Funciona en el piloto de una nota y cola en memoria. Falta la cola duradera por usuario y su integración con todas las entidades docentes. |
+| 467 | Propagar eliminaciones | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
+| 468 | Estado visible | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
 | 469 | Copias remotas | B | Faltan responsable, proveedor autorizado, credenciales, retención remota y ensayo de recuperación externa. |
 | 470 | Recuperar dispositivo perdido | B | Faltan responsable, proveedor autorizado, credenciales, retención remota y ensayo de recuperación externa. |
 | 471 | Acceso por usuario | B | Servidor de ensayo con autorización probada. Falta un servidor institucional aprobado con identidades reales y políticas verificadas. |
