@@ -142,6 +142,14 @@ async function routeExtra(action, args, d) {
     unit = d.units.find((x) => x.id === id),
     msg = d.messages.find((x) => x.id === id);
   switch (action) {
+    case 'rollView':
+      reviewRoll(id, d);
+      break;
+    case 'rollHistory':
+      if (!d.subjects.some(s => s.id === id)) return true;
+      if (ctx.subjectId !== id) openSubjectById(id);
+      attendanceView('history');
+      break;
     case 'sittingAdd':
     case 'sittingEdit':
     case 'sittingCancel':

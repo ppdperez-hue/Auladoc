@@ -1675,3 +1675,37 @@ progress {
   height: auto;
   margin: auto;
 }
+
+/* Consulta de asistencia, con las marcas separadas de los controles de edición. */
+.roll-shortcut, .roll-links, .roll-summary, #rollStudents li {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.65rem;
+}
+.roll-shortcut, #rollStudents li { justify-content:space-between; }
+.roll-shortcut, #rollReview { font-size:1rem; overflow-wrap:anywhere; }
+.roll-shortcut { border-inline-start:5px solid var(--primary); margin-block:1rem; }
+.roll-date { font-size:1.2rem; font-weight:750; color:var(--primary); }
+.roll-links .btn, .roll-resume { margin:0; min-height:44px; white-space:normal; font-size:1rem; }
+.roll-resume { width:100%; }
+#rollTitle { margin:1rem 0 .25rem; font-size:1.35rem; }
+#rollReview p { margin:.35rem 0 .9rem; }
+.roll-summary { margin-bottom:1rem; color:var(--primary2); }
+.roll-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.7rem; }
+.roll-filters label { min-width:0; font-size:.93rem; }
+.roll-filters select, .roll-filters input { width:100%; min-height:44px; font-size:1rem; }
+#rollCount { color:var(--muted); font-size:.93rem; }
+#rollStudents { list-style:none; margin:0; padding:0; }
+#rollStudents li { padding-block:.8rem; border-top:1px solid var(--line); }
+#rollStudents li span { flex:1 1 8rem; }
+.roll-mark { padding:.3rem .65rem; border-radius:.55rem; color:#334155; background:#eef2f6; }
+[data-mark=P] .roll-mark { color:#166534; background:#dcfce7; }
+[data-mark=A] .roll-mark { color:#991b1b; background:#fee2e2; }
+[data-mark=J] .roll-mark { color:#1e40af; background:#dbeafe; }
+[data-mark=T] .roll-mark { color:#85400e; background:#fef3c7; }
+@media(max-width:570px) {
+  .roll-shortcut .roll-links { width:100%; }
+  .roll-links .btn { flex:1 1 auto; }
+}
+@media print { .roll-filters,.roll-links,.roll-shortcut {display:none} #rollStudents li {break-inside:avoid} }

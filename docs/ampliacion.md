@@ -762,7 +762,7 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 | A39.09 | Adaptar el escritorio modular al teléfono. | P | 398 | Por realizar |
 | A39.10 | Adaptar la interfaz contextual al teléfono. | P | 398 | Por realizar |
 | A39.11 | Revalidar el tablero académico vertical, sus fichas, columnas y Detalle. | F | 398 | pruebas automatizadas y antecedente Android, falta constancia del dispositivo y versión |
-| A39.12 | Comprobar asistencia en teléfono. | F | 398 | grilla y flujo ensayados en navegador |
+| A39.12 | Comprobar asistencia en teléfono. | F | 398 | uso general satisfactorio en celular, falta validar el acceso nuevo a la última lista |
 | A39.13 | Comprobar calificaciones en teléfono. | F | 398 | foco y borrador probados al cambiar tamaño |
 | A39.14 | Comprobar ficha en teléfono. | F | 398 | capturas con datos ficticios |
 | A39.15 | Comprobar libro de temas en teléfono. | F | 398 | pruebas en navegador |
@@ -928,7 +928,7 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 | A48.01 | Comprobar en PC. | F | 547 | constancia de equipo y pasos pendiente |
 | A48.02 | Comprobar en notebook. | F | 547 | constancia de equipo y pasos pendiente |
 | A48.03 | Comprobar en tablet. | F | 547 | falta prueba dedicada |
-| A48.04 | Comprobar en Android. | F | 547 | resultado general recibido, falta desglose por control |
+| A48.04 | Comprobar en Android. | F | 547 | reapertura informada en celular, resolución de la dificultad de navegación por verificar |
 | A48.05 | Comprobar otros equipos compatibles, incluido iPhone cuando esté disponible. | F | 547 | requiere dispositivo |
 | A48.06 | Pantallas pequeñas. | F | 547 | falta constancia física |
 | A48.07 | Equipos de prestaciones limitadas. | R | 432 | Ver estado en destino |

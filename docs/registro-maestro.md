@@ -5,6 +5,11 @@ Los números mantienen la correspondencia del plan de Pablo. Los nombres se abre
 [Informe y evidencias](informe.md) · [Manual](manual.md) · [Arquitectura](arquitectura.md) · [Pruebas físicas](pruebas-manuales.md) · [Piloto](sync-design.md)
 
 <!-- Inicio de ampliación -->
+## Seguimiento del 21/12/2026
+
+- **A39.12, A48.04, 130, 387 y 388**. Se recibió [devolución física en celular](pruebas-manuales.md#registro-de-uso-físico) sobre la dificultad para ubicar la asistencia al reabrir. Se incorporan [consulta directa e historial por fecha](manual.md#4-asistencia). Ver [regresión](../tests/attendance-review.spec.js) y [ensayo sin servidor](../tests/ensayo.spec.js). La validación física del acceso nuevo sigue abierta.
+- **453 a 473 y A10**. El trabajo de sincronización se mantiene en [dev-sync](https://github.com/ppdperez-hue/Auladoc/tree/dev-sync/sync) como desarrollo separado. Los ensayos de esa rama no cambian los estados de integración ni habilitan datos reales. Se mantiene el plan de seguridad y apariencia sin renumerar las entradas.
+
 ## Ampliación de diciembre de 2026
 
 [Registro complementario con identificadores individuales](ampliacion.md) · [Orden de trabajo](ampliacion.md#prioridades) · [Seguridad y riesgos](revision-seguridad.md) · [Pruebas nuevas](pruebas-ampliacion.md)

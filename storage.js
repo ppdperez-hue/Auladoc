@@ -318,6 +318,10 @@ function parseDB(raw) {
   d.version = 61;
   return d;
 }
+// La fecha de la clase puede ser anterior a la de una lista ya existente.
+function latestRoll(rows) {
+  return rows.reduce((last, r) => !last || r.date >= last.date ? r : last, null);
+}
 function changes(before, after) {
   const edits = [];
   for (const k of Object.keys(COLLECTIONS)) {
@@ -558,6 +562,13 @@ const localStore = (() => {
     const edits = before ? changes(before, data) : [];
     if (before && !options.replaceAll && !options.upgrade)
       protectArchives(before, edits, options.reopen);
+    // La referencia queda en la misma transacción que las marcas, fuera del JSON exportable.
+    if (before && !options.replaceAll && !options.upgrade) {
+      const changed = edits.filter(e => e.k === 'attendance' && e.next).map(e => e.next);
+      const recent = latestRoll(changed);
+      const id = recent?.id || current.lastRollId;
+      if (id && data.attendance.some(r => r.id === id)) row.lastRollId = id;
+    }
     const removed = edits.filter((x) => !x.next);
     const docRemoved = edits.some(
       (x) =>
@@ -734,7 +745,7 @@ const localStore = (() => {
       prune(b, 'manual-', 10, step);
     });
   }
-  return { init, query, copy, save, read, snapshot, info, pending, original: () => failedRaw };
+  return { init, query, copy, save, read, snapshot, info, pending, lastRollId: () => current?.lastRollId, original: () => failedRaw };
 })();
 function db() {
   return localStore.copy();

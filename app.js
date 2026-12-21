@@ -275,7 +275,7 @@ function moduleCard(icon, title, meta, action) {
 function home(d = db()) {
   resetContext();
   setView(
-    `<div class="hero homeHero"><div><p class="eyebrow">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Mi aula</h1><p>${d.institutions.length} ${d.institutions.length === 1 ? 'institución' : 'instituciones'} · ${d.subjects.length} ${d.subjects.length === 1 ? 'materia' : 'materias'} · ${d.tasks.filter((x) => !x.done).length} tareas pendientes</p></div>${btn('Ver tablero', 'dashboard')}</div><div class="agenda-gap">${btn('Calendario general', 'calendar')}${btn('Centro de alertas', 'allAlerts')}${btn('Mi horario semanal', 'weekly')}${btn('Exportar Excel general', 'fullExport:all')}${btn('Mis tareas', 'tasks')}${btn('Recuperar último cambio', 'undoLocal')}</div>${agendaHtml(d)}<div class="section-head"><h2>Instituciones</h2>${btn('+ Nueva institución', 'newInstitution')}</div>${d.institutions.length ? d.institutions.map((i) => `<div class="card item" style="border-left:6px solid ${stripe(i)}"><div class="grow"><b>${esc(i.name)}</b><div class="meta">${esc([i.level, i.place || 'Sin sede cargada'].filter(Boolean).join(' · '))}</div></div><div class="actions">${btn('Entrar', `openInstitution:${i.id}`)}${btn('Editar', `editInstitution:${i.id}`)}${btn('Eliminar', `deleteInstitution:${i.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('🏫', 'Sin instituciones', 'Creá tu primera institución para comenzar.', 'Crear institución', 'newInstitution')}</div>`}`,
+    `<div class="hero homeHero"><div><p class="eyebrow">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Mi aula</h1><p>${d.institutions.length} ${d.institutions.length === 1 ? 'institución' : 'instituciones'} · ${d.subjects.length} ${d.subjects.length === 1 ? 'materia' : 'materias'} · ${d.tasks.filter((x) => !x.done).length} tareas pendientes</p></div>${btn('Ver tablero', 'dashboard')}</div>${rollShortcut(d)}<div class="agenda-gap">${btn('Calendario general', 'calendar')}${btn('Centro de alertas', 'allAlerts')}${btn('Mi horario semanal', 'weekly')}${btn('Exportar Excel general', 'fullExport:all')}${btn('Mis tareas', 'tasks')}${btn('Recuperar último cambio', 'undoLocal')}</div>${agendaHtml(d)}<div class="section-head"><h2>Instituciones</h2>${btn('+ Nueva institución', 'newInstitution')}</div>${d.institutions.length ? d.institutions.map((i) => `<div class="card item" style="border-left:6px solid ${stripe(i)}"><div class="grow"><b>${esc(i.name)}</b><div class="meta">${esc([i.level, i.place || 'Sin sede cargada'].filter(Boolean).join(' · '))}</div></div><div class="actions">${btn('Entrar', `openInstitution:${i.id}`)}${btn('Editar', `editInstitution:${i.id}`)}${btn('Eliminar', `deleteInstitution:${i.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('🏫', 'Sin instituciones', 'Creá tu primera institución para comenzar.', 'Crear institución', 'newInstitution')}</div>`}`,
   );
 }
 function institutionView() {
@@ -494,7 +494,7 @@ function studentForm(existing = null) {
 function attendanceView(tab = 'take') {
   if (tab === 'take') prepareAttendanceDraft();
   setView(
-    `${btn('← Materia', 'backSubject')}<h2>Asistencia</h2>${exchangeBar('attendance')}${btn('Grilla editable', 'attendanceGrid')}${btn('Informe por fechas', 'attendanceReport')}<div class="tabs">${tabButton('Tomar lista', 'attendanceTake', tab === 'take')}${tabButton('Historial', 'attendanceHistory', tab === 'history')}${tabButton('Resumen y alertas', 'attendanceSummary', tab === 'summary')}</div>${tab === 'take' ? attendanceTakeHtml() : tab === 'history' ? attendanceHistoryHtml() : attendanceSummaryHtml()}`,
+    `${btn('← Materia', 'backSubject')}<h2>Asistencia</h2>${tab === 'take' ? rollShortcut(db(), ctx.subjectId) : ''}${exchangeBar('attendance')}${btn('Grilla editable', 'attendanceGrid')}${btn('Informe por fechas', 'attendanceReport')}<div class="tabs">${tabButton('Tomar lista', 'attendanceTake', tab === 'take')}${tabButton('Historial', 'attendanceHistory', tab === 'history')}${tabButton('Resumen y alertas', 'attendanceSummary', tab === 'summary')}</div>${tab === 'take' ? attendanceTakeHtml() : tab === 'history' ? attendanceHistoryHtml() : attendanceSummaryHtml()}`,
   );
 }
 function attendanceTakeHtml() {
@@ -521,7 +521,7 @@ function attendanceHistoryHtml() {
         ? rec
             .map((r) => {
               const vals = Object.values(r.attendance || {});
-              return `<div class="item"><div class="grow"><b>${formatDate(r.date)}</b><div class="meta">${vals.filter((x) => x === 'P').length} P · ${vals.filter((x) => x === 'A').length} A · ${vals.filter((x) => x === 'J').length} J · ${vals.filter((x) => x === 'T').length} T</div></div><div class="actions">${btn('Editar', `editAttendance:${r.id}`)}${btn('Eliminar', `deleteAttendance:${r.id}`, 'danger')}</div></div>`;
+              return `<div class="item"><div class="grow"><b>${formatDate(r.date)}</b><div class="meta">${vals.filter((x) => x === 'P').length} P · ${vals.filter((x) => x === 'A').length} A · ${vals.filter((x) => x === 'J').length} J · ${vals.filter((x) => x === 'T').length} T</div></div><div class="actions">${btn('Ver lista', 'rollView:' + r.id, 'primary')}${btn('Editar', `editAttendance:${r.id}`)}${btn('Eliminar', `deleteAttendance:${r.id}`, 'danger')}</div></div>`;
             })
             .join('')
         : `${emptyState('✓', 'Sin asistencias', 'Todavía no registraste asistencia en esta materia.', 'Tomar lista', 'attendanceTake')}`
@@ -835,9 +835,11 @@ async function handleClick(e) {
   }
   if (action === 'saveAttendance') return saveAttendance();
   if (action === 'editAttendance') {
-    const r = d.attendance.find((x) => x.id === args[0]);
+    const r = d.attendance.find((x) => x.id === args[0] && x.subjectId === ctx.subjectId);
+    if (!r || subject(d)?.archived) return toast('Lista no disponible para edición');
     ctx.attendanceDraft = { ...r.attendance };
     ctx.attendanceDate = r.date;
+    ctx.draftFor = r.subjectId + '@' + r.date;
     ctx.editingAttendanceId = r.id;
     attendanceView('take');
   }

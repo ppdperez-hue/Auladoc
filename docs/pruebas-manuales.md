@@ -15,6 +15,10 @@ Usá una institución ficticia separada de la escuela del recorrido guiado. No h
 
 ## Registro de uso físico
 
+**21/12/2026 · Celular, devolución de uso.** Se informó buen funcionamiento general al cerrar y volver a abrir. Se pudo localizar la lista, con dificultad para encontrarla y consultar la situación de cada alumno. No se atribuyen a esa devolución el uso de TalkBack, una instalación independiente, una desconexión completa, otros equipos ni la aprobación del nuevo acceso.
+
+Control pendiente del cambio RC2. Con la clase ficticia del 31/03/2025 ya guardada, cerrar y reabrir. Tocar **Ver lista del 31/03/2025** en la guía o **Ver última lista** en Inicio. Si se siguió el ejemplo, Ana figura con tardanza y Bruno presente. Comprobar **Historial de asistencia**, elegir otra fecha con **Ver lista**, volver a abrir y comprobar **Retomar consulta**. Confirmar que para consultar no hizo falta editar.
+
 **15/12/2026 · Resultado parcial satisfactorio.** La persona que realizó las pruebas informó que las comprobaciones físicas efectuadas hasta ese momento funcionaron bien. El informe llegó después de entregar la RC2 de referencia f83efba. El dispositivo, la edición utilizada y los pasos concretos quedaron sin detallar. Se conserva la evidencia global y quedan abiertos los controles específicos sin identificar. Los cambios posteriores se verifican por separado.
 
 Para completar el registro alcanza con identificar el equipo, si se usó el sitio, la instalación o el HTML y los pasos ya comprobados. No hace falta repetir los recorridos que siguen iguales. No incluyas información personal ni respaldos reales.

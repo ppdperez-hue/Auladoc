@@ -89,6 +89,13 @@ test('guía RC2 con guardado real, recarga sin servidor y comparación de copia'
   await p.reload();
   await expect(p.locator('.homeHero')).toBeVisible();
   expect(await data(p)).toEqual(written);
+  await qa(p, 'review').click();
+  await expect(p.locator('#rollTitle')).toContainText('31/03/2025');
+  await expect(p.locator('#rollStudents [data-mark=T]')).toContainText('Ana');
+  await expect(p.locator('#rollStudents [data-mark=P]')).toContainText('Bruno');
+  await expect(p.locator('[data-action=saveAttendance]')).toHaveCount(0);
+  expect(await data(p)).toEqual(written);
+  await qa(p, 'home').click();
   if (browserName === 'webkit') {
     // El servidor sigue apagado. La guía no atribuye al navegador una señal de desconexión que no dio.
     await expect(panel).toContainText('Lista guardada sin conexión');

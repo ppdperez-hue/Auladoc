@@ -62,6 +62,16 @@ El informe individual destinado al estudiante omite las actas y los antecedentes
 
 ## 4. Asistencia
 
+**Volver a la lista después de cerrar AulaDoc**
+
+En Inicio tocá **Ver última lista**. El acceso indica escuela, materia y fecha. Si acabás de corregir una lista atrasada, se abre esa clase. Sin una referencia previa (por ejemplo, al restaurar una copia) se ofrece la fecha de clase más reciente. Si varias listas cambiaron juntas, se elige la de fecha más reciente entre las modificadas.
+
+La consulta muestra presente, ausente, tardanza, justificada o sin registro por alumno. Permite buscar por apellido o nombre y filtrar por estado. Las marcas se mantienen al consultar. Para modificarlas en una cursada abierta, elegí **Editar esta lista** y guardá la corrección.
+
+Para otra fecha, elegí **Historial de asistencia** de esa materia y **Ver lista**. Al volver a iniciar, **Retomar consulta** recuerda otra lista revisada mientras no haya cambiado la revisión de la base. El inicio evita exhibir nombres de alumnos. Si el navegador impide guardar preferencias, el historial sigue disponible.
+
+**Tomar lista**
+
 1. Abrí **Asistencia → Tomar lista**. Verificá fecha y padrón antes de marcar. La lista nueva propone presentes. Para una fecha atrasada, seleccioná el día. Si ya existe, se precargan sus estados. En Historial podés corregirla.
 2. Marcá P, A, J o T. Usá las acciones masivas si corresponde. Revisá los casos individuales antes de guardar. Una fecha futura o suspendida se bloquea. Fuera de los días habituales se pide confirmar la excepción.
 3. En **Grilla editable** corregí varias clases existentes. Los cambios continúan entre páginas y búsquedas hasta guardar. Cambiar de módulo sin guardar descarta el borrador. **Informe por fechas** permite elegir alumno y rango. Los cuatrimestres propuestos son orientativos. Ajustá las fechas a la institución.

@@ -203,6 +203,8 @@
         : `<div class="qa-head">Prueba RC2 · ${connection} ${button('home', 'Volver a la guía', 'ghost')}</div>`;
     } else {
       html = `<div class="qa-head"><span>Prueba guiada · Paso ${step} de 5</span><span>${connection}</span></div><progress max="5" value="${step}" aria-label="Paso actual"></progress>`;
+      if (homeView && seeded && d.attendance.some(r => r.subjectId === 'qs' && r.date === day))
+        html += buttons(button('review', 'Ver lista del 31/03/2025'));
       if (empty) {
         html += `<h2>Pasá lista sin internet</h2><p>Probá la instalación, guardá una tardanza y comprobá que siga ahí al volver a abrir AulaDoc.</p>
         <p class="qa-info"><b>Física I · Escuela de Prueba</b><br>Dos alumnos ficticios, tres listas y dos notas de ejemplo. No necesitás cargar datos personales ni abrir tu copia habitual.</p>
@@ -289,6 +291,11 @@
       case 'home':
         home();
         break;
+      case 'review': {
+        const r = db().attendance.find(x => x.subjectId === 'qs' && x.date === day);
+        if (r) reviewRoll(r.id);
+        break;
+      }
       case 'list':
         if (!ready || navigator.onLine || !isExample(db())) return draw();
         openSubjectById('qs');
