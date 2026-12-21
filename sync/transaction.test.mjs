@@ -66,3 +66,34 @@ test('no repite una denegación sin avance del reloj ni cambia permisos', async 
   assert.equal(attempts, 1);
   assert.equal(lab.store.size, 0);
 });
+test('el primer equipo fija un código, el siguiente lo comprueba y el cierre impide usarlo', async () => {
+  const { auth, adapter, wrap } = await scenario();
+  const tag = '7'.repeat(64);
+  await assert.rejects(adapter.claimProfile(''));
+  await assert.rejects(adapter.claimProfile(tag), /Falta/);
+  assert.equal(await adapter.claimProfile(tag, true), tag);
+  assert.equal(await adapter.claimProfile(tag), tag);
+  await assert.rejects(adapter.claimProfile('8'.repeat(64), true), /diferente/);
+  auth.currentUser = null;
+  await assert.rejects(adapter.claimProfile(tag), /Account/);
+  const older = await scenario();
+  await push(older.adapter, await wrap(0, 'older', 3));
+  await assert.rejects(older.adapter.claimProfile(tag, true), /Falta/);
+});
+test('una carrera comprobada del reloj admite una sola nueva transacción', async () => {
+  const { lab, adapter, auth, wrap } = await scenario();
+  let attempts = 0;
+  const one = await wrap(0, 'a', 1, 'one');
+  const two = await wrap(0, 'b', 2, 'two');
+  const submit = lab.sdk.runTransaction;
+  lab.sdk.runTransaction = async (db, fn) => {
+    attempts++;
+    if (attempts !== 1) return submit(db, fn);
+    await fn({ get: async () => ({ exists: () => false }), set() {} });
+    await push(adapter, one);
+    throw Object.assign(Error('conflicto comprobado'), { code: 'permission-denied' });
+  };
+  const other = createAdapter({ ...lab, auth });
+  assert.equal((await push(other, two)).seq, 2);
+  assert.equal(attempts, 2);
+});

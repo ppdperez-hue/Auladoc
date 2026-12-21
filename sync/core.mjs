@@ -105,7 +105,7 @@ export function recordKey(owner, kind, id) {
     !kindOk(kind) ||
     typeof id !== 'string' ||
     !id.length ||
-    id.length > 160
+    id.length > 8192
   )
     throw Error('Invalid record');
   return digest(enc.encode(JSON.stringify([owner, kind, id])));

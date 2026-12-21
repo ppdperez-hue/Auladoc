@@ -1,13 +1,200 @@
-// Experimental UI. Caller supplies authenticated, account-scoped state.
-export function mountSyncPanel(root,actions) {
- const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
- const section=el('section');section.setAttribute('aria-label','Sincronización');
- const title=el('h2','Sincronización entre dispositivos');
- const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- const counts=el('p'), error=el('p');error.setAttribute('role','alert');
- const login=el('button','Ingresar con Google'), logout=el('button','Cerrar sesión'), retry=el('button','Sincronizar ahora'), conflicts=el('button','Revisar conflictos');
- let busy=false,state={};
- function render(s){state=s;status.textContent=!s.signedIn?'Sin sesión':!s.online?'Sin conexión · cambios conservados localmente':s.syncing?'Sincronizando…':'Con conexión';counts.textContent='Pendientes: '+(s.pending??0)+' · Conflictos: '+(s.conflicts??0);error.textContent=s.error?'No se pudo sincronizar. Los cambios pendientes se conservan.':'';login.hidden=!!s.signedIn;logout.hidden=!s.signedIn;retry.disabled=busy||!s.signedIn||!s.online||!!s.syncing;conflicts.disabled=busy||!s.signedIn||!s.conflicts;login.disabled=logout.disabled=busy;}
- for(const [button,action] of [[login,'login'],[logout,'logout'],[retry,'retry'],[conflicts,'conflicts']]){button.type='button';button.addEventListener('click',async()=>{if(busy)return;busy=true;render(state);try{await actions[action]();}catch{render({...state,error:true});}finally{busy=false;render(state);}});}
- section.append(title,status,counts,error,login,logout,retry,conflicts);root.append(section);render({});return {render,dispose:()=>section.remove()};
+// Los valores se insertan siempre como texto. Ninguna sugerencia cambia un registro.
+function el(tag, text, css = '') {
+  const n = document.createElement(tag);
+  if (text != null) n.textContent = text;
+  if (css) n.className = css;
+  return n;
+}
+export function mountSyncPanel(root, actions) {
+  const panel = el('section', null, 'card');
+  panel.setAttribute('aria-label', 'Sincronización');
+  const title = el('h2', 'Sincronización entre dispositivos'),
+    status = el('p'),
+    counts = el('p'),
+    stats = el('p'),
+    usage = el('p');
+  status.setAttribute('role', 'status');
+  const error = el('p');
+  error.setAttribute('role', 'alert');
+  const controls = el('div', null, 'actions'),
+    review = el('div');
+  let busy = false,
+    state = {},
+    generation = 0;
+  const buttons = {};
+  const label = actions.lab ? 'Desbloquear laboratorio' : 'Ingresar con Google';
+  function render(s) {
+    state = s;
+    status.textContent = !s.signedIn
+      ? 'Sin sesión de sincronización'
+      : s.paused
+        ? 'En pausa · los cambios quedan en este equipo'
+        : !s.online
+          ? 'Sin conexión · cambios guardados en este equipo'
+          : s.syncing
+            ? 'Sincronizando… ' + (s.progress || '')
+            : s.error
+              ? 'Sincronización interrumpida'
+              : s.conflicts
+                ? 'Hay versiones que requieren una decisión'
+                : s.server
+                  ? 'Última consulta al servidor correcta'
+                  : 'Hay red · servidor sin comprobar';
+    counts.textContent = s.signedIn
+      ? 'Pendientes de envío: ' + (s.pending ?? 0) + ' · Conflictos: ' + (s.conflicts ?? 0)
+      : '';
+    stats.textContent = s.signedIn
+      ? 'Equipo ' +
+        (s.device || '').slice(0, 8) +
+        ' · Última sincronización completa: ' +
+        (s.lastOK ? new Date(s.lastOK).toLocaleString('es-AR') : 'todavía ninguna')
+      : '';
+    usage.textContent =
+      s.signedIn && s.usage
+        ? 'Estimación local · ' +
+          s.usage.reads +
+          ' lecturas y ' +
+          s.usage.writes +
+          ' escrituras reservadas hoy. ' +
+          (s.warning ? 'Umbral del ' + s.warning + ' %. ' : '') +
+          (s.warning === 95 ? 'Envíos suspendidos. Guardá una copia. ' : '') +
+          (s.storage || '')
+        : '';
+    error.textContent = s.error
+      ? typeof s.error === 'string'
+        ? s.error
+        : 'No se pudo sincronizar. Revisá los pendientes.'
+      : '';
+    for (const [key, b] of Object.entries(buttons)) {
+      b.hidden = key === 'login' ? !!s.signedIn : !s.signedIn;
+      b.disabled =
+        busy ||
+        !!s.syncing ||
+        (key === 'retry' && (!s.online || s.paused || s.warning === 95)) ||
+        (key === 'conflicts' && !s.conflicts);
+    }
+    if (buttons.pause) buttons.pause.textContent = s.paused ? 'Reanudar' : 'Pausar';
+    if (buttons.auto) {
+      buttons.auto.textContent = 'Al reconectar: ' + (s.auto ? 'activada' : 'desactivada');
+      buttons.auto.setAttribute('aria-pressed', String(!!s.auto));
+    }
+    if (!s.signedIn || !s.conflicts) review.replaceChildren();
+  }
+  async function perform(fn) {
+    if (busy) return;
+    busy = true;
+    const index = ++generation;
+    render({ ...state, error: '' });
+    try {
+      await fn();
+    } catch (e) {
+      if (generation === index) render({ ...state, error: actions.explain?.(e) ?? true });
+    } finally {
+      busy = false;
+      render(state);
+    }
+  }
+  function reviewItems(items) {
+    review.replaceChildren();
+    const h = el('h3', 'Comparar versiones');
+    h.tabIndex = -1;
+    review.append(h);
+    for (const item of items) {
+      const box = el('article', null, 'card');
+      const kind =
+        {
+          grades: 'Calificación',
+          attendance: 'Asistencia',
+          students: 'Estudiante',
+          subjects: 'Materia',
+        }[item.kind] || item.kind;
+      box.append(
+        el('h4', kind + ' · ' + (item.local ?? item.remote)?.id),
+        el('p', item.count + ' cambio(s) local(es) · ' + new Date(item.at).toLocaleString('es-AR')),
+      );
+      for (const [side, label] of [
+        ['local', 'Este equipo'],
+        ['remote', 'Servidor'],
+      ]) {
+        const d = item[side];
+        box.append(el('strong', label));
+        const values = el('dl');
+        values.style.overflowWrap = 'anywhere';
+        if (!d) values.append(el('dt', 'Estado'), el('dd', 'Eliminado'));
+        else
+          for (const [k, v] of Object.entries(d)) {
+            if (k === 'id') continue;
+            const name = {
+              value: 'Nota',
+              attendance: 'Lista',
+              eval: 'Evaluación',
+              date: 'Fecha',
+              studentId: 'Estudiante',
+              subjectId: 'Materia',
+            }[k];
+            values.append(
+              el('dt', typeof name === 'string' ? name : k),
+              el('dd', typeof v === 'object' ? JSON.stringify(v) : String(v)),
+            );
+          }
+        box.append(values);
+        const choose = el('button', 'Conservar ' + label.toLowerCase(), 'btn ghost');
+        choose.type = 'button';
+        choose.onclick = () =>
+          perform(async () => {
+            if (
+              !confirm(
+                '¿Conservar la versión de «' +
+                  label +
+                  '» para este registro? La decisión abarca ' +
+                  item.count +
+                  ' modificación(es) local(es).',
+              )
+            )
+              return;
+            await actions.resolve(item, side);
+            review.replaceChildren();
+            if (state.conflicts) reviewItems(await actions.conflicts());
+            else buttons.retry.focus();
+          });
+        box.append(choose);
+      }
+      review.append(box);
+    }
+    h.focus();
+  }
+  for (const [action, text] of Object.entries({
+    login: label,
+    retry: 'Sincronizar ahora',
+    conflicts: 'Revisar conflictos',
+    pause: 'Pausar',
+    auto: 'Al reconectar',
+    kit: 'Ver código de vinculación',
+    backup: 'Respaldo cifrado',
+    logout: actions.lab ? 'Bloquear sincronización' : 'Cerrar sesión',
+  })) {
+    if (!actions[action]) continue;
+    const b = (buttons[action] = el(
+      'button',
+      text,
+      'btn ' + (action === 'retry' ? 'primary' : 'ghost'),
+    ));
+    b.type = 'button';
+    b.onclick = () =>
+      perform(async () => {
+        const result = await actions[action]();
+        if (action === 'conflicts' && Array.isArray(result)) reviewItems(result);
+      });
+    controls.append(b);
+  }
+  panel.append(title, status, counts, stats, usage, error, controls, review);
+  root.append(panel);
+  render({});
+  return {
+    render,
+    dispose() {
+      generation++;
+      panel.remove();
+    },
+  };
 }

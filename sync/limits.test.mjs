@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { level, reserve, budget } from './limits.mjs';
+test('reservas conservadoras, umbrales y cambio de día del Pacífico', () => {
+  const t = Date.parse('2026-11-23T07:59:00Z');
+  const first = reserve(undefined, 'send', 1, t);
+  assert.equal(first.date, '2026-11-22');
+  assert.equal(first.writes, 3);
+  assert.equal(level({ ...first, reads: 35000 }), 70);
+  assert.equal(level({ ...first, writes: 17000 }), 85);
+  assert.equal(level({ ...first, bytes: 10 * 1024 ** 3 }), 95);
+  assert.throws(() => reserve({ ...first, reads: 47499 }, 'pull', 20, t), /Límite/);
+  const paused = { ...first, exhausted: true };
+  assert.throws(() => reserve(paused, 'send', 1, t), /Límite/);
+  const next = budget(paused, t + 120000);
+  assert.equal(next.bytes, first.bytes);
+  assert.equal(next.writes, 0);
+  assert.equal(next.exhausted, false);
+  assert.equal(budget(next, Date.parse('2026-12-01T12:00:00Z')).bytes, 0);
+});

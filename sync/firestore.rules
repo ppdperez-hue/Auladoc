@@ -39,6 +39,13 @@ service cloud.firestore {
      && r.operation == op && r.seq == a.seq && r.revision == a.revision && r.kind == a.kind;
    }
   }
+  match /personalSync/{uid}/control/profile {
+   allow get: if owns(uid);
+   allow create: if owns(uid) && request.resource.data.keys().hasOnly(['tag','owner'])
+    && request.resource.data.owner == uid && request.resource.data.tag is string
+    && request.resource.data.tag.matches('^[a-f0-9]{64}$')
+    && !exists(/databases/$(database)/documents/personalSync/$(uid)/control/head);
+  }
   match /personalSync/{uid}/control/head {
    allow get: if owns(uid);
    allow create: if owns(uid) && valid(request.resource.data) && request.resource.data.seq == 1;

@@ -136,3 +136,16 @@ test('control atómico de estructura, propietario, revisión y tamaño con lotes
   const got = await sdk.getDocFromServer(ref('records', rid));
   assert.equal(got.data().revision, 0);
 });
+test('el perfil queda asociado a un único código de vinculación e identidad', async () => {
+  const uid = 'perfil',
+    tag = 'b'.repeat(64),
+    a = store(uid);
+  await assert.rejects(a.claimProfile(tag));
+  assert.equal(await a.claimProfile(tag, true), tag);
+  assert.equal(await store(uid).claimProfile(tag), tag);
+  await assert.rejects(a.claimProfile('a'.repeat(64), true));
+  const ref = (user) => sdk.doc(dbFor(user), 'personalSync', uid, 'control', 'profile');
+  await assertFails(sdk.getDocFromServer(ref('otro')));
+  await assertFails(sdk.setDoc(ref(uid), { tag: 'a'.repeat(64), owner: uid }));
+  await assertFails(sdk.deleteDoc(ref(uid)));
+});

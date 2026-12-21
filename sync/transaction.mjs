@@ -25,6 +25,31 @@ export function createAdapter({ db, auth, sdk }) {
   }
   return {
     owner: uid,
+    // Perfil inmutable. Un dispositivo con otra clave no puede iniciar otra serie en la misma cuenta.
+    async claimProfile(tag, create = false) {
+      check();
+      if (typeof tag !== 'string' || !/^[a-f0-9]{64}$/.test(tag)) throw Error('Invalid profile');
+      const profile = ref('control', 'profile');
+      await runTransaction(
+        db,
+        async (tx) => {
+          check();
+          const existing = await tx.get(profile);
+          if (existing.exists()) {
+            if (existing.data().tag !== tag || existing.data().owner !== uid)
+              throw Error('El código de vinculación es diferente');
+            return;
+          }
+          if (create !== true || (await tx.get(ref('control', 'head'))).exists())
+            throw Error('Falta el perfil remoto. Conservá tu copia.');
+          check();
+          tx.set(profile, { tag, owner: uid });
+        },
+        { maxAttempts: 2 },
+      );
+      check();
+      return tag;
+    },
     async compareAndSet(input, recordId) {
       check();
       const e = validate(structuredClone(input));

@@ -41,3 +41,25 @@ test('only recognized adapter outcomes are returned', async () => {
   await assert.rejects(open(key, 'owner', { ...e, iv: Array(12) }, ref));
   await assert.rejects(open(key, 'owner', { ...e, ciphertext: Array(700001) }, ref));
 });
+test('un respaldo experimental de protocolo 1 sigue legible pero no se encola como v2', async () => {
+  const key = await deriveKey('clave ficticia para el prototipo', new Uint8Array(16));
+  const enc = new TextEncoder(),
+    iv = crypto.getRandomValues(new Uint8Array(12));
+  const additionalData = enc.encode(JSON.stringify([1, 'docente', 0, 'original']));
+  const data = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData },
+    key,
+    enc.encode('{"value":0}'),
+  );
+  const old = {
+    owner: 'docente',
+    version: 1,
+    revision: 0,
+    operation: 'original',
+    iv: [...iv],
+    ciphertext: [...new Uint8Array(data)],
+  };
+  assert.deepEqual(await open(key, 'docente', old), { value: 0 });
+  await assert.rejects(open(key, 'docente', old, { kind: 'grades', recordId: 'x' }));
+  await assert.rejects(push({}, old), /legacy/);
+});

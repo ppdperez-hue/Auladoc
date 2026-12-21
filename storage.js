@@ -418,6 +418,9 @@ function mergeDeleted(group, d) {
   return validateData(d);
 }
 const localStore = (() => {
+  // Sólo se instala en el laboratorio explícito de desarrollo, nunca en la PWA normal.
+  let syncHook;
+  const inbound = Symbol('plan validado');
   const stores = ['state', 'backups', 'history', 'trash', 'outbox', 'records'];
   let conn,
     current,
@@ -635,7 +638,12 @@ const localStore = (() => {
           total: edits.length,
         });
         prune(audit, '', 1000, step);
-        // Reservado para transporte autenticado. Sin propietario no se encola ni transmite nada.
+        // El cifrado termina antes de abrir la transacción. Aquí sólo quedan operaciones IDB.
+        const box = get('outbox');
+        box.get('sync:meta').onsuccess = step((meta) => {
+          if (options.plan) options.plan(box, meta);
+          else required(!meta, 'Desbloqueá el perfil de sincronización antes de guardar.');
+        });
 
         state.get('main').onsuccess = step((saved) => {
           required(saved.raw === raw && saved.rev === rev, 'No se verificó la escritura');
@@ -698,11 +706,20 @@ const localStore = (() => {
       'El esquema es de otra versión. Conservá la base y abrí una edición compatible.',
     );
     const raw = JSON.stringify(validateData(d));
-    if (raw === current?.raw && !options.recover && !options.repair) return;
+    if (raw === current?.raw && !options.recover && !options.repair && !options[inbound]) return;
     busy = true;
     document.body.setAttribute('aria-busy', 'true');
     try {
+      let plan = options[inbound];
+      if (syncHook && !plan) {
+        required(
+          !options.replaceAll && !options.repair,
+          'Restaurá en un perfil local independiente.',
+        );
+        plan = await syncHook.prepare(changes(copy(), JSON.parse(raw)));
+      }
       current = await write(raw, reason, {
+        plan,
         repair: options.repair,
         recover: options.recover,
         reopen: options.reopen,
@@ -734,7 +751,60 @@ const localStore = (() => {
       prune(b, 'manual-', 10, step);
     });
   }
-  return { init, query, copy, save, read, snapshot, info, pending, original: () => failedRaw };
+  function bindLab(hook) {
+    required(
+      location.hostname === '127.0.0.1' &&
+        document.querySelector('meta[name="auladoc-lab"]') &&
+        current &&
+        !busy &&
+        !stale &&
+        !syncHook,
+      'Laboratorio local no disponible.',
+    );
+    syncHook = hook;
+    const check = () => required(hook === syncHook && !stale, 'Perfil cerrado o desactualizado.');
+    return {
+      initial: () => changes(emptyDB(), copy()),
+      getMeta: () => read('outbox', 'sync:meta'),
+      rows: () => read('outbox'),
+      change(plan, revision) {
+        check();
+        return transaction(['state', 'outbox'], 'readwrite', (get, step) => {
+          const box = get('outbox');
+          get('state').get('main').onsuccess = step((saved) => {
+            required(
+              saved.rev === revision && saved.rev === current.rev,
+              'Recargá la revisión local.',
+            );
+            box.get('sync:meta').onsuccess = step((meta) => {
+              check();
+              plan(box, meta);
+            });
+          });
+        });
+      },
+      receive(data, plan, revision) {
+        check();
+        required(revision === current.rev, 'Revisión local desactualizada.');
+        return save(data, 'Sincronización de prueba', { [inbound]: plan, snapshot: true });
+      },
+      detach() {
+        if (syncHook === hook) syncHook = undefined;
+      },
+    };
+  }
+  return {
+    init,
+    query,
+    copy,
+    save,
+    read,
+    snapshot,
+    info,
+    pending,
+    bindLab,
+    original: () => failedRaw,
+  };
 })();
 function db() {
   return localStore.copy();
