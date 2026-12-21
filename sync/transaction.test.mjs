@@ -1,19 +1,68 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAdapter} from './transaction.mjs';
-import {deriveKey,seal} from './core.mjs';
-test('offline retry, lost acknowledgement, concurrent edits and account isolation',async()=>{
- let current=null, offline=true, lost=false, tail=Promise.resolve();
- const sdk={Bytes:{fromUint8Array:v=>({toUint8Array:()=>v.slice()})},doc:()=>0,runTransaction:(_,fn)=>{
- const p=tail.then(async()=>{if(offline)throw Error('offline');let next;const r=await fn({get:async()=>({exists:()=>!!current,data:()=>current}),set:(_,v)=>{next=v;}});if(next)current=next;if(lost){lost=false;throw Error('lost acknowledgement');}return r;});tail=p.catch(()=>{});return p;}};
- const auth={currentUser:{uid:'teacher'}}, adapter=createAdapter({db:{},auth,sdk});
- const key=await deriveKey('synthetic passphrase',new Uint8Array(16));
- const a=await seal(key,'teacher',0,'a',{grade:8}),b=await seal(key,'teacher',0,'b',{grade:9});
- await assert.rejects(adapter.compareAndSet(a,'record'));
- offline=false;lost=true;await assert.rejects(adapter.compareAndSet(a,'record'));
- assert.equal((await adapter.compareAndSet(a,'record')).status,'duplicate');
- assert.equal((await adapter.compareAndSet(b,'record')).status,'conflict');
- const c=await seal(key,'teacher',1,'c',{grade:7}),d=await seal(key,'teacher',1,'d',{grade:6});
- assert.deepEqual((await Promise.all([adapter.compareAndSet(c,'record'),adapter.compareAndSet(d,'record')])).map(x=>x.status).sort(),['accepted','conflict']);
- auth.currentUser={uid:'other'};await assert.rejects(adapter.compareAndSet(a,'record'));
+import { createAdapter } from './transaction.mjs';
+import { deriveKey, seal, confirm, push } from './core.mjs';
+import { memory } from './memory.test-helper.mjs';
+async function scenario() {
+  const lab = memory(),
+    auth = { currentUser: { uid: 'teacher' } };
+  const adapter = createAdapter({ ...lab, auth });
+  const key = await deriveKey('synthetic passphrase', new Uint8Array(16));
+  const wrap = (revision, operation, grade, recordId = 'record') =>
+    seal(key, 'teacher', revision, operation, { grade }, { kind: 'grades', recordId });
+  return { lab, auth, adapter, wrap };
+}
+test('offline retry, lost acknowledgement, concurrent edits and account isolation', async () => {
+  const { lab, auth, adapter, wrap } = await scenario();
+  const a = await wrap(0, 'a', 8),
+    b = await wrap(0, 'b', 9);
+  lab.offline = true;
+  await assert.rejects(adapter.compareAndSet(a, 'record'), /offline/);
+  lab.offline = false;
+  lab.drop = true;
+  await assert.rejects(adapter.compareAndSet(a, 'record'), /lost/);
+  assert.equal((await push(adapter, a)).status, 'duplicate');
+  assert.equal((await push(adapter, b)).status, 'conflict');
+  const c = await wrap(1, 'c', 7),
+    d = await wrap(1, 'd', 6);
+  assert.deepEqual(
+    (await Promise.all([push(adapter, c), push(adapter, d)])).map((x) => x.status).sort(),
+    ['accepted', 'conflict'],
+  );
+  auth.currentUser = { uid: 'other' };
+  await assert.rejects(push(adapter, a));
+  await assert.rejects(adapter.pull());
+});
+test('confirmación histórica incluso con cambios posteriores y borrado lógico', async () => {
+  const { adapter, wrap } = await scenario();
+  const first = await wrap(0, 'first', 0);
+  const ack = await push(adapter, first);
+  await push(adapter, await wrap(1, 'second', 6));
+  const late = await push(adapter, first);
+  assert.deepEqual(late, { ...ack, status: 'duplicate' });
+  assert.equal((await adapter.get('record')).revision, 1);
+  await assert.rejects(push(adapter, await wrap(2, 'first', 8)), /reused/);
+  await assert.rejects(push(adapter, await wrap(0, 'first', 2, 'other')), /reused/);
+  await assert.rejects(confirm(first, { ...ack, recordId: 'other' }));
+  await assert.rejects(confirm(first, { ...ack, digest: '0'.repeat(64) }));
+  await assert.rejects(adapter.compareAndSet(first, 'another'));
+  assert.equal((await adapter.pull(1))[0].envelope.operation, 'second');
+  assert.equal((await adapter.pull(2)).length, 0);
+  await assert.rejects(adapter.pull(-1));
+  await assert.rejects(adapter.pull(0, 26));
+});
+test('no repite una denegación sin avance del reloj ni cambia permisos', async () => {
+  const { lab, adapter, wrap } = await scenario();
+  let attempts = 0;
+  const submit = lab.sdk.runTransaction;
+  lab.sdk.runTransaction = (db, fn) =>
+    submit(db, async (tx) => {
+      await fn(tx);
+      attempts++;
+      throw Object.assign(Error('denegada'), { code: 'permission-denied' });
+    });
+  const a = createAdapter({ ...lab, auth: { currentUser: { uid: adapter.owner } } });
+  await assert.rejects(push(a, await wrap(0, 'x', 1)), /denegada/);
+  assert.equal(attempts, 1);
+  assert.equal(lab.store.size, 0);
 });

@@ -2,20 +2,51 @@ rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
   function owns(uid) { return request.auth != null && request.auth.uid == uid; }
-  match /personalSync/{uid}/records/{record} {
-   allow read: if owns(uid);
-   allow create: if owns(uid) && valid(uid) && request.resource.data.revision == 0;
-   allow update: if owns(uid) && valid(uid) && request.resource.data.revision == resource.data.revision + 1;
-   allow delete: if false;
-   function valid(uid) {
-    let d = request.resource.data;
-    return d.keys().hasAll(['version','owner','revision','operation','iv','ciphertext'])
-      && d.keys().hasOnly(['version','owner','revision','operation','iv','ciphertext'])
-      && d.version == 1 && d.owner == uid
-      && d.revision is int && d.revision >= 0
-      && d.operation is string && d.operation.size() > 0 && d.operation.size() <= 128
-      && d.iv is bytes && d.iv.size() == 12
-      && d.ciphertext is bytes && d.ciphertext.size() >= 16 && d.ciphertext.size() <= 700000;
+  function safe(s) { return s is string && s.matches('^[A-Za-z0-9_-]{1,128}$') && !s.matches('^__.*__$'); }
+  function number(n) { return n is int && n >= 0 && n <= 9007199254740991; }
+  function record(uid, rid) { return getAfter(/databases/$(database)/documents/personalSync/$(uid)/records/$(rid)).data; }
+  function fresh(uid, op) { return !exists(/databases/$(database)/documents/personalSync/$(uid)/receipts/$(op)); }
+  function tied(uid,rid,v) {
+   let a = getAfter(/databases/$(database)/documents/personalSync/$(uid)/receipts/$(v.operation)).data;
+   let h = getAfter(/databases/$(database)/documents/personalSync/$(uid)/control/head).data;
+   return fresh(uid,v.operation) && h.seq == v.seq && h.operation == v.operation && h.recordId == rid
+    && a.operation == v.operation && a.seq == v.seq && a.recordId == rid
+    && a.owner == uid && a.kind == v.kind && a.revision == v.revision;
+  }
+  match /personalSync/{uid}/records/{rid} {
+   allow get: if owns(uid);
+   allow list: if owns(uid) && request.query.limit <= 25;
+   allow create: if owns(uid) && valid(request.resource.data) && request.resource.data.revision == 0;
+   allow update: if owns(uid) && valid(request.resource.data) && request.resource.data.kind == resource.data.kind
+                 && request.resource.data.revision == resource.data.revision + 1;
+   function valid(v) {
+    return v.keys().hasOnly(['version','owner','kind','recordId','revision','operation','deleted','iv','ciphertext','seq'])
+      && v.version == 2 && v.owner == uid && v.recordId == rid && safe(rid)
+      && v.kind is string && v.kind.matches('^[A-Za-z][A-Za-z0-9]{0,31}$') && v.deleted is bool
+      && number(v.revision) && number(v.seq) && safe(v.operation)
+      && v.iv is bytes && v.iv.size() == 12 && v.ciphertext is bytes && v.ciphertext.size() >= 16
+      && v.ciphertext.size() <= 700000 && tied(uid,rid,v);
+   }
+  }
+  match /personalSync/{uid}/receipts/{op} {
+   allow get: if owns(uid);
+   allow create: if owns(uid) && proof(request.resource.data);
+   function proof(a) {
+    let r = record(uid,a.recordId);
+    return a.keys().hasOnly(['owner','recordId','kind','revision','operation','digest','seq'])
+     && a.owner == uid && safe(a.recordId) && a.operation == op && safe(op)
+     && a.digest is string && a.digest.matches('^[a-f0-9]{64}$')
+     && r.operation == op && r.seq == a.seq && r.revision == a.revision && r.kind == a.kind;
+   }
+  }
+  match /personalSync/{uid}/control/head {
+   allow get: if owns(uid);
+   allow create: if owns(uid) && valid(request.resource.data) && request.resource.data.seq == 1;
+   allow update: if owns(uid) && valid(request.resource.data) && request.resource.data.seq == resource.data.seq + 1;
+   function valid(h) {
+    let r = record(uid,h.recordId);
+    return h.keys().hasOnly(['seq','operation','recordId']) && safe(h.recordId) && safe(h.operation)
+      && number(h.seq) && fresh(uid,h.operation) && r.seq == h.seq && r.operation == h.operation;
    }
   }
   match /{document=**} { allow read, write: if false; }

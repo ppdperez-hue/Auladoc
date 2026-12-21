@@ -1,0 +1,7 @@
+{
+  "name":"auladoc-sync-lab",
+  "private":true,
+  "type":"module",
+  "scripts":{"test":"node --test emulator.test.mjs"},
+  "devDependencies":{"firebase":"13.5.1","@firebase/rules-unit-testing":"6.0.0"}
+}
