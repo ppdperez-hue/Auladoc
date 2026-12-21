@@ -33,6 +33,12 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 
 **Ensayo físico del 15/12/2026** · Se informó un resultado satisfactorio hasta el punto probado. Las 11 filas F quedan individualmente abiertas hasta identificar los recorridos y dispositivos cubiertos. Ver [registro de uso físico](pruebas-manuales.md#registro-de-uso-físico).
 
+## Seguimiento de sincronización · dev-sync · 21/12/2026
+
+Los puntos 453–473 y A10 tienen un [registro detallado de 29 apartados](registro-sincronizacion.md). Las 384 filas relacionan requisitos, controles, prioridades y pasos de entrega. Se registran aparte para evitar que las repeticiones incrementen el avance del producto. Los estados del cuadro general siguen refiriéndose a la aplicación integrada. Ver [pruebas de laboratorio y bloqueos](informe-sync.md) y [procedimiento de recuperación](manual-sync.md).
+
+Para 130, 387, 388, A39.12 y A48.04 se registró una experiencia general satisfactoria en celular y dificultad al recuperar la asistencia. La [mejora de navegación de la rama general](https://github.com/ppdperez-hue/Auladoc/commit/fa335b726167a2900ff9937cda6f878f80a659dd) requiere comprobación física específica. Su incorporación a dev-sync sigue pendiente.
+
 ## 1–13 · Lineamientos
 
 | ID | Requisito | Estado | Evidencia o límite |
@@ -627,14 +633,14 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 458 | Identificadores estables | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 459 | Diseño PC y teléfono | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 460 | Reintento al reconectar | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
-| 461 | Cola de operaciones | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
-| 462 | Idempotencia | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
-| 463 | Conflictos | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
-| 464 | Revisiones por registro | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
+| 461 | Cola de operaciones | P | [Laboratorio](informe-sync.md). Cola cifrada en AulaDocLocal con reversión y reinicio comprobados. Falta integración y actualización del perfil vinculado. |
+| 462 | Idempotencia | P | [Laboratorio](informe-sync.md). Recibos históricos verificados en el emulador. Falta retención coordinada entre equipos reales. |
+| 463 | Conflictos | P | [Laboratorio](informe-sync.md). Conflictos de lista y nota verificados en perfiles simulados. Falta resolver grupos de relaciones cruzadas. |
+| 464 | Revisiones por registro | P | [Laboratorio](informe-sync.md). Revisión por entidad en el ensayo de 12 colecciones. Falta incorporación en la aplicación general. |
 | 465 | Resolución segura | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 466 | Evitar sobrescrituras | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
-| 467 | Propagar eliminaciones | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
-| 468 | Estado visible | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
+| 467 | Propagar eliminaciones | P | [Laboratorio](informe-sync.md). Baja lógica y conflicto contra una edición comprobados. Queda validar cascadas de varias entidades. |
+| 468 | Estado visible | P | [Laboratorio](informe-sync.md). Panel local con progreso, pendientes y estimaciones. Falta identidad real y despliegue integrado. |
 | 469 | Copias remotas | B | Faltan responsable, proveedor autorizado, credenciales, retención remota y ensayo de recuperación externa. |
 | 470 | Recuperar dispositivo perdido | B | Faltan responsable, proveedor autorizado, credenciales, retención remota y ensayo de recuperación externa. |
 | 471 | Acceso por usuario | B | Servidor de ensayo con autorización probada. Falta un servidor institucional aprobado con identidades reales y políticas verificadas. |

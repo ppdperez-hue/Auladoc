@@ -1,5 +1,9 @@
 # Sincronización y gestión institucional · práctica aislada
 
+## Ensayo de réplica personal · diciembre de 2026
+
+El [informe actualizado](informe-sync.md) describe el protocolo 2 y las pruebas de IndexedDB, Firestore emulado, perfiles y conflictos. El [laboratorio de dos puertos](manual-sync.md) y el siguiente piloto institucional son ensayos independientes. Ninguno está habilitado en producción.
+
 ## Qué se puede usar hoy
 
 La aplicación docente usa IndexedDB en cada dispositivo. No enlaza cuentas, no sube padrones ni envía datos por red. La alternativa actual para trasladar una base ficticia es un respaldo con contraseña, restaurado después de revisar su alcance. No hay combinación automática entre dos bases reales.

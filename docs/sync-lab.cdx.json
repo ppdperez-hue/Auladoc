@@ -1,0 +1,3281 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "auladoc-sync-lab",
+      "version": "0.1.0",
+      "bom-ref": "auladoc-sync-lab@0.1.0"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "@firebase/ai@3.2.0",
+      "type": "library",
+      "name": "@firebase/ai",
+      "version": "3.2.0",
+      "purl": "pkg:npm/%40firebase/ai@3.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3cf2d5151a721e2d08a30e5af013bcb35408f78b412864322fd8d41bf67e9bf9ebb5dc3228b33517ead3874d0223e305b0cc3a8237fcedc6bc43a14ac0a15026"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/analytics@0.10.27",
+      "type": "library",
+      "name": "@firebase/analytics",
+      "version": "0.10.27",
+      "purl": "pkg:npm/%40firebase/analytics@0.10.27",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "453825001c1f856a1aeac9998838238a80e2e46f83ed07c653afcf31a53c05d16de957913044e97492b6565b8a799c1d401535596816946584a591d5d88dfaf5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/analytics-compat@0.2.33",
+      "type": "library",
+      "name": "@firebase/analytics-compat",
+      "version": "0.2.33",
+      "purl": "pkg:npm/%40firebase/analytics-compat@0.2.33",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "822c464747c3047f8f03b0f888faa142f1a1c7911f9723d7a40c3240d78e861ca1dc61dae58a43618fecd889fb9743aa5a40436679026e77242fa92a1f26674a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/analytics-types@0.8.5",
+      "type": "library",
+      "name": "@firebase/analytics-types",
+      "version": "0.8.5",
+      "purl": "pkg:npm/%40firebase/analytics-types@0.8.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "91d9e8a04ec18acda3127b2a71ead1c27fd44291f90f7baf1e992eece75433d4c9377a2696eea262d6f2010e97900251809b4ed1a35ff4e3a45bc27a0f9f6808"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/app@0.16.8",
+      "type": "library",
+      "name": "@firebase/app",
+      "version": "0.16.8",
+      "purl": "pkg:npm/%40firebase/app@0.16.8",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4b616991ac92986fac51327dddcf06c3249f50e2922da1c956e4289161e86661f7aab4102af5a4dc0de561f2aeef2b6905bb29a4d07ff966c90f33af6a818a94"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/app-check@0.14.0",
+      "type": "library",
+      "name": "@firebase/app-check",
+      "version": "0.14.0",
+      "purl": "pkg:npm/%40firebase/app-check@0.14.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "822742b695f132590dcbf5524f30e92fcf9f0c3e4e5bfc53fb8d4e574e440e5d3365e113852d073aadad5dceee998e21a7d1a15de5997c668b209994bb78e2a2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/app-check-compat@0.5.0",
+      "type": "library",
+      "name": "@firebase/app-check-compat",
+      "version": "0.5.0",
+      "purl": "pkg:npm/%40firebase/app-check-compat@0.5.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3b122e06a9fd14e32fc4a95b0ac8b7cec5ba5d05a2e4c9403d6473fce60ababf9f87cf46fa35e90f38f610eb45541244210a252f63e717d42bccfbab8c60eafe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/app-check-interop-types@0.3.6",
+      "type": "library",
+      "name": "@firebase/app-check-interop-types",
+      "version": "0.3.6",
+      "purl": "pkg:npm/%40firebase/app-check-interop-types@0.3.6",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5c7d1aa764965948afc4c872e2cdf23d6a6ee6afbaa87c28d9c00c113f1691449833a726a88193904ecebcab79c55b304ddb51385dcc92f0d209c88967906f25"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/app-check-types@0.6.0",
+      "type": "library",
+      "name": "@firebase/app-check-types",
+      "version": "0.6.0",
+      "purl": "pkg:npm/%40firebase/app-check-types@0.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ebb6def615755b54dce1abffb4f48dc24f485f6dac56c9ce7c92d09d9bb4f2fcf8d6f44754a95ab4082607aabc5e2b83cce0530b11ed858d91663908d432e37a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/app-compat@0.5.24",
+      "type": "library",
+      "name": "@firebase/app-compat",
+      "version": "0.5.24",
+      "purl": "pkg:npm/%40firebase/app-compat@0.5.24",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d11b56e8398b43e202606d2de30b77c61a1d0e8617c0999a0157ebbc15baa7bec8dcf01e981fbae33431c699b5786f01804f825ba2f89d8193c4d7de17784811"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/app-types@0.9.6",
+      "type": "library",
+      "name": "@firebase/app-types",
+      "version": "0.9.6",
+      "purl": "pkg:npm/%40firebase/app-types@0.9.6",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c8f2da872ec4b1fbb6c3fca67b79ac54ae314e40d742aabab337d09fcc95390a422a24f9195163a8da4b6eecfa3645f45ae4f052276498f7b05b7af8c64be97a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/auth@1.13.13",
+      "type": "library",
+      "name": "@firebase/auth",
+      "version": "1.13.13",
+      "purl": "pkg:npm/%40firebase/auth@1.13.13",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "29536d891c9bc8eacda0869802fa7af1bad0777257c769a3c66f2e8d79a4485d2325dac6b847b4e9fb5a5f1a35fe1991185cd69fafabc335b7180e1f76aa72bc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/auth-compat@0.6.18",
+      "type": "library",
+      "name": "@firebase/auth-compat",
+      "version": "0.6.18",
+      "purl": "pkg:npm/%40firebase/auth-compat@0.6.18",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "91775c2e157a78859f4a5aad37d4e7681a498e509576b5c8a3dceac1cbced02066f7973c245bcabc8ad0b2a40d09d579a09d91b3dcd2829e1aa19fcce63b3b74"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/auth-interop-types@0.2.6",
+      "type": "library",
+      "name": "@firebase/auth-interop-types",
+      "version": "0.2.6",
+      "purl": "pkg:npm/%40firebase/auth-interop-types@0.2.6",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "160c19a83ac1aa02b404723bd104efd6fff9c26b8317d7fc7ec245bca4b1a1194ad8f3df490b59024da3857bb8a5ef41673162fdee1462eb14fdb1101dd7fa42"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/auth-types@0.13.2",
+      "type": "library",
+      "name": "@firebase/auth-types",
+      "version": "0.13.2",
+      "purl": "pkg:npm/%40firebase/auth-types@0.13.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "394fa68aea12c4859837b193dbdd5ddb29552412f793f39e3e8eff2434a842d905428122181738007b8c8e3fec7aa148b07aea9e3ac07d10a4e297ee7e826895"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/component@0.7.6",
+      "type": "library",
+      "name": "@firebase/component",
+      "version": "0.7.6",
+      "purl": "pkg:npm/%40firebase/component@0.7.6",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "33df9acb8bb1da5a0265d859b734e24190ae3f74d27c9450e2304a4548f988f672263ed1c5c87ff4f2f60e28d157cd78d8c6bc7e9768eedbb4061d481ad0e2e7"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/crashlytics@0.2.1",
+      "type": "library",
+      "name": "@firebase/crashlytics",
+      "version": "0.2.1",
+      "purl": "pkg:npm/%40firebase/crashlytics@0.2.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4bb5d4e772f92a678ac76c093a781685f98850cb7c01d35dc41608a356a0e6d6411edd9b037325df195a72a678afd1da46c53a5f674ef9d2c7125fdf4dc9efce"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/data-connect@0.7.5",
+      "type": "library",
+      "name": "@firebase/data-connect",
+      "version": "0.7.5",
+      "purl": "pkg:npm/%40firebase/data-connect@0.7.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "60b506894aaa01c5bc217bf643798f99e181295c18e299f54ad1b0c863c96ee45d3c6d376984dff8456c6c1ee952461fd70e3ab1f42ebc499fc8815f1dfe995e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/database@1.1.8",
+      "type": "library",
+      "name": "@firebase/database",
+      "version": "1.1.8",
+      "purl": "pkg:npm/%40firebase/database@1.1.8",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e8c11693e50d3e2174c95742e1d21f5f71ebaf7cdce8a5d4073005103eac64c3c3e8db2625fb3ff9f8ac850a09e9473a086a954a0ae5dab9bf9157f1d768ed86"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/database-compat@2.1.10",
+      "type": "library",
+      "name": "@firebase/database-compat",
+      "version": "2.1.10",
+      "purl": "pkg:npm/%40firebase/database-compat@2.1.10",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e3bea7d448a374258659e3822fa493f3373f4164adaef7507dedb6ff41a3e30a74c99b85f95d78e47df5d8648a8acef40e6ad87d7f35a5a95e901c511914cda5"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/database-types@1.0.23",
+      "type": "library",
+      "name": "@firebase/database-types",
+      "version": "1.0.23",
+      "purl": "pkg:npm/%40firebase/database-types@1.0.23",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "fa74978eb8ccee71af8b18dfbfa9e55c3776125d140b51d56fce933b7acecd51a4fc157fab27ecac128b66531f6b4abf5b5fd12062b45434ad71ffe367b5e946"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/firestore@4.21.0",
+      "type": "library",
+      "name": "@firebase/firestore",
+      "version": "4.21.0",
+      "purl": "pkg:npm/%40firebase/firestore@4.21.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d93c6a90103fff1140091661164abce84f75220cc0c21f155d162b95b78c4f4e5fef1b1a371a2355b9b035965ad45b12abead01889c051f1592324b9a0250014"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/firestore-compat@0.4.19",
+      "type": "library",
+      "name": "@firebase/firestore-compat",
+      "version": "0.4.19",
+      "purl": "pkg:npm/%40firebase/firestore-compat@0.4.19",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c2315ba4a6073af15587ada95e1d46a4f283c7e2d365a6c742a731289637fa00beb79dde2573f615d2585c9000a0fcb13c3f006476983d7545070df9d15c1956"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/firestore-types@3.0.5",
+      "type": "library",
+      "name": "@firebase/firestore-types",
+      "version": "3.0.5",
+      "purl": "pkg:npm/%40firebase/firestore-types@3.0.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "75b74c01090c77977059ce3c7aea73fd8ebf13daee6addfe818e658552ac72fbd3fc79c304410ccc95b7f3374a8607678256471a4daf52c24c38702984c1c630"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/functions@0.15.0",
+      "type": "library",
+      "name": "@firebase/functions",
+      "version": "0.15.0",
+      "purl": "pkg:npm/%40firebase/functions@0.15.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e5d3c0a155319f41ae496786862d84ef22c993991c13e1a065c5c1db98c7f6d4116245fd2f09622b683436a1b80335455fe4f044fb5c0efe2d6870ce886f30cc"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/functions-compat@0.5.1",
+      "type": "library",
+      "name": "@firebase/functions-compat",
+      "version": "0.5.1",
+      "purl": "pkg:npm/%40firebase/functions-compat@0.5.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8dd57c32ea7152defb546c0de8e88e6e8671e74bbb36b8c94455efdf68cd267af66448b0393e6c1c973059fe18e8f7b4687c256275ceb6ceeb8b73f2ad857419"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/functions-types@0.6.5",
+      "type": "library",
+      "name": "@firebase/functions-types",
+      "version": "0.6.5",
+      "purl": "pkg:npm/%40firebase/functions-types@0.6.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "65cd295118ed8475f34a3e78662bc2933283495d6bff02299e61dd86af36ab6c8514f5689dc1bf6498e754c88036f41f7b0c3f427125873383a5fc14b9c57074"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/installations@0.6.25",
+      "type": "library",
+      "name": "@firebase/installations",
+      "version": "0.6.25",
+      "purl": "pkg:npm/%40firebase/installations@0.6.25",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "158f3e4f6ba72d6121c8ede3f60754575fda944063b8df7a8db97e2ab8075c28467602ad4dd07d226775e186be5576998a68b61f682d477ddf5d52cfb65f9412"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/installations-compat@0.2.25",
+      "type": "library",
+      "name": "@firebase/installations-compat",
+      "version": "0.2.25",
+      "purl": "pkg:npm/%40firebase/installations-compat@0.2.25",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "59a8eb723b247c91f4671f78e1f3478dd40ea224cfb1882cf119da0404c1b4da1ac50adfdd70e21c48364f944b8ab7c2047e67e5788291961921f2ca06e84303"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/installations-types@0.5.5",
+      "type": "library",
+      "name": "@firebase/installations-types",
+      "version": "0.5.5",
+      "purl": "pkg:npm/%40firebase/installations-types@0.5.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7bd518723bb7a6e0e5d6f76b70a222e5d131cc72da99e393fd373ad50e3c3d8c31b6c335373661fe29066dd0504ec6d1820d04319a9d3ebd3f9b9383501a1bae"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/logger@0.5.2",
+      "type": "library",
+      "name": "@firebase/logger",
+      "version": "0.5.2",
+      "purl": "pkg:npm/%40firebase/logger@0.5.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "27654ee0d153734c5016bc55d41fe59b96da962726f5cc2e5f669c47d627e357cdf0a814790168f95255db6d88a96d853d25ca0eef6ea3959d40559ff533db62"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/messaging@0.13.4",
+      "type": "library",
+      "name": "@firebase/messaging",
+      "version": "0.13.4",
+      "purl": "pkg:npm/%40firebase/messaging@0.13.4",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7d145d528325e3e0bfbf5547d5789f74c5c21985877fcbae51d8cae0f4e044385d73f932a5f252f3ce73c78e9bad9261463bdd00c990709ac5652bdfddcbdae2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/messaging-compat@0.2.31",
+      "type": "library",
+      "name": "@firebase/messaging-compat",
+      "version": "0.2.31",
+      "purl": "pkg:npm/%40firebase/messaging-compat@0.2.31",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "24f56c06620c157c600f9b013e2a0f1257ce1bf6275504dfc94db3f466abeba24c04a45fdc928c2db7f9261dc1474d9b936cfa485707b74c24bfb38c2f485126"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/messaging-interop-types@0.2.6",
+      "type": "library",
+      "name": "@firebase/messaging-interop-types",
+      "version": "0.2.6",
+      "purl": "pkg:npm/%40firebase/messaging-interop-types@0.2.6",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "315cef90a7b65781f6747bb9a0ec517de29071f4f05a60a09f3b02e15d6ade2c6e9f98a22fcae2099daa237e6b0e108be2094f1a2bb48c7c436e954db9329fa3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/performance@0.7.15",
+      "type": "library",
+      "name": "@firebase/performance",
+      "version": "0.7.15",
+      "purl": "pkg:npm/%40firebase/performance@0.7.15",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d57a4212f387f829f6a9daa6be41eadb523e12a958c25c94fb5f2fe884abb4a2b1305c49da661a99b8a8b7460e6fea03e9fe6778141a07c6b3360cbde01965ea"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/performance-compat@0.2.28",
+      "type": "library",
+      "name": "@firebase/performance-compat",
+      "version": "0.2.28",
+      "purl": "pkg:npm/%40firebase/performance-compat@0.2.28",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e1ce6fee2038b7aef8538509f4f319bdd77b7b2f57daf4d49da0b3eaf0cc8c3b2ff92168cf68d4947237443f724b0730b1b7bf9a4a1a5b1cf78944b166dfbdf8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/performance-types@0.2.5",
+      "type": "library",
+      "name": "@firebase/performance-types",
+      "version": "0.2.5",
+      "purl": "pkg:npm/%40firebase/performance-types@0.2.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3d1cce801fbf33ee802a512463c6bdc72e457f949f64f221e224a15e19f658070bfdeb926caedb74ba96cac1ddbae9cd261185b176b6d808378b1a8beab42d62"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/remote-config@0.10.1",
+      "type": "library",
+      "name": "@firebase/remote-config",
+      "version": "0.10.1",
+      "purl": "pkg:npm/%40firebase/remote-config@0.10.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9c8c597ae1fa5a282210f3e37516ed20d0b789509dc17611a65ea94fc3e3e25935f30e3e413de2f889124157c3f683d5e75fa4d8d1359cea210ab2faf2f2fe84"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/remote-config-compat@0.2.32",
+      "type": "library",
+      "name": "@firebase/remote-config-compat",
+      "version": "0.2.32",
+      "purl": "pkg:npm/%40firebase/remote-config-compat@0.2.32",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6f959452846aad2ac2ed349fc82794da9b5c7d3419c25e49f21c8e1f73f0d813a12a19f08b94b8eea179288118ed8a4367b9dfbfc240ef5bbd59b4a8d8ee4087"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/remote-config-types@0.5.2",
+      "type": "library",
+      "name": "@firebase/remote-config-types",
+      "version": "0.5.2",
+      "purl": "pkg:npm/%40firebase/remote-config-types@0.5.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8bc935a2655fa009da4f564fbf61458f1319ac04d8b0efc69c5807123e7eedf0092f38bcc0b9c61afd562b4ea81000fa96dad65d23b51f378dc9a8e7fcd8cc5b"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/rules-unit-testing@6.0.0",
+      "type": "library",
+      "name": "@firebase/rules-unit-testing",
+      "version": "6.0.0",
+      "purl": "pkg:npm/%40firebase/rules-unit-testing@6.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "06c06a0280a5379e5c8fdad522bbb3035bc7cf19765b24b6f86febf77863a7bc0cd146ad9551db96fa7948f2c22b295604530758be3f25d167167630acb7498e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/storage@0.14.7",
+      "type": "library",
+      "name": "@firebase/storage",
+      "version": "0.14.7",
+      "purl": "pkg:npm/%40firebase/storage@0.14.7",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "459a1177a24a8d209c1fda7ab7c59784fa3fc8d641a946542c4ece864add5ad07a0c02851f93740b17ef356c5a44697632deeca61306c465d2e3f2e0b69a3ece"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/storage-compat@0.4.7",
+      "type": "library",
+      "name": "@firebase/storage-compat",
+      "version": "0.4.7",
+      "purl": "pkg:npm/%40firebase/storage-compat@0.4.7",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b4f15f37e6b37103d0433e59b03351b55d8b313ce448bc99ed20163f765b5d1c6f995a98759f2c5968851800484357fd338675d3da5debbdf8742229eedbfd10"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/storage-types@0.8.5",
+      "type": "library",
+      "name": "@firebase/storage-types",
+      "version": "0.8.5",
+      "purl": "pkg:npm/%40firebase/storage-types@0.8.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1840ece4ffab3547cd712fb0c4874e2c01df89c89f7b6617b6f4c99f28b7b2cad7d75000b4183e9c351d6d887cbee07359e8554193e6ced194527b9de0bfb8ca"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/util@1.15.4",
+      "type": "library",
+      "name": "@firebase/util",
+      "version": "1.15.4",
+      "purl": "pkg:npm/%40firebase/util@1.15.4",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "807f2ecd62b821aaffbad6e2483a984da085548f6b1831a06c6b7a79e6c89ca9a86d0fa39b9696bc33ec146f1827d68ffab93f80e60d59aed71524d2d7e6976c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@firebase/webchannel-wrapper@1.0.7",
+      "type": "library",
+      "name": "@firebase/webchannel-wrapper",
+      "version": "1.0.7",
+      "purl": "pkg:npm/%40firebase/webchannel-wrapper@1.0.7",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a61045c227832ef91919837d084f5914d108a01564b29af3b270b341e8c29821ed83009745e7ae469a0418df42e046e138dcedbfc351575b5abba45bf6938dc1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@grpc/grpc-js@1.14.7",
+      "type": "library",
+      "name": "@grpc/grpc-js",
+      "version": "1.14.7",
+      "purl": "pkg:npm/%40grpc/grpc-js@1.14.7",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5b85bf7dc04c19156d1ba756d9cedcc369a7a52de1bdb05dfa84178e1da26054d90e4d4926670daa433929268fb9b4296a695452eaeb95bec6d6cf4d25e11199"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@grpc/proto-loader@0.8.1",
+      "type": "library",
+      "name": "@grpc/proto-loader",
+      "version": "0.8.1",
+      "purl": "pkg:npm/%40grpc/proto-loader@0.8.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c2d17a87e0d8e8cdd868304f026beeb80ea357c4a27fd323b4e2397ae2855918020e5e4f783a4fb0747dbb697a4ade5c798f00660a0d0f0c39f87bc4b1716c1a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@js-sdsl/ordered-map@4.4.2",
+      "type": "library",
+      "name": "@js-sdsl/ordered-map",
+      "version": "4.4.2",
+      "purl": "pkg:npm/%40js-sdsl/ordered-map@4.4.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8942a09b9d93f07384fe66a44b18eaa1685ef79649035fc6d6c62c19ebf6243294492d78280820d4b1dbf816be20fa30d317e56e74a43ac65c3b4f02ef0d6063"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/api@1.10.0",
+      "type": "library",
+      "name": "@opentelemetry/api",
+      "version": "1.10.0",
+      "purl": "pkg:npm/%40opentelemetry/api@1.10.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "94c9327acf221eb1be9a4e961fb5fbd0c7422c8d914b41703416353f243c51e99a8a31369b99afe40d0d8b2dc7b5b61316b82450442314c5e64809368500ee3d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/api-logs@0.223.0",
+      "type": "library",
+      "name": "@opentelemetry/api-logs",
+      "version": "0.223.0",
+      "purl": "pkg:npm/%40opentelemetry/api-logs@0.223.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "39ea66e9eb553c50a7d15581d6df37de2393833d5e6010d43f172b391fd7bf0cc3d7e020f55cd23d2aeb28014d27f85a6ad8fef025db1b8ee9657bdd35028327"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/browser-api@0.1.0",
+      "type": "library",
+      "name": "@opentelemetry/browser-api",
+      "version": "0.1.0",
+      "purl": "pkg:npm/%40opentelemetry/browser-api@0.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "100f85f5305609be3c7ac23c4e242e140f51b1c1f2d9902ade7eb900797f16ec71af11bf2e092e4685a73b74d1136bfec88aafacc50f0a10ddf05c96def59be6"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/browser-instrumentation@0.11.0",
+      "type": "library",
+      "name": "@opentelemetry/browser-instrumentation",
+      "version": "0.11.0",
+      "purl": "pkg:npm/%40opentelemetry/browser-instrumentation@0.11.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f5baeb569039610f24d8ed81ab91b0651db243f457951cef154542261b81151e137409d146548ff5bebf1bb42fe5a5d42a32bb10df4f8873d45ad7828f717749"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "web-vitals@6.2.3",
+      "type": "library",
+      "name": "web-vitals",
+      "version": "6.2.3",
+      "purl": "pkg:npm/web-vitals@6.2.3",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0e6cbebdd3b550f32a5e202d65235aca19787fbf780717ddf785b81c88f61e562d7331107c43a89fdebd99e9a5729707ad3b8e28b6b96da1635fb59b8263aaf8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/core@3.2.0",
+      "type": "library",
+      "name": "@opentelemetry/core",
+      "version": "3.2.0",
+      "purl": "pkg:npm/%40opentelemetry/core@3.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1e1eacca185154d9201c09c56d6f07730fd3a3d39f3e43e126933a6072e5a15640f6a3699e14e8cda74c1597f4ca4eab11e6b4e6fca66f8cd61e765f6048be42"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/instrumentation@0.301.2",
+      "type": "library",
+      "name": "@opentelemetry/instrumentation",
+      "version": "0.301.2",
+      "purl": "pkg:npm/%40opentelemetry/instrumentation@0.301.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d786547a9bcaf9888c7e1cb71ee821e14b98e531c47d539cb18d3e2fe0deaeda1599d8783134791f426f0f5213da318b28f662220f9aa4308cd824ee1a1e94cd"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/instrumentation-document-load@0.70.1",
+      "type": "library",
+      "name": "@opentelemetry/instrumentation-document-load",
+      "version": "0.70.1",
+      "purl": "pkg:npm/%40opentelemetry/instrumentation-document-load@0.70.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "949a6749f1d1bb40da372e3ff5b48bdc8bb0e5cd4cc92d86dab6dd88c7526891a56fa188db8f7513ed4e2fa3c5fc10a7f7109d04a801a89e05716bce6e5e6f5d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/instrumentation-fetch@0.301.2",
+      "type": "library",
+      "name": "@opentelemetry/instrumentation-fetch",
+      "version": "0.301.2",
+      "purl": "pkg:npm/%40opentelemetry/instrumentation-fetch@0.301.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5297ab2760bc9521a7128b3a2286348399ae6268462ef0c79a4931325aad0ec88b0be5b8ede1a06fe8f952150e076e6f16ca63522370ea6ee1a8a5e8aa30ff56"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/core@3.1.1",
+      "type": "library",
+      "name": "@opentelemetry/core",
+      "version": "3.1.1",
+      "purl": "pkg:npm/%40opentelemetry/core@3.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "eb073daf4ceb4ec01539dff952b641b2b1e15d635fc22b289605b177ca3712ed47288cfc700c508ce746aeb241e34e9c78588657e7244dc2dd5f307ecbf4154c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/instrumentation-xml-http-request@0.301.2",
+      "type": "library",
+      "name": "@opentelemetry/instrumentation-xml-http-request",
+      "version": "0.301.2",
+      "purl": "pkg:npm/%40opentelemetry/instrumentation-xml-http-request@0.301.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e999a1c53deba4e37e66661f2564c4f038e512d22fdbfa1c470e29c5bb861d0c6e87c83ff59ab3f22c8270b84749a4969aa22bb7234129095c280c46d5f88297"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/otlp-exporter-base@0.301.2",
+      "type": "library",
+      "name": "@opentelemetry/otlp-exporter-base",
+      "version": "0.301.2",
+      "purl": "pkg:npm/%40opentelemetry/otlp-exporter-base@0.301.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5e50bc32a7aa939bd8f7f8d7536368e2d00f0cee20edddd0aa0c739dcb49accd70cc5ff1294881bd0c25420b862fdf27101c1eab63429173068f8408192a6996"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/otlp-transformer@0.301.2",
+      "type": "library",
+      "name": "@opentelemetry/otlp-transformer",
+      "version": "0.301.2",
+      "purl": "pkg:npm/%40opentelemetry/otlp-transformer@0.301.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "029e0c855bebb5ad58017a0b28b757f4ab84cbccdfba931168399b3859b469fc4fa9ee7a740a367027b9d930cdeadd7be44ea2e219eb04ccc35e99c347ce377a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/resources@3.1.1",
+      "type": "library",
+      "name": "@opentelemetry/resources",
+      "version": "3.1.1",
+      "purl": "pkg:npm/%40opentelemetry/resources@3.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "752774148d6b7e5f961de699c424c212fc2feaf72652a90e1c74c658c926c8783e3f22ffc0b6c2aa0b062a0234c0ec13d0a1b2f4830f02f63ce614fc20fc00a4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/sdk-logs@3.1.1",
+      "type": "library",
+      "name": "@opentelemetry/sdk-logs",
+      "version": "3.1.1",
+      "purl": "pkg:npm/%40opentelemetry/sdk-logs@3.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "67657cdbab6335745a08fec4b5a246ccdba4d7aa3caeaf0e5a76014bad2d7c2906c94bf712e82bcf71888fb0225dbe4c03279e391d8f27d102f168de19e0206e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/sdk-trace@3.1.1",
+      "type": "library",
+      "name": "@opentelemetry/sdk-trace",
+      "version": "3.1.1",
+      "purl": "pkg:npm/%40opentelemetry/sdk-trace@3.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0c9657649bb51f791e93d2a1f52a89e3ac8dddf6a236269b9ea904b65f5e56706fb382ae2beca79a4f633b207435f5805d61999538af09fe3abb0897cabd8f18"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/resources@3.2.0",
+      "type": "library",
+      "name": "@opentelemetry/resources",
+      "version": "3.2.0",
+      "purl": "pkg:npm/%40opentelemetry/resources@3.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "78c58876d01ddd8bb8d5393e6b8754253f25abd8e47cd65cbc33f29a5d9cbb02835143547651deb86c17fd39c41fb771a5f6a01e089d785acb2b60f4972fab12"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/sdk-logs@3.2.0",
+      "type": "library",
+      "name": "@opentelemetry/sdk-logs",
+      "version": "3.2.0",
+      "purl": "pkg:npm/%40opentelemetry/sdk-logs@3.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6e8d99f7d06979f9bc9b987bf248ad1342f0335c12bdab19601c2d79e5602ceca321b9afaeb68ac4e983cddf1e2daf65804c07de7dfbe0c2bf80115e294a3075"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/sdk-metrics@3.1.1",
+      "type": "library",
+      "name": "@opentelemetry/sdk-metrics",
+      "version": "3.1.1",
+      "purl": "pkg:npm/%40opentelemetry/sdk-metrics@3.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4010e41114cc111331c2d1fb8476c4e9eb28a3ee5375befd32d17d94c8751081658a3dfda6b91211695f483d9f954186bf5e5bd064355f68e3fc9a86f604014f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/sdk-trace@3.2.0",
+      "type": "library",
+      "name": "@opentelemetry/sdk-trace",
+      "version": "3.2.0",
+      "purl": "pkg:npm/%40opentelemetry/sdk-trace@3.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "97c85a10a5fad34e1ed76d443da9336a289f869be1534b24978fc7321fbc04d7cdd405aeb304995cc8052d776312f01b0e7aabc0c00a6c30f5a113e5129f3a34"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/semantic-conventions@1.45.0",
+      "type": "library",
+      "name": "@opentelemetry/semantic-conventions",
+      "version": "1.45.0",
+      "purl": "pkg:npm/%40opentelemetry/semantic-conventions@1.45.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "68e3f8e666dc38a6d056f1567d09a0a0e3d3f11da2c1b6db825f379380ae8c657d06b26116bdea1b9e4c169c05b3860b69ba6e5b71e1cd463d790c4f943a9a67"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@opentelemetry/web-common@0.301.2",
+      "type": "library",
+      "name": "@opentelemetry/web-common",
+      "version": "0.301.2",
+      "purl": "pkg:npm/%40opentelemetry/web-common@0.301.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "77bfa6445e6bff069c7e93b03964687a2199213c7ebbc0c3e2c82ca7e673aa3df8fb1bd3e1cae5117f86e7e0a6e425c160b2462635fab76b5690a54dfa021e01"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/aspromise@1.1.2",
+      "type": "library",
+      "name": "@protobufjs/aspromise",
+      "version": "1.1.2",
+      "purl": "pkg:npm/%40protobufjs/aspromise@1.1.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8fe80a13112e2e62b0bf3dce811397b6b276506db1f028766195316a187eb351761d9fb001c79434b92fcbacca08f551914fbe65642b771b147905e6720e2ea1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/base64@1.1.2",
+      "type": "library",
+      "name": "@protobufjs/base64",
+      "version": "1.1.2",
+      "purl": "pkg:npm/%40protobufjs/base64@1.1.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "01991c000e6f9cdfefe0f0ea2b2311e65c7b859b6d3c380296ff3713ffc530d851d9331c2d485f4540470a64a5d288bdccc8030ea4542644b13b7c26f39f972e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/codegen@2.0.5",
+      "type": "library",
+      "name": "@protobufjs/codegen",
+      "version": "2.0.5",
+      "purl": "pkg:npm/%40protobufjs/codegen@2.0.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ce05c52f35b7029df77ba7745a58f8306226e827bc3bcf67fdaa54686341fe3c7e870fabb96129ec4c0652c85d2ca5510b1656d767e9f6be34135990adfff7e2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/eventemitter@1.1.1",
+      "type": "library",
+      "name": "@protobufjs/eventemitter",
+      "version": "1.1.1",
+      "purl": "pkg:npm/%40protobufjs/eventemitter@1.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "bd6d469b03193672fe80c45aa2f961f72657ef891cf934d4dc539b924baba4c691b417cb3f795d8d2f4a416970660ada444d3e76178412803177370943c79766"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/fetch@1.1.1",
+      "type": "library",
+      "name": "@protobufjs/fetch",
+      "version": "1.1.1",
+      "purl": "pkg:npm/%40protobufjs/fetch@1.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1a9a6d2ebb39eda74c4ae1e2dd5363d26005f1dc21dfa2cc69817a5f227a24c5a556c73eb78dad9b51d210398eb3703c7c2f72c9e8ac80b86c4d542890e674cf"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/float@1.0.2",
+      "type": "library",
+      "name": "@protobufjs/float",
+      "version": "1.0.2",
+      "purl": "pkg:npm/%40protobufjs/float@1.0.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0dd6fe9155e55ecb7d77e47d3df4c8c61d4474d920a117b9b4e5fab74d5fd656163af26748f0c1946db8d502f37323dda0d4ec6e52d476e8c6484e11ceb4d919"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/path@1.1.2",
+      "type": "library",
+      "name": "@protobufjs/path",
+      "version": "1.1.2",
+      "purl": "pkg:npm/%40protobufjs/path@1.1.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e8939c2794e6d3c74e1c06dd4771abbcffb25147e48c6e5e3ec1d87333052eadd998c9000fdf1c0e0713da2035949f4d57015de2d1ff8924a87b8e185a496d10"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/pool@1.1.0",
+      "type": "library",
+      "name": "@protobufjs/pool",
+      "version": "1.1.0",
+      "purl": "pkg:npm/%40protobufjs/pool@1.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d2410b6864880c12af7204b8ce48f3d4f79d75ab6b8d87263163a502e00fc0079c714acf1dd52aa3f27a2e2ca61c7122253e4dac5d54570c58d787fe7f2e1643"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@protobufjs/utf8@1.1.2",
+      "type": "library",
+      "name": "@protobufjs/utf8",
+      "version": "1.1.2",
+      "purl": "pkg:npm/%40protobufjs/utf8@1.1.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6f5510c1c119e320a73020fc0c02f55656ef04913dfc85f8153229ec11b5c58a5fdbd48b6b32d2aea5248f8c3b639cbb70254fe84e6d72aa9c234c5e98f907ba"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "@types/node@26.6.12",
+      "type": "library",
+      "name": "@types/node",
+      "version": "26.6.12",
+      "purl": "pkg:npm/%40types/node@26.6.12",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "87aeacd1e04e5377edd74887e38e6fcf9c6420dafba714ada98530aca0ec4cf952157f1ca6bf7936f3cbefffc45d1652587012e65850329fac4563b96b7b5e5e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "ansi-regex@5.0.1",
+      "type": "library",
+      "name": "ansi-regex",
+      "version": "5.0.1",
+      "purl": "pkg:npm/ansi-regex@5.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "aae2505e54d25062f62c7f52517a3c570b18e2ca1a9e1828e8b3529bce04d4b05c13cb373b4c29762473c91f73fd9649325316bf7eea38e6fda5d26531410a15"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "ansi-styles@4.3.0",
+      "type": "library",
+      "name": "ansi-styles",
+      "version": "4.3.0",
+      "purl": "pkg:npm/ansi-styles@4.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cdb07dac22404f5adb8e25436f686a2851cd60bc60b64f0d511c59dc86700f717a36dc5b5d94029e74a2d4b931f880e885d3e5169db6db05402c885e64941212"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "cjs-module-lexer@2.3.0",
+      "type": "library",
+      "name": "cjs-module-lexer",
+      "version": "2.3.0",
+      "purl": "pkg:npm/cjs-module-lexer@2.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9663720738ba8988aacab1314dcb5f9a377cb489f1f9d1eef4f0689937c7e515d2e77736ec9305260ccdbf94f20279b73e019ff8c2f2d3e5ace35fc7955c5d29"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "cliui@8.0.1",
+      "type": "library",
+      "name": "cliui",
+      "version": "8.0.1",
+      "purl": "pkg:npm/cliui@8.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "05278d9f2bacef90b8fff350f6042dd7f72c4d7ca8ffc49bf9a7cb024cc0a6d16e32ca1df4716890636e759a62fe8415ef786754afac47ee4f55131df83afb61"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "color-convert@2.0.1",
+      "type": "library",
+      "name": "color-convert",
+      "version": "2.0.1",
+      "purl": "pkg:npm/color-convert@2.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4511023ec8fb8aeff16f9a0a61cb051d2a6914d9ec8ffe763954d129be333f9a275f0545df3566993a0d70e7c60be0910e97cafd4e7ce1f320dfc64709a12529"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "color-name@1.1.4",
+      "type": "library",
+      "name": "color-name",
+      "version": "1.1.4",
+      "purl": "pkg:npm/color-name@1.1.4",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "74ecbedc0b96ddadb035b64722e319a537208c6b8b53fb812ffb9b71917d3976c3a3c7dfe0ef32569e417f479f4bcb84a18a39ab8171edd63d3a04065e002c40"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "debug@4.4.3",
+      "type": "library",
+      "name": "debug",
+      "version": "4.4.3",
+      "purl": "pkg:npm/debug@4.4.3",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "446c305a7c10be455f6af295b76d8518bc3ec5849dcc04709b4aeee83853540dee994e6165cdbc57790ee2cb6062bcab4e52e9baf808f468a28e5b408cd6dca8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "emoji-regex@8.0.0",
+      "type": "library",
+      "name": "emoji-regex",
+      "version": "8.0.0",
+      "purl": "pkg:npm/emoji-regex@8.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3128d8cdc58d380d1ec001e9cf4331a5816fc20eb28f2d4d1b7c6d7a8ab3eb8e150a8fd13e09ebd7f186b7e89cde2253cd0f04bb74dd335e126b09d5526184e8"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "es-module-lexer@3.0.6",
+      "type": "library",
+      "name": "es-module-lexer",
+      "version": "3.0.6",
+      "purl": "pkg:npm/es-module-lexer@3.0.6",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7717a38c618e9e7e16d473b08134d71c94ba685723b717bbf30802e51ab3ba463f3ad954ef191799637413035f62f30ed686d569656b8212eccaa9bc7a0a3fab"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "escalade@3.2.0",
+      "type": "library",
+      "name": "escalade",
+      "version": "3.2.0",
+      "purl": "pkg:npm/escalade@3.2.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5948f6aa5c5a42d3b883a3eae5cdbd193716183c9df22b4bf334e58a98040b3dc97ac02288e2a8b5df0953aa2d0773c00a01bac64254c9585ba0c4be6e37bf8c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "faye-websocket@0.11.4",
+      "type": "library",
+      "name": "faye-websocket",
+      "version": "0.11.4",
+      "purl": "pkg:npm/faye-websocket@0.11.4",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0b36c297095702e891400954c9fa8f82f3e834a4dc9133c67f0655e1974085570fda587d294c498366f91a413b5db8ca4376099d0f73e83f67b4b02507eb4ff2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "firebase@13.5.1",
+      "type": "library",
+      "name": "firebase",
+      "version": "13.5.1",
+      "purl": "pkg:npm/firebase@13.5.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c4d1f47d8927c06c5cb664e3637e19bdf870ceea7d36a082647ec6f777867819ac43d491744b5843446da95cd8cbe21b09fb556f0a1112c7e77362a8dea2d116"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "get-caller-file@2.0.5",
+      "type": "library",
+      "name": "get-caller-file",
+      "version": "2.0.5",
+      "purl": "pkg:npm/get-caller-file@2.0.5",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0f214fdc133fdd81d340e0942ffc343991d1d25a4a786af1a2d70759ca8d11d9e5b6a1705d57e110143de1e228df801f429a34ac6922e1cc8889fb58d3a87616"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "http-parser-js@0.5.10",
+      "type": "library",
+      "name": "http-parser-js",
+      "version": "0.5.10",
+      "purl": "pkg:npm/http-parser-js@0.5.10",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3f2b2ec3d5e952ae5d55cff648c1e9b93634d51165f1fb6d81ccae9e32fb78432118cddc23878e9a20b27090d50a8ffb3bb0a57d00f749a23a7ed0f3a8e5d830"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "idb@7.1.1",
+      "type": "library",
+      "name": "idb",
+      "version": "7.1.1",
+      "purl": "pkg:npm/idb@7.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "81c85eb16073caf18744ef56f2dcd45850f2728c398308ef14a7f257d145df663b179d3264ca7b98ff93da6248585c78f7389cab20b8b9e7c7335ee8eb128855"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "import-in-the-middle@3.7.2",
+      "type": "library",
+      "name": "import-in-the-middle",
+      "version": "3.7.2",
+      "purl": "pkg:npm/import-in-the-middle@3.7.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b41a38329d46a4d6a6ee30d9a8c4ca3d6d1a842e44b658ad2115393ba05f6e4f865c2eda73a730950bb68ff7fb71ebeb5c48ac650f9594f32c0edbd525de31a1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "is-fullwidth-code-point@3.0.0",
+      "type": "library",
+      "name": "is-fullwidth-code-point",
+      "version": "3.0.0",
+      "purl": "pkg:npm/is-fullwidth-code-point@3.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "cf29a6e7ebbeb02b125b20fda8d69e8d5dc316f84229c94a762cd868952e1c0f3744b8dbee74ae1a775d0871afd2193e298ec130096c59e2b851e83a115e9742"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "lodash.camelcase@4.3.0",
+      "type": "library",
+      "name": "lodash.camelcase",
+      "version": "4.3.0",
+      "purl": "pkg:npm/lodash.camelcase@4.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4f0b849c29f16dcdeb02f85ffcb6c6eed2540f386a5f2167bf776dccb38f8021bf84e0cbed6167b1bc24b640fbc9457446bade3ff9753c02eafd84a0e95be394"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "long@5.3.2",
+      "type": "library",
+      "name": "long",
+      "version": "5.3.2",
+      "purl": "pkg:npm/long@5.3.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "98d0206751a6c8d843ec0baa9d31b7fd5436ea8efad3e65804f2a33efba03bcfa72db61f5fa4d5a493ec781be8a5b758faaa59fe52949e611cd4b799612dd000"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "module-details-from-path@1.0.4",
+      "type": "library",
+      "name": "module-details-from-path",
+      "version": "1.0.4",
+      "purl": "pkg:npm/module-details-from-path@1.0.4",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "10658a83100b18c833bf1605d54c864f2d075d7ff6bc72e4c3af8dbc3296da3ca959b1e98d0ba3e1431ca905971c444985518a8a4a254f4e86ddb70a7b87e2ef"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "ms@2.1.3",
+      "type": "library",
+      "name": "ms",
+      "version": "2.1.3",
+      "purl": "pkg:npm/ms@2.1.3",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "protobufjs@7.6.6",
+      "type": "library",
+      "name": "protobufjs",
+      "version": "7.6.6",
+      "purl": "pkg:npm/protobufjs@7.6.6",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7580d67634a5e5135bed280fc4641c454f86b6f3fbb367e992b634af8df63dc388699d3fac17311199d037aee226116e422570ef9e090e83ebb8f08d746b1b8e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "re2js@2.11.0",
+      "type": "library",
+      "name": "re2js",
+      "version": "2.11.0",
+      "purl": "pkg:npm/re2js@2.11.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "01411839987cd277434ec3b89607bf235e7c27fdc33dd04cca5d4097bbf4d5b45b2df6eb99301863e43325a34d84da2c132ca5d09b0fc3a6972ff4ce0abaeed1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "require-directory@2.1.1",
+      "type": "library",
+      "name": "require-directory",
+      "version": "2.1.1",
+      "purl": "pkg:npm/require-directory@2.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "7c6c4423bfb0b06f71aef763b2b9662f6d8e3134e21d1c0032ba2211e320abc833a0b0bf3d0afb46c4434932d483f6d9019b45f9354890773aff84482abba2f9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "require-in-the-middle@8.0.1",
+      "type": "library",
+      "name": "require-in-the-middle",
+      "version": "8.0.1",
+      "purl": "pkg:npm/require-in-the-middle@8.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "413ec554c5df58e6056de44117a9eef88eadaf64dfdeed2af112048cda1bfe178a63f9e1eddac3fe4ede78c1664908274ed0b32c3702bbf5c49e95b6c24e3109"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "safe-buffer@5.2.1",
+      "type": "library",
+      "name": "safe-buffer",
+      "version": "5.2.1",
+      "purl": "pkg:npm/safe-buffer@5.2.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ae9dd2a34eca71d9a629b1af81a37141226bedb1954959394bd12ad45fa9a5b468ef4f9879a0f1930e4377c34f37e183e9b8e7626d95b8fb825e6a6e62f9825d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "string-width@4.2.3",
+      "type": "library",
+      "name": "string-width",
+      "version": "4.2.3",
+      "purl": "pkg:npm/string-width@4.2.3",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "c0ac90450a63274b08a7ad84ad265d1ac8cc256b1aa79a1136284786ee86ec954effd8c807a5327af2feb57b8eaab9e0f23fdcc4a4d6c96530bd24eb8a2673fe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "strip-ansi@6.0.1",
+      "type": "library",
+      "name": "strip-ansi",
+      "version": "6.0.1",
+      "purl": "pkg:npm/strip-ansi@6.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "637f153d21dcaa416b0a916743dbee4979aabaebf9a1738aa46793e9a1abaf7a3719cf409556ba2417d448e0a76f1186645fbfd28a08ecaacfb944b3b54754e4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "tslib@2.9.1",
+      "type": "library",
+      "name": "tslib",
+      "version": "2.9.1",
+      "purl": "pkg:npm/tslib@2.9.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "0BSD"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "undici-types@8.9.0",
+      "type": "library",
+      "name": "undici-types",
+      "version": "8.9.0",
+      "purl": "pkg:npm/undici-types@8.9.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2930f2453617f2c5a629702290f1c74b273adc244f11331cb728ca16ea5c0ba3812d74f7c6c3747bd685ee6fa6217bad156a545ee79db68c06ee22cece9d2442"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "web-vitals@4.2.4",
+      "type": "library",
+      "name": "web-vitals",
+      "version": "4.2.4",
+      "purl": "pkg:npm/web-vitals@4.2.4",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "af80c8969ac01b027b60cd75559a7847cf389b456682be8400a7b73fe90ed0f3e3dd49eacafbf9f6b7337fa52219c6fd67c43165572a28dc2ffe0d1635d5b0b3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "websocket-driver@0.8.3",
+      "type": "library",
+      "name": "websocket-driver",
+      "version": "0.8.3",
+      "purl": "pkg:npm/websocket-driver@0.8.3",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a7cf945f47761fe80a7db6873a1af6d35b0d43ffaf9a40942d21aa449a79a4ec73386f0a2869dbbb3a83ba1a0faa728d0bfbe033573408e74c2924e36ac0cda4"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "websocket-extensions@0.3.0",
+      "type": "library",
+      "name": "websocket-extensions",
+      "version": "0.3.0",
+      "purl": "pkg:npm/websocket-extensions@0.3.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "04f6107c5cb44132226e771abc16564e71e7d52a49cead5ffb6bbaa8f37a4a7a1a4f028d57953f3ca86075d72619d3d9b8f9d75f0e350188b4bbc06a3a46c46c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "wrap-ansi@7.0.0",
+      "type": "library",
+      "name": "wrap-ansi",
+      "version": "7.0.0",
+      "purl": "pkg:npm/wrap-ansi@7.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6151888f691a98b493c70e8db198e80717d2c2c9f4c9c75eb26738a7e436d5ce733ee675a65f8d7f155dc4fb5d1ef98d54e43a5d2606e0052dcadfc58bb0f5e9"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "y18n@5.0.8",
+      "type": "library",
+      "name": "y18n",
+      "version": "5.0.8",
+      "purl": "pkg:npm/y18n@5.0.8",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d297c5cde81e0d62472480264cb44fd83c078dd179b3b8e8f6dbb3b5d43102120d09dbd2fb79c620da8f774d00a61a8947fd0b8403544baffeed209bf7c60e7c"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "yargs@17.7.3",
+      "type": "library",
+      "name": "yargs",
+      "version": "17.7.3",
+      "purl": "pkg:npm/yargs@17.7.3",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "199b63c66fc9ff84d2c6e2f714d6230a62e4b414e7230feb56629223229e6006699890768a0f556ae082e71b1af3618d29528302aa4e9f7295ccdb74ce6ad4d2"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "bom-ref": "yargs-parser@21.1.1",
+      "type": "library",
+      "name": "yargs-parser",
+      "version": "21.1.1",
+      "purl": "pkg:npm/yargs-parser@21.1.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b55a6c256ec376379c0221696c80757b7ab1210b04e8da0f739fde4ddadb6c80b88742d5b16867a1ade0fa6d87725048ba31f3b31678549540f8652e736fcb07"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "auladoc-sync-lab@0.1.0",
+      "dependsOn": [
+        "@firebase/rules-unit-testing@6.0.0",
+        "firebase@13.5.1"
+      ]
+    },
+    {
+      "ref": "@firebase/ai@3.2.0",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-types@0.9.6",
+        "@firebase/app-check-interop-types@0.3.6",
+        "@firebase/component@0.7.6",
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/analytics@0.10.27",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/installations@0.6.25",
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/analytics-compat@0.2.33",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/component@0.7.6",
+        "@firebase/analytics@0.10.27",
+        "@firebase/analytics-types@0.8.5",
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/analytics-types@0.8.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@firebase/app@0.16.8",
+      "dependsOn": [
+        "@firebase/util@1.15.4",
+        "@firebase/logger@0.5.2",
+        "@firebase/component@0.7.6",
+        "idb@7.1.1",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/app-check@0.14.0",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "@firebase/logger@0.5.2",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/app-check-compat@0.5.0",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/app-check@0.14.0",
+        "@firebase/app-check-types@0.6.0",
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/app-check-interop-types@0.3.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "@firebase/app-check-types@0.6.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@firebase/app-compat@0.5.24",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/util@1.15.4",
+        "@firebase/logger@0.5.2",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/app-types@0.9.6",
+      "dependsOn": [
+        "@firebase/logger@0.5.2"
+      ]
+    },
+    {
+      "ref": "@firebase/auth@1.13.13",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/component@0.7.6",
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/auth-compat@0.6.18",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/auth@1.13.13",
+        "@firebase/auth-types@0.13.2",
+        "@firebase/component@0.7.6",
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/auth-interop-types@0.2.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "@firebase/auth-types@0.13.2",
+      "dependsOn": [
+        "@firebase/app-types@0.9.6",
+        "@firebase/util@1.15.4"
+      ]
+    },
+    {
+      "ref": "@firebase/component@0.7.6",
+      "dependsOn": [
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/crashlytics@0.2.1",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-types@0.9.6",
+        "@firebase/component@0.7.6",
+        "@firebase/installations@0.6.25",
+        "@firebase/util@1.15.4",
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/browser-api@0.1.0",
+        "@opentelemetry/browser-instrumentation@0.11.0",
+        "@opentelemetry/core@3.2.0",
+        "@opentelemetry/instrumentation@0.301.2",
+        "@opentelemetry/instrumentation-document-load@0.70.1",
+        "@opentelemetry/instrumentation-fetch@0.301.2",
+        "@opentelemetry/instrumentation-xml-http-request@0.301.2",
+        "@opentelemetry/otlp-exporter-base@0.301.2",
+        "@opentelemetry/otlp-transformer@0.301.2",
+        "@opentelemetry/resources@3.2.0",
+        "@opentelemetry/sdk-logs@3.2.0",
+        "@opentelemetry/sdk-trace@3.2.0",
+        "@opentelemetry/semantic-conventions@1.45.0",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/data-connect@0.7.5",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/auth-interop-types@0.2.6",
+        "@firebase/component@0.7.6",
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/database@1.1.8",
+      "dependsOn": [
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "@firebase/app-check-interop-types@0.3.6",
+        "@firebase/auth-interop-types@0.2.6",
+        "faye-websocket@0.11.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/database-compat@2.1.10",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/database@1.1.8",
+        "@firebase/database-types@1.0.23",
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/database-types@1.0.23",
+      "dependsOn": [
+        "@firebase/app-types@0.9.6",
+        "@firebase/util@1.15.4"
+      ]
+    },
+    {
+      "ref": "@firebase/firestore@4.21.0",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/component@0.7.6",
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "@firebase/webchannel-wrapper@1.0.7",
+        "@grpc/grpc-js@1.14.7",
+        "@grpc/proto-loader@0.8.1",
+        "re2js@2.11.0",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/firestore-compat@0.4.19",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/component@0.7.6",
+        "@firebase/firestore@4.21.0",
+        "@firebase/util@1.15.4",
+        "@firebase/firestore-types@3.0.5",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/firestore-types@3.0.5",
+      "dependsOn": [
+        "@firebase/app-types@0.9.6",
+        "@firebase/util@1.15.4"
+      ]
+    },
+    {
+      "ref": "@firebase/functions@0.15.0",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/component@0.7.6",
+        "@firebase/messaging-interop-types@0.2.6",
+        "@firebase/auth-interop-types@0.2.6",
+        "@firebase/app-check-interop-types@0.3.6",
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/functions-compat@0.5.1",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/component@0.7.6",
+        "@firebase/functions@0.15.0",
+        "@firebase/functions-types@0.6.5",
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/functions-types@0.6.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@firebase/installations@0.6.25",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "idb@7.1.1",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/installations-compat@0.2.25",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/installations@0.6.25",
+        "@firebase/installations-types@0.5.5",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/installations-types@0.5.5",
+      "dependsOn": [
+        "@firebase/app-types@0.9.6"
+      ]
+    },
+    {
+      "ref": "@firebase/logger@0.5.2",
+      "dependsOn": [
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/messaging@0.13.4",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/installations@0.6.25",
+        "@firebase/messaging-interop-types@0.2.6",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "idb@7.1.1",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/messaging-compat@0.2.31",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/messaging@0.13.4",
+        "@firebase/component@0.7.6",
+        "@firebase/util@1.15.4",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/messaging-interop-types@0.2.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "@firebase/performance@0.7.15",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/logger@0.5.2",
+        "@firebase/installations@0.6.25",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1",
+        "web-vitals@4.2.4"
+      ]
+    },
+    {
+      "ref": "@firebase/performance-compat@0.2.28",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/performance@0.7.15",
+        "@firebase/performance-types@0.2.5",
+        "@firebase/util@1.15.4",
+        "@firebase/logger@0.5.2",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/performance-types@0.2.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@firebase/remote-config@0.10.1",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/installations@0.6.25",
+        "@firebase/logger@0.5.2",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/remote-config-compat@0.2.32",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/remote-config@0.10.1",
+        "@firebase/remote-config-types@0.5.2",
+        "@firebase/util@1.15.4",
+        "@firebase/logger@0.5.2",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/remote-config-types@0.5.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "@firebase/rules-unit-testing@6.0.0",
+      "dependsOn": [
+        "firebase@13.5.1"
+      ]
+    },
+    {
+      "ref": "@firebase/storage@0.14.7",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/storage-compat@0.4.7",
+      "dependsOn": [
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/storage@0.14.7",
+        "@firebase/storage-types@0.8.5",
+        "@firebase/util@1.15.4",
+        "@firebase/component@0.7.6",
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/storage-types@0.8.5",
+      "dependsOn": [
+        "@firebase/app-types@0.9.6",
+        "@firebase/util@1.15.4"
+      ]
+    },
+    {
+      "ref": "@firebase/util@1.15.4",
+      "dependsOn": [
+        "tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "@firebase/webchannel-wrapper@1.0.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "@grpc/grpc-js@1.14.7",
+      "dependsOn": [
+        "@grpc/proto-loader@0.8.1",
+        "@js-sdsl/ordered-map@4.4.2"
+      ]
+    },
+    {
+      "ref": "@grpc/proto-loader@0.8.1",
+      "dependsOn": [
+        "lodash.camelcase@4.3.0",
+        "long@5.3.2",
+        "protobufjs@7.6.6",
+        "yargs@17.7.3"
+      ]
+    },
+    {
+      "ref": "@js-sdsl/ordered-map@4.4.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "@opentelemetry/api@1.10.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@opentelemetry/api-logs@0.223.0",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/browser-api@0.1.0",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/api-logs@0.223.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/browser-instrumentation@0.11.0",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/api-logs@0.223.0",
+        "@opentelemetry/browser-api@0.1.0",
+        "@opentelemetry/semantic-conventions@1.45.0",
+        "web-vitals@6.2.3"
+      ]
+    },
+    {
+      "ref": "web-vitals@6.2.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "@opentelemetry/core@3.2.0",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/semantic-conventions@1.45.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/instrumentation@0.301.2",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "import-in-the-middle@3.7.2",
+        "require-in-the-middle@8.0.1"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/instrumentation-document-load@0.70.1",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.2.0",
+        "@opentelemetry/instrumentation@0.301.2",
+        "@opentelemetry/semantic-conventions@1.45.0",
+        "@opentelemetry/web-common@0.301.2"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/instrumentation-fetch@0.301.2",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/instrumentation@0.301.2",
+        "@opentelemetry/semantic-conventions@1.45.0",
+        "@opentelemetry/web-common@0.301.2"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/core@3.1.1",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/semantic-conventions@1.45.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/instrumentation-xml-http-request@0.301.2",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/instrumentation@0.301.2",
+        "@opentelemetry/semantic-conventions@1.45.0",
+        "@opentelemetry/web-common@0.301.2"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/otlp-exporter-base@0.301.2",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/otlp-transformer@0.301.2"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/otlp-transformer@0.301.2",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/resources@3.1.1",
+        "@opentelemetry/sdk-logs@3.1.1",
+        "@opentelemetry/sdk-metrics@3.1.1",
+        "@opentelemetry/sdk-trace@3.1.1"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/resources@3.1.1",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/semantic-conventions@1.45.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/sdk-logs@3.1.1",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/resources@3.1.1",
+        "@opentelemetry/semantic-conventions@1.45.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/sdk-trace@3.1.1",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/resources@3.1.1",
+        "@opentelemetry/semantic-conventions@1.45.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/resources@3.2.0",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.2.0",
+        "@opentelemetry/semantic-conventions@1.45.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/sdk-logs@3.2.0",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.2.0",
+        "@opentelemetry/resources@3.2.0",
+        "@opentelemetry/semantic-conventions@1.45.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/sdk-metrics@3.1.1",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/resources@3.1.1"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/sdk-trace@3.2.0",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.2.0",
+        "@opentelemetry/resources@3.2.0",
+        "@opentelemetry/semantic-conventions@1.45.0"
+      ]
+    },
+    {
+      "ref": "@opentelemetry/semantic-conventions@1.45.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@opentelemetry/web-common@0.301.2",
+      "dependsOn": [
+        "@opentelemetry/api@1.10.0",
+        "@opentelemetry/core@3.1.1",
+        "@opentelemetry/sdk-logs@3.1.1",
+        "@opentelemetry/sdk-trace@3.1.1"
+      ]
+    },
+    {
+      "ref": "@protobufjs/aspromise@1.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "@protobufjs/base64@1.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "@protobufjs/codegen@2.0.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "@protobufjs/eventemitter@1.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "@protobufjs/fetch@1.1.1",
+      "dependsOn": [
+        "@protobufjs/aspromise@1.1.2"
+      ]
+    },
+    {
+      "ref": "@protobufjs/float@1.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "@protobufjs/path@1.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "@protobufjs/pool@1.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "@protobufjs/utf8@1.1.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "@types/node@26.6.12",
+      "dependsOn": [
+        "undici-types@8.9.0"
+      ]
+    },
+    {
+      "ref": "ansi-regex@5.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "ansi-styles@4.3.0",
+      "dependsOn": [
+        "color-convert@2.0.1"
+      ]
+    },
+    {
+      "ref": "cjs-module-lexer@2.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "cliui@8.0.1",
+      "dependsOn": [
+        "string-width@4.2.3",
+        "strip-ansi@6.0.1",
+        "wrap-ansi@7.0.0"
+      ]
+    },
+    {
+      "ref": "color-convert@2.0.1",
+      "dependsOn": [
+        "color-name@1.1.4"
+      ]
+    },
+    {
+      "ref": "color-name@1.1.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "debug@4.4.3",
+      "dependsOn": [
+        "ms@2.1.3"
+      ]
+    },
+    {
+      "ref": "emoji-regex@8.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "es-module-lexer@3.0.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "escalade@3.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "faye-websocket@0.11.4",
+      "dependsOn": [
+        "websocket-driver@0.8.3"
+      ]
+    },
+    {
+      "ref": "firebase@13.5.1",
+      "dependsOn": [
+        "@firebase/ai@3.2.0",
+        "@firebase/app@0.16.8",
+        "@firebase/app-compat@0.5.24",
+        "@firebase/app-types@0.9.6",
+        "@firebase/auth@1.13.13",
+        "@firebase/auth-compat@0.6.18",
+        "@firebase/crashlytics@0.2.1",
+        "@firebase/data-connect@0.7.5",
+        "@firebase/database@1.1.8",
+        "@firebase/database-compat@2.1.10",
+        "@firebase/firestore@4.21.0",
+        "@firebase/firestore-compat@0.4.19",
+        "@firebase/functions@0.15.0",
+        "@firebase/functions-compat@0.5.1",
+        "@firebase/installations@0.6.25",
+        "@firebase/installations-compat@0.2.25",
+        "@firebase/messaging@0.13.4",
+        "@firebase/messaging-compat@0.2.31",
+        "@firebase/storage@0.14.7",
+        "@firebase/storage-compat@0.4.7",
+        "@firebase/performance@0.7.15",
+        "@firebase/performance-compat@0.2.28",
+        "@firebase/remote-config@0.10.1",
+        "@firebase/remote-config-compat@0.2.32",
+        "@firebase/analytics@0.10.27",
+        "@firebase/analytics-compat@0.2.33",
+        "@firebase/app-check@0.14.0",
+        "@firebase/app-check-compat@0.5.0",
+        "@firebase/util@1.15.4"
+      ]
+    },
+    {
+      "ref": "get-caller-file@2.0.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "http-parser-js@0.5.10",
+      "dependsOn": []
+    },
+    {
+      "ref": "idb@7.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "import-in-the-middle@3.7.2",
+      "dependsOn": [
+        "cjs-module-lexer@2.3.0",
+        "es-module-lexer@3.0.6",
+        "module-details-from-path@1.0.4"
+      ]
+    },
+    {
+      "ref": "is-fullwidth-code-point@3.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "lodash.camelcase@4.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "long@5.3.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "module-details-from-path@1.0.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "ms@2.1.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "protobufjs@7.6.6",
+      "dependsOn": [
+        "@protobufjs/aspromise@1.1.2",
+        "@protobufjs/base64@1.1.2",
+        "@protobufjs/codegen@2.0.5",
+        "@protobufjs/eventemitter@1.1.1",
+        "@protobufjs/fetch@1.1.1",
+        "@protobufjs/float@1.0.2",
+        "@protobufjs/path@1.1.2",
+        "@protobufjs/pool@1.1.0",
+        "@protobufjs/utf8@1.1.2",
+        "@types/node@26.6.12",
+        "long@5.3.2"
+      ]
+    },
+    {
+      "ref": "re2js@2.11.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "require-directory@2.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "require-in-the-middle@8.0.1",
+      "dependsOn": [
+        "debug@4.4.3",
+        "module-details-from-path@1.0.4"
+      ]
+    },
+    {
+      "ref": "safe-buffer@5.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "string-width@4.2.3",
+      "dependsOn": [
+        "emoji-regex@8.0.0",
+        "is-fullwidth-code-point@3.0.0",
+        "strip-ansi@6.0.1"
+      ]
+    },
+    {
+      "ref": "strip-ansi@6.0.1",
+      "dependsOn": [
+        "ansi-regex@5.0.1"
+      ]
+    },
+    {
+      "ref": "tslib@2.9.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "undici-types@8.9.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "web-vitals@4.2.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "websocket-driver@0.8.3",
+      "dependsOn": [
+        "http-parser-js@0.5.10",
+        "safe-buffer@5.2.1",
+        "websocket-extensions@0.3.0"
+      ]
+    },
+    {
+      "ref": "websocket-extensions@0.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "wrap-ansi@7.0.0",
+      "dependsOn": [
+        "ansi-styles@4.3.0",
+        "string-width@4.2.3",
+        "strip-ansi@6.0.1"
+      ]
+    },
+    {
+      "ref": "y18n@5.0.8",
+      "dependsOn": []
+    },
+    {
+      "ref": "yargs@17.7.3",
+      "dependsOn": [
+        "cliui@8.0.1",
+        "escalade@3.2.0",
+        "get-caller-file@2.0.5",
+        "require-directory@2.1.1",
+        "string-width@4.2.3",
+        "y18n@5.0.8",
+        "yargs-parser@21.1.1"
+      ]
+    },
+    {
+      "ref": "yargs-parser@21.1.1",
+      "dependsOn": []
+    }
+  ]
+}

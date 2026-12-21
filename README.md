@@ -4,6 +4,12 @@ Aplicación de gestión docente para PC y celular. La rama [dev-v070](https://gi
 
 La RC2 incorpora sedes y aulas con padrón propio, historial de mesas de examen, controles de cierre y recuperación, grillas móviles, comparación de asistencia y libro, trayectoria local, cambio de comisión, papelera protegida y seguimiento por cohortes. También incluye selección y copiado de bloques, referencias de celdas en importaciones, asistencia desde la inscripción como opción, recesos por intervalo, avance por horas y comparación de ciclos en el tablero. Consultá el [detalle de verificación](docs/informe.md) y el [resultado de la rama](https://github.com/ppdperez-hue/Auladoc/actions?query=branch%3Adev-v070).
 
+## Sincronización en laboratorio · 21/12/2026
+
+Esta rama contiene un ensayo local para perfiles ficticios. No conecta la aplicación habitual con ninguna nube. La consulta rápida de asistencia se encuentra en [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070). No uses datos reales para probar estas variantes.
+
+[Resultados y decisiones](docs/informe-sync.md) · [Probar en dos perfiles](docs/manual-sync.md) · [Registro S01–S29](docs/registro-sincronizacion.md) · [GitHub Actions](https://github.com/ppdperez-hue/Auladoc/actions/runs/50791421955)
+
 ## Plan ampliado · 16/12/2026
 
 Se mantienen los [600 requisitos originales](docs/registro-maestro.md). La [ampliación](docs/ampliacion.md) distingue criterios propios, referencias, reglas y prioridades. La primera revisión incluye advertencia para JSON en claro, comprobación previa de archivos, protección de la página de rescate e inventario de componentes. Las dos modalidades y las seis paletas siguen en el plan de desarrollo. No se activó sincronización remota.

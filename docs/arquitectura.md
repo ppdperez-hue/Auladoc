@@ -1,5 +1,7 @@
 # Arquitectura y mantenimiento de RC2
 
+En esta rama, consultá también la [arquitectura y decisiones de sincronización](informe-sync.md#arquitectura-y-decisiones). La base conserva su esquema local y únicamente el laboratorio marcado puede vincular la cola.
+
 ## Aplicación local
 
 AulaDoc sigue siendo una aplicación estática en JavaScript. La página carga scripts clásicos en orden, sin compilación. Los módulos comparten algunas funciones y contexto global. Migrar los manejadores heredados a módulos ES con importaciones explícitas es trabajo pendiente. La separación actual permite evolucionar una función por vez.

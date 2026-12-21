@@ -1,5 +1,7 @@
 # AulaDoc v0.7.0 RC2 · Manual docente
 
+En dev-sync, el [anexo de prueba y recuperación](manual-sync.md) explica el alcance de la sincronización experimental. La edición habitual continúa siendo local.
+
 ## 1. Instalación y primera apertura
 
 Esta candidata se prueba con nombres inventados. El [sitio de uso habitual](https://ppdperez-hue.github.io/Auladoc/) mantiene la edición estable. Si querés evaluar la nueva versión, usá una dirección separada. Compartir la misma dirección web entre una prueba y producción puede dar acceso a la misma base incluso si cambia la carpeta.
