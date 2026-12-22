@@ -8,10 +8,10 @@ async function ready(p) {
     .toBe(true);
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
 }
-test('inicio, manifiesto, iconos y control del worker', async ({ page: p, browserName }) => {
+test('inicio, manifiesto, iconos y control del worker', async ({ page: p, browserName, baseURL }) => {
   const other = [];
   p.on('request', (r) => {
-    if (!r.url().startsWith('http://127.0.0.1:4173/')) other.push(r.url());
+    if (new URL(r.url()).origin !== new URL(baseURL).origin) other.push(r.url());
   });
   await open(p, null);
   await ready(p);

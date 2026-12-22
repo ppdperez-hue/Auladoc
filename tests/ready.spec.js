@@ -265,3 +265,146 @@ test('respaldo completo de un perfil y restauración en otro navegador vacío de
     await rm(path, { force: true, recursive: true });
   }
 });
+
+test('bloqueo al vencer el plazo, clave incorrecta, sesión terminada y salida segura', async ({
+  page: p,
+}) => {
+  test.setTimeout(55000);
+  await open(p);
+  await createProfile(p, 'copy');
+  await unlock(p);
+  await act(p, 'privacy');
+  await p.locator('#idleMinutes').selectOption('2');
+  await idle(p);
+  await act(p, 'home');
+  const records = await data(p);
+  await p.clock.install();
+  await p.keyboard.press('End');
+  await p.clock.fastForward(121000);
+  await expect(p.locator(gate)).toBeVisible();
+  await p.keyboard.press('Escape');
+  await expect(p.locator(gate)).toBeVisible();
+  await field(p, 'pass').fill('Acceso incorrecto de ejemplo');
+  await p.locator(gate + ' button.primary').click();
+  await expect(p.locator(gate + ' [role=alert]').first()).toContainText('no coincide');
+  await p.clock.fastForward(1500);
+  await unlock(p);
+  expect(await data(p)).toEqual(records);
+  await act(p, 'privacy');
+  await p.locator('[data-action=privateExit]').click();
+  await expect(p.locator(gate)).toBeVisible();
+  await expect(p.locator('#appView')).not.toContainText('Escuela de prueba');
+  await unlock(p);
+  expect(await data(p)).toEqual(records);
+});
+
+test('personalizar y mover el escritorio sin red, transferir el diseño sin alumnos y restablecer', async ({
+  page: p,
+  offlineOrigin,
+  browserName,
+}) => {
+  test.setTimeout(50000);
+  await open(p, undefined, undefined, offlineOrigin.url);
+  await expect.poll(() => p.evaluate(() => checkOfflineFiles()), { timeout: 15000 }).toBe(true);
+  await disconnect(p, offlineOrigin, browserName);
+  const original = await data(p);
+  const root = p.locator('html');
+  await act(p, 'appearance');
+  await expect(root).toHaveAttribute('data-palette', 'petrol');
+  await expect(root).toHaveAttribute('data-mode', 'context');
+  await expect(root).toHaveAttribute('data-motion', 'balanced');
+  await field(p, 'mode').selectOption('desk');
+  for (const [k, options] of Object.entries({
+    face: ['inter', 'native', 'manrope', 'mix'],
+    density: ['compact', 'normal', 'wide'],
+    motion: ['off', 'fluid', 'balanced', 'quick'],
+    scheme: ['dark', 'light'],
+    size: ['112', '125', '150', '100'],
+  })) {
+    for (const opt of options) {
+      await field(p, k).selectOption(opt);
+      if (k === 'size') expect(await root.evaluate((e) => e.style.fontSize)).toBe(opt + '%');
+      else await expect(root).toHaveAttribute('data-' + k, opt);
+    }
+  }
+  await p.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await field(p, 'scheme').selectOption('auto');
+  await expect(root).toHaveAttribute('data-scheme', 'dark');
+  await p.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await expect(root).toHaveAttribute('data-scheme', 'light');
+  await act(p, 'home');
+  const widget = p.locator('[data-widget]').first();
+  const originalWidget = await widget.getAttribute('data-widget');
+  const fold = widget.locator('[data-arrange=fold]');
+  await fold.click();
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await fold.click();
+  await expect(fold).toHaveAttribute('aria-expanded', 'true');
+  const wide = await widget.evaluate((e) => e.classList.contains('wide'));
+  await widget.locator('summary').last().click();
+  await widget.locator('[data-arrange=wide]').click();
+  expect(await widget.evaluate((e) => e.classList.contains('wide'))).toBe(!wide);
+  await widget.locator('[data-arrange=visible]').click();
+  await expect(widget).not.toHaveAttribute('data-widget', originalWidget);
+  await act(p, 'appearance');
+  await p.locator('details summary').filter({ hasText: 'Llevar la apariencia' }).click();
+  const dl = await download(p, () => p.locator('#exportDesign').click());
+  const file = await readFile(await dl.path());
+  expect(file.toString()).not.toMatch(/Escuela de prueba|Física I|Alfa|Ana|L1|Observación privada/);
+  await act(p, 'resetAppearance');
+  await expect(root).toHaveAttribute('data-mode', 'context');
+  await p
+    .locator('#importDesign')
+    .setInputFiles({ name: 'apariencia.json', mimeType: 'application/json', buffer: file });
+  await expect(root).toHaveAttribute('data-mode', 'desk');
+  await act(p, 'deskSettings');
+  await act(p, 'deskReset');
+  await act(p, 'home');
+  await expect(widget).toHaveAttribute('data-widget', originalWidget);
+  await p.reload();
+  await expect(root).toHaveAttribute('data-density', 'wide');
+  await expect(root).toHaveAttribute('data-mode', 'desk');
+  await act(p, 'finder');
+  await p.locator('dialog.finder input').fill('Alfa');
+  await expect(p.locator('dialog.finder .results')).toContainText('Ana');
+  await p.keyboard.press('Escape');
+  expect(await data(p)).toEqual(original);
+});
+
+test('el encabezado mantiene contraste desde el primer instante en las seis paletas', async ({
+  page: p,
+}) => {
+  await open(p);
+  for (const palette of ['petrol', 'navy', 'nordic', 'sage', 'indigo', 'graphite']) {
+    await act(p, 'appearance');
+    await field(p, 'palette').selectOption(palette);
+    await act(p, 'home');
+    const result = await p.locator('.hero').evaluate((hero) => {
+      const style = getComputedStyle(hero);
+      const light = (rgb) => {
+        const [r, g, b] = rgb
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map((x) => Number(x) / 255)
+          .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const bg = light(style.backgroundColor);
+      const ratio = Math.min(
+        ...[...hero.querySelectorAll('p,h1')].map((el) => {
+          const fg = light(getComputedStyle(el).color);
+          return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+        }),
+      );
+      const frames = hero.getAnimations().flatMap((a) => a.effect.getKeyframes());
+      return {
+        ratio,
+        opaque:
+          frames.every((f) => f.opacity === undefined || Number(f.opacity) === 1) &&
+          Number(style.opacity) === 1,
+      };
+    });
+    expect(result.ratio, palette).toBeGreaterThanOrEqual(4.5);
+    expect(result.opaque, palette).toBe(true);
+  }
+});
