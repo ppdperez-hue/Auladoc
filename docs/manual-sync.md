@@ -1,5 +1,7 @@
 # AulaDoc · Consulta de asistencia y ensayo de sincronización
 
+> **22/12/2026 · Sin pruebas.** [Recuperación de la cola y resolución conjunta de conflictos](continuidad-22dic.md). Los recuentos y evidencias anteriores conservan su fecha de corte.
+
 21/12/2026 · [Resultados](informe-sync.md) · [Registro por requisito](registro-sincronizacion.md) · [Manual general](manual.md)
 
 ## Volver a la lista desde el celular

@@ -1,5 +1,7 @@
 # AulaDoc · Informe de desarrollo y verificación del 21/12/2026
 
+> **22/12/2026 · Sin pruebas.** [Recuperación de la cola y resolución conjunta de conflictos](continuidad-22dic.md). Los recuentos y evidencias anteriores conservan su fecha de corte.
+
 [Manual y recuperación](manual-sync.md) · [Registro de los 29 apartados](registro-sincronizacion.md) · [Plan maestro](registro-maestro.md) · [Ampliación](ampliacion.md) · [Inventario del laboratorio](sync-lab.cdx.json)
 
 ## Decisión

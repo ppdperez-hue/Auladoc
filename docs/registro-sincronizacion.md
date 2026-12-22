@@ -1,5 +1,7 @@
 # Registro de sincronización · corte del 21/12/2026
 
+> **22/12/2026 · Sin pruebas.** [Recuperación de la cola y resolución conjunta de conflictos](continuidad-22dic.md). Los recuentos y evidencias anteriores conservan su fecha de corte.
+
 [Plan original](registro-maestro.md) · [Ampliación](ampliacion.md) · [Informe y evidencias](informe-sync.md) · [Manual](manual-sync.md)
 
 Cada S conserva la sección del traspaso. La segunda cifra identifica un punto dentro de ella. S24 mantiene el orden de prioridad. S20, S21 y S29 relacionan pruebas, protocolo y entrega. Se agrupan los antecedentes descriptivos y se separan las acciones. Las referencias a los mismos objetivos no suman avance adicional a los 600 puntos ni a las 684 entradas de la ampliación.
@@ -388,7 +390,7 @@ Relación con el plan general · 455, 461, 594
 | S19.09 | Control de tráfico | E | Se reserva por tamaño máximo aproximado. Faltan métricas reales |
 | S19.10 | Suspensión temporal ante errores de cuota | V | limits.test y replica.spec, estimaciones por equipo |
 | S19.11 | Conservación local de operaciones pendientes | V | limits.test y replica.spec, estimaciones por equipo |
-| S19.12 | Exportación de emergencia | E | Respaldo académico. Sin exportación portable de la cola cifrada |
+| S19.12 | Exportación de emergencia | E | 858a605 añade el paquete cifrado con cola y recuperación en pausa. Falta validación. |
 
 ## S20 · Pruebas automatizadas pendientes
 
