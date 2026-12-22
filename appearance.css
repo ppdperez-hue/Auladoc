@@ -895,3 +895,8 @@
     white-space: normal;
   }
 }
+#rollStudents li[hidden]{display:none!important}
+@media screen{
+  :root[data-scheme=dark] .safe-gate [role=alert]{color:#ffc8c8}
+  .roll-links .btn{max-width:100%}
+}

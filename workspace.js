@@ -160,12 +160,27 @@ const workspaceUI = (() => {
           `<li><div><strong>${esc(s?.name || title)}</strong><div class="meta">${esc(why)}</div></div><div class="actions">${go(k, s, title, 'ghost', extra)}<button type="button" class="btn subtle" data-dismiss="${esc(ref)}" aria-label="Descartar por hoy · ${esc(title)}">Omitir</button></div></li>`,
         );
     };
-    const hasToday = (rows, s) =>
-      rows.some((r) => r.date === date && r.subjectId === s.id && !r.automatic);
+    const lookup = (rows) =>
+      new Set(rows.filter((r) => r.date === date && !r.automatic).map((r) => r.subjectId));
+    const lists = lookup(d.attendance),
+      book = lookup(d.topics);
+    const gradesByEval = new Map(),
+      roster = new Map();
+    for (const x of d.students) {
+      if (!roster.has(x.subjectId)) roster.set(x.subjectId, []);
+      roster.get(x.subjectId).push(x);
+    }
+    if (c.subjects.some((s) => s.evaluations?.some((e) => e.planned && e.planned <= date))) {
+      for (const g of d.grades) {
+        const key = g.subjectId + ':' + g.eval;
+        if (!gradesByEval.has(key)) gradesByEval.set(key, new Set());
+        gradesByEval.get(key).add(g.studentId);
+      }
+    }
     for (const { day, x, s } of slots) {
       if (day !== date) continue;
-      if (hasToday(d.attendance, s)) {
-        if (!hasToday(d.topics, s))
+      if (lists.has(s.id)) {
+        if (!book.has(s.id))
           put('topics', s, 'Ya guardaste la asistencia de hoy. Falta el libro.', 'Registrar clase');
       } else if (time >= x.start)
         put(
@@ -183,33 +198,30 @@ const workspaceUI = (() => {
         );
     }
     for (const s of c.subjects) {
-      if (
-        hasToday(d.attendance, s) &&
-        !hasToday(d.topics, s) &&
-        !excludedDates(s, d).includes(date)
-      )
+      if (tips.size >= 4) break;
+      const students = roster.get(s.id) || [];
+      let exclusions;
+      const suspended = (day) => (exclusions ??= new Set(excludedDates(s, d))).has(day);
+      if (lists.has(s.id) && !book.has(s.id) && !suspended(date))
         put('topics', s, 'Hay una lista de hoy sin clase registrada.', 'Registrar clase');
       for (const e of s.evaluations || []) {
         if (!e.planned || e.parent) continue;
-        if (
-          e.planned > date &&
-          e.planned <= shiftDay(date, 7) &&
-          !excludedDates(s, d).includes(e.planned)
-        )
+        if (e.planned > date && e.planned <= shiftDay(date, 7) && !suspended(e.planned))
           put(
             'exams',
             s,
             e.name + ' prevista para el ' + formatDate(e.planned) + '.',
             'Revisar evaluaciones',
           );
-        if (e.planned <= date && !excludedDates(s, d).includes(e.planned)) {
-          const graded = new Set(
-            d.grades
-              .filter((g) => g.subjectId === s.id && g.eval === e.name)
-              .map((g) => g.studentId),
-          );
-          const missing = d.students.filter(
-            (st) => st.subjectId === s.id && activeOn(st, e.planned) && !graded.has(st.id),
+        if (e.planned <= date && !suspended(e.planned)) {
+          const graded = gradesByEval.get(s.id + ':' + e.name);
+          const missing = students.filter(
+            (st) =>
+              activeOn(st, e.planned) &&
+              !graded?.has(st.id) &&
+              !st.marks?.some(
+                (v) => v.name === e.name && ['Ausente', 'No evaluado'].includes(v.status),
+              ),
           ).length;
           if (missing)
             put(
@@ -220,11 +232,7 @@ const workspaceUI = (() => {
             );
         }
       }
-      if (
-        s.end >= date &&
-        s.end <= shiftDay(date, 14) &&
-        d.students.some((x) => x.subjectId === s.id && !x.condition)
-      )
+      if (s.end >= date && s.end <= shiftDay(date, 14) && students.some((x) => !x.condition))
         put(
           'conditions',
           s,
@@ -349,7 +357,7 @@ const workspaceUI = (() => {
   function render(d) {
     const c = scope(d),
       pref = appearance.get(),
-      p = planner(d, c);
+      p = pref.mode === 'desk' || pref.suggest ? planner(d, c) : null;
     return `<section id="myStart"><div class="card workstation"><div class="section-head"><h2>${pref.mode === 'desk' ? 'Mi escritorio' : 'Accesos rápidos'}</h2><div class="actions">${btn('Organizar inicio', 'deskSettings')}${btn('Apariencia', 'appearance')}</div></div>
     ${d.institutions.length ? filters(d, c) : ''}<div class="actions">${actions(c)}</div></div>
     ${pref.mode === 'desk' ? desktop(d, c, p) : suggestions(d, c, p)}
@@ -576,7 +584,7 @@ const workspaceUI = (() => {
   }
   function canLeave() {
     return (
-      !$('#appView form,.bottom-actions,.ad-grid') ||
+      !$('#appView form[data-modified],.bottom-actions,#gridChanges[data-dirty="true"]') ||
       confirm('Al cambiar de sección se pierde lo que no guardaste. ¿Salir de esta pantalla?')
     );
   }
@@ -598,14 +606,15 @@ const workspaceUI = (() => {
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase();
-    const results = [];
+    const results = [],
+      d = db(),
+      c = scope(d);
     function renderSearch() {
-      const d = db(),
-        c = scope(d),
-        q = normal(input.value)
-          .trim()
-          .split(/\s+/)
-          .filter((t) => !['de', 'la', 'el', 'en', 'para', 'los', 'del'].includes(t) && t);
+      if (!dlg.open) return;
+      const q = normal(input.value)
+        .trim()
+        .split(/\s+/)
+        .filter((t) => !['de', 'la', 'el', 'en', 'para', 'los', 'del'].includes(t) && t);
       results.length = 0;
       const push = (label, k, id = '', extra = '', words = '') => {
         if (results.length === 50) return;

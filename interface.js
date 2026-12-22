@@ -186,6 +186,9 @@ async function routeExtra(action, args, d) {
     case 'privacy':
       await profiles.show();
       break;
+    case 'privateExit':
+      profiles.logout();
+      break;
     case 'privateLock':
       profiles.lock();
       break;

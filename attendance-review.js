@@ -57,6 +57,9 @@ function reviewRoll(id, d = db()) {
   const counts = { P: 0, A: 0, J: 0, T: 0, X: 0 };
   const names = new Map();
   for (const x of students) names.set(x.name, (names.get(x.name) || 0) + 1);
+  const saved=d.attendance.filter(x=>x.subjectId===s.id).sort((a,b)=>a.date.localeCompare(b.date));
+  const i=saved.findIndex(x=>x.id===r.id);
+  const previous=saved[i-1],next=saved[i+1];
   const entries = students.map((x) => {
     const mark = r.attendance[x.id] || 'X';
     counts[mark]++;
@@ -77,6 +80,11 @@ function reviewRoll(id, d = db()) {
     <div class="roll-links">${btn('Inicio', 'home')}${btn('Historial de asistencia', 'attendanceHistory')}</div>
     <h2 id="rollTitle" tabindex="-1">Asistencia del ${formatDate(r.date)}</h2>
     <p>${esc(rollLocation(d, s))}</p>
+    <div class="roll-links">
+     ${previous?btn('← '+formatDate(previous.date),'rollView:'+previous.id):''}
+     ${btn('Todas las listas','quickList')}
+     ${next?btn(formatDate(next.date)+' →','rollView:'+next.id):''}
+    </div>
     <div class="card"><div class="roll-summary">${summary}</div>
     ${
       entries.length
@@ -86,7 +94,7 @@ function reviewRoll(id, d = db()) {
         : '<p>Esta lista no tiene alumnos registrados.</p>'
     }</div>
     <div class="roll-links">${s.archived ? '<p>Cursada cerrada. Solo consulta.</p>' : btn('Editar esta lista', 'editAttendance:' + r.id)}
-    ${btn('Ir a la materia', 'backSubject')}</div></section>`,
+    ${btn('Resumen por alumno','attendanceSummary')}${btn('Ir a la materia', 'backSubject')}</div></section>`,
     d,
   );
   if (entries.length) {

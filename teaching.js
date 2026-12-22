@@ -467,10 +467,15 @@ function classCheck(d, s) {
   }
   const suspended = new Set(excludedDates(s, d));
   const pending = [];
+  const roster=d.students.filter(x=>x.subjectId===s.id);
   let complete = 0;
   for (const day of days.values()) {
     if (suspended.has(day.date)) pending.push({ ...day, reason: 'Registro en fecha suspendida' });
-    else if (day.topics && day.attendance) complete++;
+    else if (day.topics && day.attendance) {
+      const gaps=roster.filter(st=>!Object.hasOwn(day.attendance.attendance,st.id)&&activeOn(st,day.date)).length;
+      if(gaps)pending.push({...day,reason:'Lista incompleta · '+gaps+' sin marca',add:'attendance'});
+      else complete++;
+    }
     else if (day.topics) pending.push({ ...day, reason: 'Clase sin lista', add: 'attendance' });
     else pending.push({ ...day, reason: 'Lista sin clase en el libro', add: 'topics' });
   }

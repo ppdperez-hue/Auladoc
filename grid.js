@@ -359,6 +359,7 @@ function academicGrid(kind) {
             .join('') +
           '</tbody></table>';
     refreshViewport();
+    $('#gridChanges').dataset.dirty=String(draft.size>0);
     $('#gridChanges').textContent = draft.size
       ? draft.size + ' cambios pendientes al cambiar de página. Guardá antes de salir.'
       : 'Guardar aplica los cambios de todas las páginas.';

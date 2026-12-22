@@ -436,6 +436,15 @@ const profiles = (() => {
     state = { rev: state.rev, minutes: state.minutes };
     gate(true);
   }
+  function logout() {
+    if (!key || busy || !workspaceUI.canLeave()) return;
+    channel?.postMessage('lock');
+    key = null;
+    state = null;
+    envelope = null;
+    clearTimeout(alarm);
+    location.reload();
+  }
   function gate(resuming) {
     if (barrier?.open) return;
     const dlg = document.createElement('dialog');
@@ -471,7 +480,11 @@ const profiles = (() => {
             localStore = secured;
             if ('BroadcastChannel' in window) {
               channel = new BroadcastChannel('ad.private:' + account);
-              channel.onmessage = () => {
+              channel.onmessage = (event) => {
+                if (event.data === 'lock') {
+                  lock();
+                  return;
+                }
                 stale = true;
                 $('#dataNotice').hidden = false;
                 $('#dataNotice').textContent =
@@ -520,7 +533,7 @@ const profiles = (() => {
     setView(`${btn('Volver al inicio', 'home')}<h1>Privacidad y perfiles</h1>
   <section class="card"><h2>${account ? 'Perfil privado · ' + esc(account.slice(0, 8)) : 'Espacio original'}</h2>
   <p>${account ? 'El perfil cifra los datos académicos, las copias internas, la papelera y el historial. Los datos se pueden leer con la sesión abierta.' : 'Este espacio guarda datos locales sin cifrado integral. Una contraseña de respaldo protege solo el archivo descargado.'}</p>
-  <div class="actions">${btn('Respaldo con contraseña', 'seal', 'primary')}${btn('Respaldos locales', 'archive')}${account ? btn('Bloquear ahora', 'privateLock') + btn('Cambiar frase', 'privatePassword') + btn('Volver al espacio original', 'privateOpen') : ''}</div>
+  <div class="actions">${btn('Respaldo con contraseña', 'seal', 'primary')}${btn('Respaldos locales', 'archive')}${account ? btn('Bloquear ahora', 'privateLock') + btn('Cerrar sesión de este perfil', 'privateExit') + btn('Cambiar frase', 'privatePassword') + btn('Volver al espacio original', 'privateOpen') : ''}</div>
   ${account ? `<label class="field">Bloqueo por inactividad<select id="idleMinutes">${[2, 5, 10, 15, 30].map((n) => `<option value="${n}" ${state.minutes === n ? 'selected' : ''}>${n} minutos</option>`).join('')}</select></label>` : ''}</section>
   <section class="card"><h2>Perfiles de este navegador</h2><p>Usá datos ficticios durante el desarrollo. Cada perfil tiene una frase propia. El espacio original y los archivos descargados permanecen aparte.</p><div class="actions">${profilesList}${btn('Crear perfil privado', 'privateNew', 'primary')}</div></section>
   <section class="card"><h2>Qué protege el bloqueo</h2><p>Al bloquear, la aplicación descarta la clave de acceso. Los formularios abiertos pueden permanecer en memoria. Para salir por completo, guardá los cambios y cerrá la ventana. No compartas un navegador desbloqueado.</p><p>Si perdés la frase y el código, necesitás una copia externa que puedas abrir. El código no recupera una base eliminada.</p></section>`);
@@ -603,6 +616,7 @@ const profiles = (() => {
     switchTo,
     lock,
     rotate,
+    logout,
     private: () => !!account,
     scope: (name) => (account ? prefix + account + '.' + name : name),
   };
