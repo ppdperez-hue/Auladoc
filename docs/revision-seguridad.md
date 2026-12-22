@@ -1,6 +1,6 @@
 # Seguridad y protección de datos · 16/12/2026
 
-> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+> **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](inicio-docente.md) · [Guía de uso](uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
 
 Esta revisión defensiva de desarrollo parte de `695a774`. Se usaron instancias locales y registros inventados. No certifica seguridad, no habilita datos reales ni sustituye un dictamen legal. La entrega completa del bloque I sigue abierta. La evaluación en línea por HTML sigue pausada.
 

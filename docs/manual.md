@@ -1,8 +1,10 @@
 # AulaDoc v0.7.0 RC2 · Manual docente
 
-> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+> **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](inicio-docente.md) · [Guía de uso](uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
 
 ## 1. Instalación y primera apertura
+
+**Acceso privado desde PC o celular.** Abrí el enlace privado de Mi aula en el navegador habitual, elegí **Crear perfil privado** y guardá tu código. [Guía de primera apertura, copias y listas](inicio-docente.md). El siguiente procedimiento es para ejecutar el código en un servidor local de desarrollo.
 
 Esta candidata se prueba con nombres inventados. El [sitio de uso habitual](https://ppdperez-hue.github.io/Auladoc/) mantiene la edición estable. Si querés evaluar la nueva versión, usá una dirección separada. Compartir la misma dirección web entre una prueba y producción puede dar acceso a la misma base incluso si cambia la carpeta.
 
@@ -167,9 +169,9 @@ El libro conserva actividades, horas, recursos y modalidad. Si había una unidad
 
 ## 9. Respaldos y recuperación
 
-- **Backup** descarga un JSON completo en claro. En **Respaldos locales → Descargar con contraseña** usá una frase de al menos 12 caracteres. Guardala aparte. No existe recuperación de clave. Protegé también las descargas antiguas.
+- **Respaldo** solicita una contraseña en el perfil privado. En el espacio sin cifrar ofrece un JSON completo legible con confirmación. En **Respaldos locales → Descargar con contraseña** usá una frase de al menos 12 caracteres. Guardala aparte. No existe recuperación de clave. Protegé también las descargas antiguas.
 - **Crear copia local** guarda una instantánea en el mismo navegador. **Política de copias** conserva entre 1 y 90 días de actividad, 14 inicialmente. Se actualiza al guardar cambios. Se conservan hasta 10 instantáneas manuales y 10 anteriores a restauraciones, además del estado inicial y la revisión anterior.
-- **Respaldar institución** y **Respaldar materia** generan JSON parciales. Al restaurarlos se agregan registros nuevos y se conservan los existentes. Si un identificador corresponde a otro alumno o materia, revisá la copia antes de seguir.
+- **Respaldar institución** y **Respaldar materia** generan JSON parciales. Para protegerlos, elegí **Respaldo cifrado** en la institución o materia. Al restaurarlos se agregan registros nuevos y se conservan los existentes. Si un identificador corresponde a otro alumno o materia, revisá la copia antes de seguir.
 - En **Restaurar** elegí el archivo, ingresá la contraseña si corresponde, compará las cantidades y confirmá. Una copia completa reemplaza la base operativa. Con **Recuperar último cambio** revisá la versión inmediata anterior antes de aceptarla. Guardá antes una copia externa del estado vigente.
 - **Papelera** conserva los 100 grupos ordinarios más recientes. Las eliminaciones de alumnos, notas, listas y mensajes individuales quedan además protegidas de esa limpieza. Tocá **Solo protegidos** para encontrarlas. La protección es local y no recupera grupos ya depurados en versiones anteriores. Recuperá el grupo completo para mantener relaciones. Los conflictos con ediciones posteriores se bloquean. **Historial de cambios** conserva un resumen local. El JSON completo incluye los datos de trabajo y sus historiales internos. Las instantáneas, la papelera y el historial técnico de IndexedDB quedan en el dispositivo.
 - Si aparece un aviso de otra pestaña, preservá cualquier texto sin guardar y recargá. Si hay un error de almacenamiento o una base dañada, evitá borrar el navegador. Descargá el original y revisá los respaldos. Si la versión del esquema es más nueva, usá la versión compatible.
@@ -184,7 +186,7 @@ Descargá una copia completa y el informe de cierre. En la institución abrí **
 
 ## Antes de descargar o abrir un archivo
 
-**Backup** genera una copia completa legible. El aviso de JSON sin cifrar permite cancelar la descarga. Para guardar una copia completa con contraseña, usá **Respaldos locales → Descargar con contraseña**. Guardá la contraseña por separado. El archivo protegido no cifra lo que ya está en el navegador. Las copias parciales y los archivos para planillas siguen siendo legibles.
+**Respaldo** en el espacio original genera una copia completa legible. En el perfil privado pide una contraseña propia para el archivo. El aviso de JSON sin cifrar permite cancelar la descarga. Para guardar una copia completa con contraseña, usá **Respaldos locales → Descargar con contraseña**. Guardá la contraseña por separado. El archivo protegido no cifra lo que ya está en el navegador. Las copias parciales sin contraseña y los archivos para planillas siguen siendo legibles.
 
 Si el respaldo figura como incompleto, conservá el archivo y buscá otra copia verificada. Si se informa contraseña incorrecta o archivo alterado, revisá la contraseña y el origen de la copia. No elimines la base actual. Comprobá cualquier restauración completa en un perfil separado y vacío.
 

@@ -1,6 +1,6 @@
 # AulaDoc · Avance de desarrollo del 22/12/2026
 
-**Rama dev-v070 · Trabajo posterior a RC2 · Sin pruebas ni publicación**
+**Corte histórico de dev-v070, anterior a la validación.** El [informe posterior](validacion-docente.md) y la [guía de uso](inicio-docente.md) describen la edición privada.
 
 La prioridad de este corte fue escribir los cambios funcionales y postergar las pruebas. Se guardó el código en GitHub con la indicación `[skip ci]`. No se abrió la aplicación, no se ejecutaron las suites y no se realizaron pruebas físicas. Este corte no acredita que los cambios funcionen juntos, que se conserven todos los registros ni que sea seguro usar datos reales. La devolución favorable anterior sobre el celular corresponde a otra edición.
 

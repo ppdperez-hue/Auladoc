@@ -1,6 +1,6 @@
 # AulaDoc · v0.7.0 RC2
 
-> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](docs/avance-22dic.md) · [Guía de las nuevas funciones](docs/uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+> **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](docs/inicio-docente.md) · [Guía de uso](docs/uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
 
 Aplicación de gestión docente para PC y celular. La rama [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070) contiene la candidata para pruebas. [El sitio habitual](https://ppdperez-hue.github.io/Auladoc/) conserva v0.6.8.9. La versión 1.0 sigue pendiente de validación.
 

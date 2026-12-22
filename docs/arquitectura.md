@@ -1,6 +1,12 @@
 # Arquitectura y mantenimiento de RC2
 
-> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+> **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](inicio-docente.md) · [Guía de uso](uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
+
+## Distribución independiente del 22/12
+
+El paquete de uso docente se genera desde la raíz con `node scripts/docente.mjs CARPETA_VACIA`. Usa los recursos de CORE, un Service Worker con versión calculada por contenido, la portada duplicada como acceso.html y las tres licencias locales. Si la versión no coincide, el empaquetado se detiene. Se distribuye en un origen HTTPS privado distinto al ensayo y a producción. La aplicación no envía registros académicos a esos servicios.
+
+La ruta activa la decide vault.js al arrancar. El espacio original utiliza storage.js y el perfil privado guarda su propia base cifrada y sus archivos en AulaDocPrivate. La vista consulta la interfaz común localStore. Ver [sesiones y límites](inicio-docente.md) y [pruebas](../tests/ready.spec.js). Los documentos anteriores conservan su contexto histórico.
 
 ## Aplicación local
 

@@ -1,6 +1,12 @@
 # Protección de datos, seguridad y componentes
 
-> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+> **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](inicio-docente.md) · [Guía de uso](uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
+
+## Actualización local del 22/12
+
+El [perfil privado](inicio-docente.md) cifra registros, borrador, instantáneas internas, papelera e historial. La frase y el código de recuperación protegen por separado la clave de datos. La pantalla de bloqueo descarta la clave activa. El navegador puede mantener formularios en memoria. El retardo por errores de ingreso es local a la sesión. Una sesión desbloqueada y un dispositivo comprometido quedan fuera de esta protección. Para dejar el equipo, cerrá la sesión del perfil y bloqueá el sistema.
+
+Las preferencias visuales y ciertos identificadores locales permanecen fuera del contenido cifrado. Copiar una base al perfil no cifra ni borra los datos que ya existían en el espacio original. El respaldo externo tiene su propia contraseña. Sin esa contraseña, ni el código del perfil ni el acceso al sitio permiten abrir el archivo. Se mantienen pendientes la revisión institucional y el análisis independiente de seguridad.
 
 **Alcance de la revisión del 14 de diciembre de 2026.** Esta revisión técnica identifica controles y decisiones pendientes. La aprobación jurídica, normativa académica y de seguridad de una institución requiere evaluación propia. Usar datos ficticios en la candidata y en el piloto.
 

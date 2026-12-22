@@ -1,8 +1,8 @@
 # Registro maestro ampliado · AulaDoc
 
-> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+> **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](inicio-docente.md) · [Guía de uso](uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
 
-Corte del 16/12/2026 · Rama `dev-v070` · [Volver al plan original](registro-maestro.md) · [Pruebas](pruebas-ampliacion.md) · [Riesgos y límites](revision-seguridad.md)
+Corte inicial del 16/12 y revisión local del 22/12/2026 · Rama `dev-v070` · [Volver al plan original](registro-maestro.md) · [Pruebas](pruebas-ampliacion.md) · [Riesgos y límites](revision-seguridad.md)
 
 ## Cómo leer el registro
 
@@ -14,16 +14,16 @@ En **I**, el antecedente cubre solo parte de lo solicitado. En **F**, queda pend
 
 | Clave | Estado o clase | Cantidad |
 | --- | --- | ---: |
-| V | Verificado con evidencia | 17 |
-| I | Parcial, falta completar o ampliar la prueba | 127 |
-| P | Pendiente de implementación o evaluación | 299 |
+| V | Verificado con evidencia | 64 |
+| I | Parcial, falta completar o ampliar la prueba | 244 |
+| P | Pendiente de implementación o evaluación | 136 |
 | F | Pendiente de comprobación física | 16 |
-| B | Bloqueado por dependencia externa | 11 |
+| B | Bloqueado por dependencia externa | 10 |
 | R | Referencia a otra entrada | 142 |
 | G | Regla transversal | 52 |
 | O | Orden de prioridad | 20 |
 
-**684 entradas** en 53 secciones. El avance verificable de los criterios adicionales es 17/470 (3,6 %). Los estados I, P, F y B no aportan fracciones al numerador. Los totales y enlaces internos se comprueban con `node scripts/check-plan.mjs`.
+**684 entradas** en 53 secciones. El avance verificable de los criterios adicionales es 64/470 (13,6 %). Los estados I, P, F y B no aportan fracciones al numerador. Los totales y enlaces internos se comprueban con `node scripts/check-plan.mjs`.
 
 ## Prioridades
 
@@ -124,15 +124,15 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A04.01 | Revisar qué almacena IndexedDB y su acceso. | I | 45 | falta prueba de aislamiento entre perfiles reales |
+| A04.01 | Revisar qué almacena IndexedDB y su acceso. | I | 45 | Perfil local optativo en vault.js, recuperación en ready.spec.js. Quedan el espacio original, las sesiones abiertas y la revisión independiente. |
 | A04.02 | Revisar qué persiste en localStorage y su ciclo de vida. | I | 46 | origen anterior de migración conservado |
 | A04.03 | Clasificar información personal y académica por almacén. | I | 450 | faltan anexos específicos por institución |
-| A04.04 | Estudiar cifrado de la base en reposo. | I | 443 | el respaldo protegido no cubre la base docente |
-| A04.05 | Incorporar cifrado en reposo con recuperación probada cuando corresponda. | P | 443 | Por realizar |
-| A04.06 | Documentar gestión, rotación y recuperación de claves. | I | 443 | piloto efímero y copias protegidas |
-| A04.07 | Separar los secretos de los datos cifrados. | I | 443 | pruebas piloto y respaldo, sin base cifrada general |
-| A04.08 | Evaluar exposición con una sesión desbloqueada. | P | 444 | Por realizar |
-| A04.09 | Revisar aislamiento de desarrollo, ensayo y producción. | I | 9 | orígenes y nombres separados, revisar instalación final |
+| A04.04 | Estudiar cifrado de la base en reposo. | I | 443 | Perfil local optativo en vault.js, recuperación en ready.spec.js. Quedan el espacio original, las sesiones abiertas y la revisión independiente. |
+| A04.05 | Incorporar cifrado en reposo con recuperación probada cuando corresponda. | I | 443 | Perfil local optativo en vault.js, recuperación en ready.spec.js. Quedan el espacio original, las sesiones abiertas y la revisión independiente. |
+| A04.06 | Documentar gestión, rotación y recuperación de claves. | I | 443 | Perfil local optativo en vault.js, recuperación en ready.spec.js. Quedan el espacio original, las sesiones abiertas y la revisión independiente. |
+| A04.07 | Separar los secretos de los datos cifrados. | I | 443 | Perfil local optativo en vault.js, recuperación en ready.spec.js. Quedan el espacio original, las sesiones abiertas y la revisión independiente. |
+| A04.08 | Evaluar exposición con una sesión desbloqueada. | I | 444 | Perfil local optativo en vault.js, recuperación en ready.spec.js. Quedan el espacio original, las sesiones abiertas y la revisión independiente. |
+| A04.09 | Revisar aislamiento de desarrollo, ensayo y producción. | I | 9 | Perfil local optativo en vault.js, recuperación en ready.spec.js. Quedan el espacio original, las sesiones abiertas y la revisión independiente. |
 | A04.10 | Revisar separación entre instituciones. | I | 442 | sólo demostrado en el piloto |
 | A04.11 | Evaluar eliminación segura de datos, índices, registros y copias. | P | 450 | Por realizar |
 | A04.12 | Reducir exposición de datos en pantallas y archivos. | I | 450 | falta el inventario completo de salidas |
@@ -146,14 +146,14 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A05.01 | Protección de acceso por contraseña. | P | 440 | Por realizar |
-| A05.02 | Bloqueo manual de la aplicación. | P | 444 | Por realizar |
-| A05.03 | Bloqueo automático por inactividad. | P | 444 | Por realizar |
+| A05.01 | Protección de acceso por contraseña. | V | 440 | Perfil local optativo. Alta, bloqueo manual y por reloj simulado, cierre y reapertura en ready.spec.js. |
+| A05.02 | Bloqueo manual de la aplicación. | V | 444 | Perfil local optativo. Alta, bloqueo manual y por reloj simulado, cierre y reapertura en ready.spec.js. |
+| A05.03 | Bloqueo automático por inactividad. | V | 444 | Perfil local optativo. Alta, bloqueo manual y por reloj simulado, cierre y reapertura en ready.spec.js. |
 | A05.04 | Gestión de sesiones con vencimiento y revocación. | I | 444 | solo laboratorio |
-| A05.05 | Salida con cierre de sesión y limpieza de la interfaz. | I | 444 | solo laboratorio |
-| A05.06 | Limitar intentos repetidos de acceso. | P | 444 | Por realizar |
-| A05.07 | Recuperación segura del acceso. | B | 440 | faltan identidad autorizada y procedimiento institucional |
-| A05.08 | Separación efectiva de perfiles. | P | 442 | Por realizar |
+| A05.05 | Salida con cierre de sesión y limpieza de la interfaz. | V | 444 | Perfil local optativo. Alta, bloqueo manual y por reloj simulado, cierre y reapertura en ready.spec.js. |
+| A05.06 | Limitar intentos repetidos de acceso. | I | 444 | Retardo en la sesión y recuperación local con código. Probados perfiles y espacio original. Faltan controles institucionales. |
+| A05.07 | Recuperación segura del acceso. | I | 440 | Retardo en la sesión y recuperación local con código. Probados perfiles y espacio original. Faltan controles institucionales. |
+| A05.08 | Separación efectiva de perfiles. | I | 442 | Retardo en la sesión y recuperación local con código. Probados perfiles y espacio original. Faltan controles institucionales. |
 | A05.09 | Gestión de permisos diferenciados. | R | 492 | Ver estado en destino |
 | A05.10 | Aplicar control de acceso por roles. | I | 446 | roles sintéticos en piloto, falta servicio aprobado |
 | A05.11 | Aplicar autenticación multifactor. | B | 445 | requiere proveedor autorizado y recuperación |
@@ -233,7 +233,7 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A09.01 | Revisar el flujo de respaldo cifrado. | I | 59 | matriz parcial de escenarios |
+| A09.01 | Revisar el flujo de respaldo cifrado. | I | 59 | Copia completa entre navegadores y selectiva por institución en ready.spec.js. Falta comprobación física de descargas. |
 | A09.02 | Verificar algoritmos y parámetros del respaldo. | I | 443 | revisión de Web Crypto, sin certificación |
 | A09.03 | Verificar derivación de clave, sal e IV y variación entre copias. | V | — | recovery.js y protection.spec.js |
 | A09.04 | Rechazar contraseña incorrecta sin restaurar datos. | V | — | storage.spec.js |
@@ -356,48 +356,48 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A16.01 | Verde petróleo · principal #115E59, secundario #0D9488, fondo #F0F5F4, tarjetas #FFFFFF, texto #183B3A. | P | 381 | Por realizar |
-| A16.02 | Azul ejecutivo · principal #172554, secundario #2563EB, fondo #F1F5F9, tarjetas #FFFFFF, texto #1E293B. | P | 381 | Por realizar |
-| A16.03 | Minimalista nórdico · principal #334155, secundario #64748B, fondo #F5F5F4, tarjetas #FFFFFF, texto #292524. | P | 381 | Por realizar |
-| A16.04 | Verde salvia · principal #3D5945, secundario #65866B, fondo #F1F4EE, tarjetas #FFFFFF, texto #263C2C. | P | 381 | Por realizar |
-| A16.05 | Índigo moderno · principal #3730A3, secundario #6366F1, fondo #F5F3FF, tarjetas #FFFFFF, texto #25234D. | P | 381 | Por realizar |
-| A16.06 | Grafito premium · principal #171C26, secundario #2DD4BF, fondo #10141C, tarjetas #222936, texto #F1F5F9. | P | 404 | Por realizar |
-| A16.07 | Usar verde petróleo como identidad inicial. | P | 381 | Por realizar |
+| A16.01 | Verde petróleo · principal #115E59, secundario #0D9488, fondo #F0F5F4, tarjetas #FFFFFF, texto #183B3A. | I | 381 | Paleta seleccionable en las dos modalidades. Falta matriz de contraste completa por pantalla y estado. |
+| A16.02 | Azul ejecutivo · principal #172554, secundario #2563EB, fondo #F1F5F9, tarjetas #FFFFFF, texto #1E293B. | I | 381 | Paleta seleccionable en las dos modalidades. Falta matriz de contraste completa por pantalla y estado. |
+| A16.03 | Minimalista nórdico · principal #334155, secundario #64748B, fondo #F5F5F4, tarjetas #FFFFFF, texto #292524. | I | 381 | Paleta seleccionable en las dos modalidades. Falta matriz de contraste completa por pantalla y estado. |
+| A16.04 | Verde salvia · principal #3D5945, secundario #65866B, fondo #F1F4EE, tarjetas #FFFFFF, texto #263C2C. | I | 381 | Paleta seleccionable en las dos modalidades. Falta matriz de contraste completa por pantalla y estado. |
+| A16.05 | Índigo moderno · principal #3730A3, secundario #6366F1, fondo #F5F3FF, tarjetas #FFFFFF, texto #25234D. | I | 381 | Paleta seleccionable en las dos modalidades. Falta matriz de contraste completa por pantalla y estado. |
+| A16.06 | Grafito premium · principal #171C26, secundario #2DD4BF, fondo #10141C, tarjetas #222936, texto #F1F5F9. | I | 404 | Paleta seleccionable en las dos modalidades. Falta matriz de contraste completa por pantalla y estado. |
+| A16.07 | Usar verde petróleo como identidad inicial. | V | 381 | Inicio petróleo, elección de las seis paletas y modo oscuro de grafito en ready.spec.js. |
 | A16.08 | Aplicar distribución minimalista nórdica por defecto. | P | 380 | Por realizar |
-| A16.09 | Usar grafito premium como opción oscura de referencia. | P | 404 | Por realizar |
-| A16.10 | Cambiar la paleta en cualquier momento. | P | 381 | Por realizar |
+| A16.09 | Usar grafito premium como opción oscura de referencia. | V | 404 | Inicio petróleo, elección de las seis paletas y modo oscuro de grafito en ready.spec.js. |
+| A16.10 | Cambiar la paleta en cualquier momento. | V | 381 | Inicio petróleo, elección de las seis paletas y modo oscuro de grafito en ready.spec.js. |
 | A16.11 | Adaptar todos los tonos al contraste exigido en cada tema. | P | 400 | Por realizar |
 
 ### 17. Fuentes de licencia abierta
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A17.01 | Evaluar licencia y uso de Inter. | P | 382 | Por realizar |
-| A17.02 | Evaluar licencia y uso de Manrope. | P | 382 | Por realizar |
+| A17.01 | Evaluar licencia y uso de Inter. | V | 382 | Licencias OFL locales, inventario verificado y recursos en el paquete docente. Ver scripts/components.mjs y unit/components.test.mjs. |
+| A17.02 | Evaluar licencia y uso de Manrope. | V | 382 | Licencias OFL locales, inventario verificado y recursos en el paquete docente. Ver scripts/components.mjs y unit/components.test.mjs. |
 | A17.03 | Evaluar licencia y uso de Roboto. | P | 382 | Por realizar |
 | A17.04 | Evaluar licencia y uso de DM Sans. | P | 382 | Por realizar |
 | A17.05 | Evaluar licencia y uso de Nunito Sans. | P | 382 | Por realizar |
 | A17.06 | Evaluar licencia y uso de Plus Jakarta Sans. | P | 382 | Por realizar |
 | A17.07 | Evaluar licencia y uso de Space Grotesk. | P | 382 | Por realizar |
-| A17.08 | Inter como propuesta inicial para texto general. | P | 382 | Por realizar |
-| A17.09 | Manrope como propuesta inicial para títulos. | P | 382 | Por realizar |
-| A17.10 | Habilitar selector de tipografía en configuración. | P | 382 | Por realizar |
-| A17.11 | Alojar localmente las fuentes elegidas con sus licencias. | P | 34 | Por realizar |
+| A17.08 | Inter como propuesta inicial para texto general. | I | 382 | Fuentes locales y cambio de preferencia probado sin red. Falta medir sustitución tipográfica en equipos físicos. |
+| A17.09 | Manrope como propuesta inicial para títulos. | I | 382 | Fuentes locales y cambio de preferencia probado sin red. Falta medir sustitución tipográfica en equipos físicos. |
+| A17.10 | Habilitar selector de tipografía en configuración. | I | 382 | Fuentes locales y cambio de preferencia probado sin red. Falta medir sustitución tipográfica en equipos físicos. |
+| A17.11 | Alojar localmente las fuentes elegidas con sus licencias. | V | 34 | Licencias OFL locales, inventario verificado y recursos en el paquete docente. Ver scripts/components.mjs y unit/components.test.mjs. |
 | A17.12 | Optimizar pesos y tamaño, sin descargar familias no utilizadas. | P | 429 | Por realizar |
-| A17.13 | Mantener la selección de fuentes sin red. | P | 32 | Por realizar |
+| A17.13 | Mantener la selección de fuentes sin red. | I | 32 | Fuentes locales y cambio de preferencia probado sin red. Falta medir sustitución tipográfica en equipos físicos. |
 
 ### 18. Jerarquía de texto
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A18.01 | Título principal de 26 a 28 px como referencia. | P | 382 | Por realizar |
-| A18.02 | Títulos de sección de 20 a 22 px. | P | 382 | Por realizar |
-| A18.03 | Subtítulos de 18 px. | P | 382 | Por realizar |
-| A18.04 | Texto general de 15 a 16 px. | P | 382 | Por realizar |
-| A18.05 | Texto de tablas académicas de 14 a 15 px. | P | 395 | Por realizar |
-| A18.06 | Información secundaria de 12 a 13 px. | P | 382 | Por realizar |
-| A18.07 | Botones de 15 a 16 px. | P | 383 | Por realizar |
-| A18.08 | Permitir ajustar el tamaño general. | P | 399 | Por realizar |
+| A18.01 | Título principal de 26 a 28 px como referencia. | I | 382 | Valores relativos en appearance.css. Control de tamaño y pruebas de textos largos en layout.spec.js. Falta relevamiento de todos los componentes. |
+| A18.02 | Títulos de sección de 20 a 22 px. | I | 382 | Valores relativos en appearance.css. Control de tamaño y pruebas de textos largos en layout.spec.js. Falta relevamiento de todos los componentes. |
+| A18.03 | Subtítulos de 18 px. | I | 382 | Valores relativos en appearance.css. Control de tamaño y pruebas de textos largos en layout.spec.js. Falta relevamiento de todos los componentes. |
+| A18.04 | Texto general de 15 a 16 px. | I | 382 | Valores relativos en appearance.css. Control de tamaño y pruebas de textos largos en layout.spec.js. Falta relevamiento de todos los componentes. |
+| A18.05 | Texto de tablas académicas de 14 a 15 px. | I | 395 | Valores relativos en appearance.css. Control de tamaño y pruebas de textos largos en layout.spec.js. Falta relevamiento de todos los componentes. |
+| A18.06 | Información secundaria de 12 a 13 px. | I | 382 | Valores relativos en appearance.css. Control de tamaño y pruebas de textos largos en layout.spec.js. Falta relevamiento de todos los componentes. |
+| A18.07 | Botones de 15 a 16 px. | I | 383 | Valores relativos en appearance.css. Control de tamaño y pruebas de textos largos en layout.spec.js. Falta relevamiento de todos los componentes. |
+| A18.08 | Permitir ajustar el tamaño general. | V | 399 | Se probaron las cuatro escalas del selector y el ajuste del tamaño raíz en ready.spec.js. |
 | A18.09 | Adaptar tamaños a pantalla, resolución y accesibilidad. | I | 398 | layout.spec cubre anchos y ampliación, faltan combinaciones de preferencias |
 
 ### 19. Semántica de estados
@@ -442,65 +442,65 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A21.01 | Modalidad A de escritorio modular personalizable. | P | 386 | Por realizar |
-| A21.02 | Modalidad B de interfaz contextual inteligente. | P | 386 | Por realizar |
-| A21.03 | Compartir exactamente los mismos datos. | P | 17 | Por realizar |
-| A21.04 | Mantener paridad de funciones. | P | 6 | Por realizar |
-| A21.05 | Usar una sola aplicación y arquitectura para ambos modos. | P | 15 | Por realizar |
-| A21.06 | Reutilizar componentes comunes. | P | 19 | Por realizar |
-| A21.07 | Permitir el cambio de modo sin perder el trabajo. | P | 386 | Por realizar |
-| A21.08 | Persistir las preferencias específicas de cada modalidad. | P | 386 | Por realizar |
-| A21.09 | Habilitar ambas modalidades sin red. | P | 32 | Por realizar |
-| A21.10 | Adaptar ambas a PC, tablet y celular. | P | 398 | Por realizar |
-| A21.11 | Mantener los controles de seguridad en ambos modos. | P | 433 | Por realizar |
-| A21.12 | Mantener los controles de accesibilidad en ambos modos. | P | 399 | Por realizar |
-| A21.13 | Ofrecer las seis paletas en ambas modalidades. | P | 381 | Por realizar |
+| A21.01 | Modalidad A de escritorio modular personalizable. | I | 386 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.02 | Modalidad B de interfaz contextual inteligente. | I | 386 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.03 | Compartir exactamente los mismos datos. | V | 17 | Mismos registros y código, doce combinaciones y ambos inicios sin servidor en ready.spec.js. |
+| A21.04 | Mantener paridad de funciones. | I | 6 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.05 | Usar una sola aplicación y arquitectura para ambos modos. | V | 15 | Mismos registros y código, doce combinaciones y ambos inicios sin servidor en ready.spec.js. |
+| A21.06 | Reutilizar componentes comunes. | I | 19 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.07 | Permitir el cambio de modo sin perder el trabajo. | I | 386 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.08 | Persistir las preferencias específicas de cada modalidad. | I | 386 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.09 | Habilitar ambas modalidades sin red. | V | 32 | Mismos registros y código, doce combinaciones y ambos inicios sin servidor en ready.spec.js. |
+| A21.10 | Adaptar ambas a PC, tablet y celular. | I | 398 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.11 | Mantener los controles de seguridad en ambos modos. | I | 433 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.12 | Mantener los controles de accesibilidad en ambos modos. | I | 399 | Una sola interfaz con dos modos en workspace.js. Falta recorrido exhaustivo por dispositivo, estado y módulo. |
+| A21.13 | Ofrecer las seis paletas en ambas modalidades. | V | 381 | Mismos registros y código, doce combinaciones y ambos inicios sin servidor en ready.spec.js. |
 | A21.14 | Limitar las modalidades principales a estas dos. No crear dos aplicaciones. | G | — | Aplicación continua |
 
 ### 22. Escritorio modular personalizable
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A22.01 | Configurar el escritorio inicial. | P | 386 | Por realizar |
-| A22.02 | Mover tarjetas. | P | 386 | Por realizar |
-| A22.03 | Redimensionar tarjetas. | P | 386 | Por realizar |
-| A22.04 | Expandir módulos. | P | 413 | Por realizar |
-| A22.05 | Contraer módulos. | P | 413 | Por realizar |
-| A22.06 | Definir orden y disposición propios. | P | 386 | Por realizar |
-| A22.07 | Configurar accesos rápidos. | P | 387 | Por realizar |
-| A22.08 | Mostrar y ocultar módulos. | P | 386 | Por realizar |
-| A22.09 | Elegir indicadores visibles. | P | 326 | Por realizar |
-| A22.10 | Guardar distribución independiente por institución. | P | 77 | Por realizar |
-| A22.11 | Guardar automáticamente la distribución. | P | 386 | Por realizar |
-| A22.12 | Restaurar el diseño inicial. | P | 386 | Por realizar |
-| A22.13 | Alternativa por teclado y controles simples al arrastre. | P | 401 | Por realizar |
-| A22.14 | Adaptar la disposición al ancho y resolución. | P | 398 | Por realizar |
-| A22.15 | Evitar tarjetas superpuestas y disposiciones sin salida. | P | 398 | Por realizar |
+| A22.01 | Configurar el escritorio inicial. | I | 386 | Configuración y organización en workspace.js. Pendiente validar cada control con arrastre, teclado y tacto reales. |
+| A22.02 | Mover tarjetas. | V | 386 | Orden persistido, ancho de tarjeta, plegar y desplegar, restauración del escritorio por botones en ready.spec.js. |
+| A22.03 | Redimensionar tarjetas. | V | 386 | Orden persistido, ancho de tarjeta, plegar y desplegar, restauración del escritorio por botones en ready.spec.js. |
+| A22.04 | Expandir módulos. | V | 413 | Orden persistido, ancho de tarjeta, plegar y desplegar, restauración del escritorio por botones en ready.spec.js. |
+| A22.05 | Contraer módulos. | V | 413 | Orden persistido, ancho de tarjeta, plegar y desplegar, restauración del escritorio por botones en ready.spec.js. |
+| A22.06 | Definir orden y disposición propios. | V | 386 | Orden persistido, ancho de tarjeta, plegar y desplegar, restauración del escritorio por botones en ready.spec.js. |
+| A22.07 | Configurar accesos rápidos. | I | 387 | Configuración y organización en workspace.js. Pendiente validar cada control con arrastre, teclado y tacto reales. |
+| A22.08 | Mostrar y ocultar módulos. | I | 386 | Configuración y organización en workspace.js. Pendiente validar cada control con arrastre, teclado y tacto reales. |
+| A22.09 | Elegir indicadores visibles. | I | 326 | Configuración y organización en workspace.js. Pendiente validar cada control con arrastre, teclado y tacto reales. |
+| A22.10 | Guardar distribución independiente por institución. | I | 77 | Configuración y organización en workspace.js. Pendiente validar cada control con arrastre, teclado y tacto reales. |
+| A22.11 | Guardar automáticamente la distribución. | V | 386 | Orden persistido, ancho de tarjeta, plegar y desplegar, restauración del escritorio por botones en ready.spec.js. |
+| A22.12 | Restaurar el diseño inicial. | V | 386 | Orden persistido, ancho de tarjeta, plegar y desplegar, restauración del escritorio por botones en ready.spec.js. |
+| A22.13 | Alternativa por teclado y controles simples al arrastre. | I | 401 | Configuración y organización en workspace.js. Pendiente validar cada control con arrastre, teclado y tacto reales. |
+| A22.14 | Adaptar la disposición al ancho y resolución. | I | 398 | Configuración y organización en workspace.js. Pendiente validar cada control con arrastre, teclado y tacto reales. |
+| A22.15 | Evitar tarjetas superpuestas y disposiciones sin salida. | I | 398 | Configuración y organización en workspace.js. Pendiente validar cada control con arrastre, teclado y tacto reales. |
 
 ### 23. Catálogo de tarjetas del escritorio
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A23.01 | Próximas clases. | P | 336 | Por realizar |
-| A23.02 | Horario docente. | P | 220 | Por realizar |
-| A23.03 | Asistencia. | P | 128 | Por realizar |
-| A23.04 | Calificaciones. | P | 151 | Por realizar |
-| A23.05 | Libro de temas. | P | 191 | Por realizar |
-| A23.06 | Planificación. | P | 206 | Por realizar |
-| A23.07 | Calendario. | P | 242 | Por realizar |
-| A23.08 | Agenda. | P | 241 | Por realizar |
-| A23.09 | Tareas pendientes. | P | 261 | Por realizar |
-| A23.10 | Alertas académicas. | P | 344 | Por realizar |
-| A23.11 | Estudiantes. | P | 95 | Por realizar |
-| A23.12 | Materias. | P | 81 | Por realizar |
-| A23.13 | Instituciones. | P | 77 | Por realizar |
-| A23.14 | Condiciones académicas. | P | 184 | Por realizar |
-| A23.15 | Documentos. | P | 273 | Por realizar |
-| A23.16 | Evaluaciones. | P | 158 | Por realizar |
-| A23.17 | Estadísticas. | P | 338 | Por realizar |
-| A23.18 | Indicadores de rendimiento. | P | 329 | Por realizar |
-| A23.19 | Accesos frecuentes. | P | 387 | Por realizar |
-| A23.20 | Estado de respaldos. | P | 57 | Por realizar |
+| A23.01 | Próximas clases. | I | 336 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.02 | Horario docente. | I | 220 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.03 | Asistencia. | I | 128 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.04 | Calificaciones. | I | 151 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.05 | Libro de temas. | I | 191 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.06 | Planificación. | I | 206 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.07 | Calendario. | I | 242 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.08 | Agenda. | I | 241 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.09 | Tareas pendientes. | I | 261 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.10 | Alertas académicas. | I | 344 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.11 | Estudiantes. | I | 95 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.12 | Materias. | I | 81 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.13 | Instituciones. | I | 77 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.14 | Condiciones académicas. | I | 184 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.15 | Documentos. | I | 273 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.16 | Evaluaciones. | I | 158 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.17 | Estadísticas. | I | 338 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.18 | Indicadores de rendimiento. | I | 329 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.19 | Accesos frecuentes. | I | 387 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
+| A23.20 | Estado de respaldos. | I | 57 | Catálogo en workspace.js. Falta cotejar cada indicador con su pantalla de origen y varios ciclos. |
 | A23.21 | Evaluar la utilidad y los datos mínimos de cada tarjeta antes de incorporarla. | P | 408 | Por realizar |
 | A23.22 | No exhibir información personal innecesaria en el inicio. | P | 450 | Por realizar |
 
@@ -508,55 +508,55 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A24.01 | Considerar la fecha local. | P | 336 | Por realizar |
-| A24.02 | Considerar la hora local. | P | 336 | Por realizar |
-| A24.03 | Considerar el horario docente efectivo. | P | 220 | Por realizar |
-| A24.04 | Considerar la institución seleccionada. | P | 77 | Por realizar |
-| A24.05 | Considerar la materia y la comisión. | P | 81 | Por realizar |
-| A24.06 | Incorporar calendario y suspensiones. | P | 241 | Por realizar |
-| A24.07 | Considerar actividades pendientes. | P | 261 | Por realizar |
-| A24.08 | Considerar fechas de evaluaciones. | P | 158 | Por realizar |
-| A24.09 | Considerar planificación. | P | 206 | Por realizar |
-| A24.10 | Consultar asistencia ya registrada. | P | 143 | Por realizar |
-| A24.11 | Consultar el libro de temas. | P | 203 | Por realizar |
-| A24.12 | Consultar calificaciones pendientes. | P | 117 | Por realizar |
-| A24.13 | Considerar frecuencia de uso con preferencias locales. | P | 387 | Por realizar |
+| A24.01 | Considerar la fecha local. | I | 336 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.02 | Considerar la hora local. | I | 336 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.03 | Considerar el horario docente efectivo. | I | 220 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.04 | Considerar la institución seleccionada. | I | 77 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.05 | Considerar la materia y la comisión. | I | 81 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.06 | Incorporar calendario y suspensiones. | I | 241 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.07 | Considerar actividades pendientes. | I | 261 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.08 | Considerar fechas de evaluaciones. | I | 158 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.09 | Considerar planificación. | I | 206 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.10 | Consultar asistencia ya registrada. | I | 143 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.11 | Consultar el libro de temas. | I | 203 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.12 | Consultar calificaciones pendientes. | I | 117 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
+| A24.13 | Considerar frecuencia de uso con preferencias locales. | I | 387 | Reglas locales en workspace.js. Falta validar recomendaciones en jornadas completas con excepciones. |
 | A24.14 | Resolver sugerencias con reglas locales sin depender de inteligencia artificial externa. | G | — | Aplicación continua |
 
 ### 25. Sugerencias según la jornada
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A25.01 | Antes de clase, consultar planificación. | P | 206 | Por realizar |
-| A25.02 | Al comenzar una clase efectiva, tomar asistencia. | P | 128 | Por realizar |
-| A25.03 | Con la asistencia ya registrada, completar el libro de temas. | P | 203 | Por realizar |
-| A25.04 | Ante una evaluación próxima, revisarla o prepararla. | P | 250 | Por realizar |
-| A25.05 | Con una evaluación realizada, cargar las calificaciones pendientes. | P | 151 | Por realizar |
-| A25.06 | Con actividades pendientes, revisar tareas. | P | 261 | Por realizar |
-| A25.07 | Al cerrar la jornada, revisar registros incompletos. | P | 352 | Por realizar |
-| A25.08 | Al cerrar el cuatrimestre, revisar condiciones académicas. | P | 184 | Por realizar |
-| A25.09 | Ante un respaldo pendiente, proponer una copia. | P | 59 | Por realizar |
-| A25.10 | Comprobar registros reales, excepciones y calendario antes de sugerir acciones por horario. | P | 336 | Por realizar |
+| A25.01 | Antes de clase, consultar planificación. | I | 206 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.02 | Al comenzar una clase efectiva, tomar asistencia. | I | 128 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.03 | Con la asistencia ya registrada, completar el libro de temas. | I | 203 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.04 | Ante una evaluación próxima, revisarla o prepararla. | I | 250 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.05 | Con una evaluación realizada, cargar las calificaciones pendientes. | I | 151 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.06 | Con actividades pendientes, revisar tareas. | I | 261 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.07 | Al cerrar la jornada, revisar registros incompletos. | I | 352 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.08 | Al cerrar el cuatrimestre, revisar condiciones académicas. | I | 184 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.09 | Ante un respaldo pendiente, proponer una copia. | I | 59 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
+| A25.10 | Comprobar registros reales, excepciones y calendario antes de sugerir acciones por horario. | I | 336 | Sugerencias de workspace.js sujetas a confirmación. Falta matriz de horarios, tareas y excepciones reales. |
 
 ### 26. Hábitos y personalización local
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A26.01 | Evaluar utilidad y privacidad del aprendizaje local de hábitos. | P | 387 | Por realizar |
-| A26.02 | Identificar funciones frecuentes. | P | 387 | Por realizar |
-| A26.03 | Identificar accesos habituales. | P | 387 | Por realizar |
-| A26.04 | Dar prioridad a acciones recurrentes. | P | 387 | Por realizar |
-| A26.05 | Adaptar sugerencias según los hábitos habilitados. | P | 387 | Por realizar |
-| A26.06 | Permitir desactivar el aprendizaje. | P | 450 | Por realizar |
-| A26.07 | Permitir borrar el historial de uso. | P | 450 | Por realizar |
-| A26.08 | Restaurar preferencias contextuales. | P | 386 | Por realizar |
-| A26.09 | Explicar por qué se recomienda cada acción. | P | 416 | Por realizar |
-| A26.10 | Permitir ignorar una sugerencia. | P | 408 | Por realizar |
-| A26.11 | Permitir descartar una recomendación incorrecta. | P | 408 | Por realizar |
+| A26.01 | Evaluar utilidad y privacidad del aprendizaje local de hábitos. | I | 387 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.02 | Identificar funciones frecuentes. | I | 387 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.03 | Identificar accesos habituales. | I | 387 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.04 | Dar prioridad a acciones recurrentes. | I | 387 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.05 | Adaptar sugerencias según los hábitos habilitados. | I | 387 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.06 | Permitir desactivar el aprendizaje. | I | 450 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.07 | Permitir borrar el historial de uso. | I | 450 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.08 | Restaurar preferencias contextuales. | I | 386 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.09 | Explicar por qué se recomienda cada acción. | I | 416 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.10 | Permitir ignorar una sugerencia. | I | 408 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
+| A26.11 | Permitir descartar una recomendación incorrecta. | I | 408 | Contadores opcionales por perfil, ayuda y descarte en workspace.js. Falta medir utilidad con uso continuado. |
 | A26.12 | Mantener los hábitos en el dispositivo y evitar recopilación externa. | G | — | Aplicación continua |
 | A26.13 | Ninguna sugerencia modificará datos académicos automáticamente. | G | — | Aplicación continua |
 | A26.14 | Conservar el acceso manual a todas las funciones. | G | — | Aplicación continua |
-| A26.15 | Proponer modalidad contextual por defecto y permitir pasar al escritorio. | P | 419 | Por realizar |
+| A26.15 | Proponer modalidad contextual por defecto y permitir pasar al escritorio. | V | 419 | Inicio contextual predeterminado y cambio de modo comprobados en ready.spec.js. |
 
 <a id="parte-27"></a>
 
@@ -618,11 +618,11 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A30.01 | Opción rápida con efectos mínimos. | P | 380 | Por realizar |
-| A30.02 | Opción equilibrada con efectos discretos. | P | 380 | Por realizar |
-| A30.03 | Opción fluida con transiciones más expresivas. | P | 380 | Por realizar |
-| A30.04 | Opción desactivada sin movimiento no esencial. | P | 380 | Por realizar |
-| A30.05 | Equilibrada como opción inicial. | P | 419 | Por realizar |
+| A30.01 | Opción rápida con efectos mínimos. | I | 380 | Cuatro niveles en appearance.css. Falta auditoría de movimiento por componente. |
+| A30.02 | Opción equilibrada con efectos discretos. | I | 380 | Cuatro niveles en appearance.css. Falta auditoría de movimiento por componente. |
+| A30.03 | Opción fluida con transiciones más expresivas. | I | 380 | Cuatro niveles en appearance.css. Falta auditoría de movimiento por componente. |
+| A30.04 | Opción desactivada sin movimiento no esencial. | I | 380 | Cuatro niveles en appearance.css. Falta auditoría de movimiento por componente. |
+| A30.05 | Equilibrada como opción inicial. | I | 419 | Cuatro niveles en appearance.css. Falta auditoría de movimiento por componente. |
 | A30.06 | Respetar reducción de movimiento del sistema. | I | 399 | app.css contiene una regla, faltan los cuatro ajustes |
 | A30.07 | Las operaciones no esperan a que termine una animación. | G | — | Aplicación continua |
 | A30.08 | Priorizar CSS y mecanismos nativos, sin bibliotecas pesadas innecesarias. | G | — | Aplicación continua |
@@ -638,10 +638,10 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 | A31.01 | Simplificar los menús. | I | 384 | menú base, falta revisión de ambos modos |
 | A31.02 | Reducir pasos innecesarios. | R | 388 | Ver estado en destino |
 | A31.03 | Mantener posición consistente de acciones. | R | 390 | Ver estado en destino |
-| A31.04 | Incorporar navegación contextual. | P | 386 | Por realizar |
-| A31.05 | Incorporar buscador global en modo local. | P | 101 | Por realizar |
+| A31.04 | Incorporar navegación contextual. | I | 386 | Buscador con Ctrl + K, selección y salida probados en ready.spec.js. Faltan acciones menos frecuentes. |
+| A31.05 | Incorporar buscador global en modo local. | I | 101 | Buscador con Ctrl + K, selección y salida probados en ready.spec.js. Faltan acciones menos frecuentes. |
 | A31.06 | Accesos frecuentes. | R | 387 | Ver estado en destino |
-| A31.07 | Evaluar un conjunto de atajos de teclado. | P | 401 | Por realizar |
+| A31.07 | Evaluar un conjunto de atajos de teclado. | I | 401 | Buscador con Ctrl + K, selección y salida probados en ready.spec.js. Faltan acciones menos frecuentes. |
 | A31.08 | Rutas claras de regreso. | I | 390 | revisión incompleta de formularios |
 | A31.09 | Recordar preferencias de navegación. | P | 386 | Por realizar |
 | A31.10 | Revisar y corregir pantallas sin salida evidente. | P | 390 | Por realizar |
@@ -657,7 +657,7 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 | A32.04 | Incorporar validaciones inmediatas. | I | 434 | validaciones actuales parciales |
 | A32.05 | Explicar errores de forma comprensible. | R | 392 | Ver estado en destino |
 | A32.06 | Proteger frente a pérdida accidental de cambios. | I | 556 | faltan todos los formularios |
-| A32.07 | Conservar borradores donde corresponda. | I | 556 | grillas durante la navegación interna |
+| A32.07 | Conservar borradores donde corresponda. | I | 556 | Borrador de asistencia cifrado y sin red en ready.spec.js. No se generalizó a todos los formularios. |
 | A32.08 | Guardar y continuar. | R | 152 | Ver estado en destino |
 | A32.09 | Guardar y volver. | R | 153 | Ver estado en destino |
 | A32.10 | Confirmar operaciones irreversibles. | R | 393 | Ver estado en destino |
@@ -685,16 +685,16 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A34.01 | Localizar estudiantes. | P | 101 | Por realizar |
-| A34.02 | Localizar materias. | P | 81 | Por realizar |
-| A34.03 | Localizar instituciones. | P | 77 | Por realizar |
-| A34.04 | Localizar documentos. | P | 287 | Por realizar |
-| A34.05 | Localizar actividades. | P | 241 | Por realizar |
-| A34.06 | Localizar evaluaciones. | P | 158 | Por realizar |
-| A34.07 | Localizar funciones. | P | 387 | Por realizar |
-| A34.08 | Buscar registros académicos permitidos. | P | 471 | Por realizar |
-| A34.09 | Evaluar búsqueda de acciones como «Tomar asistencia de Minería». | P | 387 | Por realizar |
-| A34.10 | Consultar el índice sin red. | P | 32 | Por realizar |
+| A34.01 | Localizar estudiantes. | V | 101 | Búsqueda de alumno con el servidor detenido y acceso por teclado en ready.spec.js. |
+| A34.02 | Localizar materias. | I | 81 | Buscador de workspace.js. Revisión pendiente por tipo de registro y permisos. |
+| A34.03 | Localizar instituciones. | I | 77 | Buscador de workspace.js. Revisión pendiente por tipo de registro y permisos. |
+| A34.04 | Localizar documentos. | I | 287 | Buscador de workspace.js. Revisión pendiente por tipo de registro y permisos. |
+| A34.05 | Localizar actividades. | I | 241 | Buscador de workspace.js. Revisión pendiente por tipo de registro y permisos. |
+| A34.06 | Localizar evaluaciones. | I | 158 | Buscador de workspace.js. Revisión pendiente por tipo de registro y permisos. |
+| A34.07 | Localizar funciones. | I | 387 | Buscador de workspace.js. Revisión pendiente por tipo de registro y permisos. |
+| A34.08 | Buscar registros académicos permitidos. | I | 471 | Buscador de workspace.js. Revisión pendiente por tipo de registro y permisos. |
+| A34.09 | Evaluar búsqueda de acciones como «Tomar asistencia de Minería». | I | 387 | Buscador de workspace.js. Revisión pendiente por tipo de registro y permisos. |
+| A34.10 | Consultar el índice sin red. | V | 32 | Búsqueda de alumno con el servidor detenido y acceso por teclado en ready.spec.js. |
 | A34.11 | Restringir resultados, sugerencias y acciones según los permisos vigentes. | P | 471 | Por realizar |
 
 ### 35. Ayuda y orientación
@@ -753,7 +753,7 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A39.01 | Navegación inferior para funciones habituales. | P | 385 | Por realizar |
+| A39.01 | Navegación inferior para funciones habituales. | I | 385 | Navegación inferior y dos inicios en simulación móvil. Falta la revisión física de esta edición. |
 | A39.02 | Tarjetas y fichas para celular. | R | A33.12 | Ver estado en destino |
 | A39.03 | Controles táctiles adecuados. | I | 385 | pendiente ensayo por equipo |
 | A39.04 | Formularios móviles simplificados. | I | 389 | cobertura parcial |
@@ -761,8 +761,8 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 | A39.06 | Evitar desbordamiento horizontal innecesario. | I | 397 | tablero y grilla comprobados, faltan vistas |
 | A39.07 | Evitar texto cortado. | R | A33.11 | Ver estado en destino |
 | A39.08 | Evitar botones inaccesibles. | I | 385 | pruebas parciales de foco |
-| A39.09 | Adaptar el escritorio modular al teléfono. | P | 398 | Por realizar |
-| A39.10 | Adaptar la interfaz contextual al teléfono. | P | 398 | Por realizar |
+| A39.09 | Adaptar el escritorio modular al teléfono. | I | 398 | Navegación inferior y dos inicios en simulación móvil. Falta la revisión física de esta edición. |
+| A39.10 | Adaptar la interfaz contextual al teléfono. | I | 398 | Navegación inferior y dos inicios en simulación móvil. Falta la revisión física de esta edición. |
 | A39.11 | Revalidar el tablero académico vertical, sus fichas, columnas y Detalle. | F | 398 | pruebas automatizadas y antecedente Android, falta constancia del dispositivo y versión |
 | A39.12 | Comprobar asistencia en teléfono. | F | 398 | uso general satisfactorio en celular, falta validar el acceso nuevo a la última lista |
 | A39.13 | Comprobar calificaciones en teléfono. | F | 398 | foco y borrador probados al cambiar tamaño |
@@ -780,36 +780,36 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A40.01 | Unificar las preferencias de apariencia en una sección accesible. | P | 380 | Por realizar |
+| A40.01 | Unificar las preferencias de apariencia en una sección accesible. | I | 380 | Panel central en appearance.js. Falta cobertura de accesibilidad, opciones combinadas y equipos físicos. |
 | A40.02 | Seleccionar una de las dos modalidades. | R | A21.07 | Ver estado en destino |
 | A40.03 | Seleccionar cualquiera de las seis paletas. | R | A16.10 | Ver estado en destino |
-| A40.04 | Activar modo claro. | P | 404 | Por realizar |
-| A40.05 | Activar modo oscuro. | P | 404 | Por realizar |
-| A40.06 | Activar modo automático según el sistema. | P | 404 | Por realizar |
+| A40.04 | Activar modo claro. | V | 404 | Cambio de iluminación incluyendo la automática, densidad, movimiento y restablecimiento en ready.spec.js. |
+| A40.05 | Activar modo oscuro. | V | 404 | Cambio de iluminación incluyendo la automática, densidad, movimiento y restablecimiento en ready.spec.js. |
+| A40.06 | Activar modo automático según el sistema. | V | 404 | Cambio de iluminación incluyendo la automática, densidad, movimiento y restablecimiento en ready.spec.js. |
 | A40.07 | Seleccionar tipografía. | R | A17.10 | Ver estado en destino |
 | A40.08 | Ajustar tamaño del texto. | R | A18.08 | Ver estado en destino |
-| A40.09 | Densidad compacta. | P | 380 | Por realizar |
-| A40.10 | Densidad normal. | P | 380 | Por realizar |
-| A40.11 | Densidad amplia. | P | 380 | Por realizar |
-| A40.12 | Selector de los cuatro niveles de movimiento. | P | 380 | Por realizar |
+| A40.09 | Densidad compacta. | V | 380 | Cambio de iluminación incluyendo la automática, densidad, movimiento y restablecimiento en ready.spec.js. |
+| A40.10 | Densidad normal. | V | 380 | Cambio de iluminación incluyendo la automática, densidad, movimiento y restablecimiento en ready.spec.js. |
+| A40.11 | Densidad amplia. | V | 380 | Cambio de iluminación incluyendo la automática, densidad, movimiento y restablecimiento en ready.spec.js. |
+| A40.12 | Selector de los cuatro niveles de movimiento. | V | 380 | Cambio de iluminación incluyendo la automática, densidad, movimiento y restablecimiento en ready.spec.js. |
 | A40.13 | Configurar accesos rápidos. | R | A22.07 | Ver estado en destino |
 | A40.14 | Configurar escritorio modular. | R | A22.01 | Ver estado en destino |
-| A40.15 | Configurar sugerencias contextuales. | P | 386 | Por realizar |
+| A40.15 | Configurar sugerencias contextuales. | I | 386 | Panel central en appearance.js. Falta cobertura de accesibilidad, opciones combinadas y equipos físicos. |
 | A40.16 | Configurar vibración opcional. | R | A29.12 | Ver estado en destino |
-| A40.17 | Contraer y ampliar menús. | P | 384 | Por realizar |
-| A40.18 | Previsualizar cambios de apariencia. | P | 380 | Por realizar |
-| A40.19 | Restaurar la configuración inicial. | P | 380 | Por realizar |
+| A40.17 | Contraer y ampliar menús. | I | 384 | Panel central en appearance.js. Falta cobertura de accesibilidad, opciones combinadas y equipos físicos. |
+| A40.18 | Previsualizar cambios de apariencia. | I | 380 | Panel central en appearance.js. Falta cobertura de accesibilidad, opciones combinadas y equipos físicos. |
+| A40.19 | Restaurar la configuración inicial. | V | 380 | Cambio de iluminación incluyendo la automática, densidad, movimiento y restablecimiento en ready.spec.js. |
 
 ### 41. Persistencia de preferencias
 
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
-| A41.01 | Guardado automático de preferencias. | P | 17 | Por realizar |
-| A41.02 | Mantener preferencias al cerrar y volver a abrir. | P | 17 | Por realizar |
+| A41.01 | Guardado automático de preferencias. | V | 17 | Se probó el guardado de preferencias, transferencia de diseño sin padrón y comparación de registros en ready.spec.js. |
+| A41.02 | Mantener preferencias al cerrar y volver a abrir. | I | 17 | Recarga conservada. Falta el cierre completo del proceso en equipos físicos. |
 | A41.03 | Preservarlas al actualizar. | P | 41 | Por realizar |
 | A41.04 | Mantener configuraciones por institución cuando corresponda. | R | A22.10 | Ver estado en destino |
-| A41.05 | Estudiar exportación e importación de preferencias. | P | 62 | Por realizar |
-| A41.06 | Probar que cambiar la apariencia no modifica datos académicos. | P | 50 | Por realizar |
+| A41.05 | Estudiar exportación e importación de preferencias. | V | 62 | Se probó el guardado de preferencias, transferencia de diseño sin padrón y comparación de registros en ready.spec.js. |
+| A41.06 | Probar que cambiar la apariencia no modifica datos académicos. | V | 50 | Se probó el guardado de preferencias, transferencia de diseño sin padrón y comparación de registros en ready.spec.js. |
 
 <a id="parte-42"></a>
 
@@ -895,14 +895,14 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
 | A46.01 | Auditar todas las pantallas. | R | 379 | Ver estado en destino |
-| A46.02 | Probar ambas modalidades con los mismos datos. | P | 406 | Por realizar |
-| A46.03 | Probar las seis paletas. | P | 406 | Por realizar |
-| A46.04 | Cubrir las doce combinaciones base de paleta y modalidad. | P | 406 | Por realizar |
-| A46.05 | Probar modo claro y oscuro. | P | 406 | Por realizar |
-| A46.06 | Probar las tipografías disponibles. | P | 406 | Por realizar |
-| A46.07 | Probar tamaños de texto configurables. | P | 406 | Por realizar |
-| A46.08 | Probar densidades. | P | 406 | Por realizar |
-| A46.09 | Probar modalidades de movimiento. | P | 406 | Por realizar |
+| A46.02 | Probar ambas modalidades con los mismos datos. | V | 406 | Prueba funcional de opciones y combinaciones en ready.spec.js. La regresión visual integral permanece abierta en A46.10. |
+| A46.03 | Probar las seis paletas. | V | 406 | Prueba funcional de opciones y combinaciones en ready.spec.js. La regresión visual integral permanece abierta en A46.10. |
+| A46.04 | Cubrir las doce combinaciones base de paleta y modalidad. | V | 406 | Prueba funcional de opciones y combinaciones en ready.spec.js. La regresión visual integral permanece abierta en A46.10. |
+| A46.05 | Probar modo claro y oscuro. | V | 406 | Prueba funcional de opciones y combinaciones en ready.spec.js. La regresión visual integral permanece abierta en A46.10. |
+| A46.06 | Probar las tipografías disponibles. | V | 406 | Prueba funcional de opciones y combinaciones en ready.spec.js. La regresión visual integral permanece abierta en A46.10. |
+| A46.07 | Probar tamaños de texto configurables. | V | 406 | Prueba funcional de opciones y combinaciones en ready.spec.js. La regresión visual integral permanece abierta en A46.10. |
+| A46.08 | Probar densidades. | V | 406 | Prueba funcional de opciones y combinaciones en ready.spec.js. La regresión visual integral permanece abierta en A46.10. |
+| A46.09 | Probar modalidades de movimiento. | V | 406 | Prueba funcional de opciones y combinaciones en ready.spec.js. La regresión visual integral permanece abierta en A46.10. |
 | A46.10 | Ejecutar regresión visual. | I | 406 | mediciones de layout y capturas parciales, faltan todas las variantes |
 | A46.11 | Generar capturas comparables antes y después. | I | 406 | tablero y grillas anteriores, faltan los nuevos modos |
 
@@ -911,10 +911,10 @@ Empezar por seguridad, integridad de datos, recuperación y estabilidad. Aplicar
 | ID | Criterio | Estado | Relación | Evidencia, límite o siguiente control |
 | --- | --- | :---: | --- | --- |
 | A47.01 | Comprobar compatibilidad de funciones existentes. | R | 6 | Ver estado en destino |
-| A47.02 | Cambiar entre modalidades sin perder el estado. | P | 513 | Por realizar |
-| A47.03 | Verificar persistencia de preferencias. | P | 513 | Por realizar |
-| A47.04 | Verificar reorganización y restauración del escritorio. | P | 513 | Por realizar |
-| A47.05 | Verificar sugerencias contextuales y sus motivos. | P | 513 | Por realizar |
+| A47.02 | Cambiar entre modalidades sin perder el estado. | V | 513 | Se verificaron ambos modos, el orden persistido, preferencias y restauración en ready.spec.js. |
+| A47.03 | Verificar persistencia de preferencias. | V | 513 | Se verificaron ambos modos, el orden persistido, preferencias y restauración en ready.spec.js. |
+| A47.04 | Verificar reorganización y restauración del escritorio. | V | 513 | Se verificaron ambos modos, el orden persistido, preferencias y restauración en ready.spec.js. |
+| A47.05 | Verificar sugerencias contextuales y sus motivos. | I | 513 | Sugerencias incorporadas. Falta verificar cada motivo frente al calendario. |
 | A47.06 | Probar funcionamiento offline. | R | 517 | Ver estado en destino |
 | A47.07 | Probar actualización de versiones. | R | 519 | Ver estado en destino |
 | A47.08 | Verificar integridad de datos. | R | 515 | Ver estado en destino |

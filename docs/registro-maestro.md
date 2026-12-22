@@ -1,12 +1,17 @@
 # Registro maestro de AulaDoc · 16/12/2026
 
-> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+> **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](inicio-docente.md) · [Guía de uso](uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
 
 Los números mantienen la correspondencia del plan de Pablo. Los nombres se abrevian para facilitar la consulta. Una fila representa un requisito, no una prueba. Se diferencia entre evaluar o diseñar un mecanismo y habilitarlo para usuarios reales. Una comprobación con datos sintéticos acredita únicamente el alcance indicado. La categoría pendiente también abarca trabajo parcial cuando el requisito completo no está acreditado.
 
 [Informe y evidencias](informe.md) · [Manual](manual.md) · [Arquitectura](arquitectura.md) · [Pruebas físicas](pruebas-manuales.md) · [Piloto](sync-design.md)
 
 <!-- Inicio de ampliación -->
+## Seguimiento del 22/12/2026
+
+- El [inicio privado y sus límites](inicio-docente.md) incorporan el flujo de alta, borrador, lectura de listas y recuperación en otro navegador con un archivo cifrado. Las [pruebas específicas](../tests/ready.spec.js) se ejecutaron con registros inventados. La entrega es local y mantiene separados el ensayo guiado y producción.
+- Se actualizaron las filas de [la ampliación](ampliacion.md) con evidencia de perfiles, escritorio, ajustes y búsqueda. Las pruebas de navegador no cierran las de hardware. Se conserva la devolución anterior de Pablo, sin extenderla a ediciones posteriores. Los 600 requisitos originales mantienen sus estados.
+
 ## Seguimiento del 21/12/2026
 
 - **A39.12, A48.04, 130, 387 y 388**. Se recibió [devolución física en celular](pruebas-manuales.md#registro-de-uso-físico) sobre la dificultad para ubicar la asistencia al reabrir. Se incorporan [consulta directa e historial por fecha](manual.md#4-asistencia). Ver [regresión](../tests/attendance-review.spec.js) y [ensayo sin servidor](../tests/ensayo.spec.js). La validación física del acceso nuevo sigue abierta.
@@ -20,9 +25,9 @@ Se conservan los 600 números de origen y los antecedentes históricos. Las 684 
 
 | Alcance | Verificados | Parciales | Pendientes | Prueba física | Bloqueados |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ampliación | 17 | 127 | 299 | 16 | 11 |
+| Ampliación | 64 | 244 | 136 | 16 | 10 |
 
-El plan original conserva 533/600 verificados (88,8 %). La ampliación acredita 17/470 (3,6 %). Los porcentajes cuentan criterios con evidencia, incluidas tareas de documentación y pruebas. El tamaño de cada criterio es distinto. No se promedian ni miden preparación para uso real.
+El plan original conserva 533/600 verificados (88,8 %). La ampliación acredita 64/470 (13,6 %). Los porcentajes cuentan criterios con evidencia, incluidas tareas de documentación y pruebas. El tamaño de cada criterio es distinto. No se promedian ni miden preparación para uso real.
 
 <!-- Fin de ampliación -->
 

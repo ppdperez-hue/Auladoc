@@ -1,6 +1,6 @@
 # Guía de cambios de AulaDoc · 22/12/2026
 
-Esta guía describe el código de desarrollo pendiente de validación. El ensayo privado y el sitio habitual conservan su edición anterior. Todavía no corresponde reemplazar la instalación que usás ni trasladar datos reales.
+Para ingresar desde el celular, consultá [Primer uso](inicio-docente.md). Esta edición guarda los registros en el dispositivo. Los respaldos manuales permiten trasladarlos entre equipos.
 
 ## Volver a la lista desde el celular
 

@@ -6,7 +6,7 @@ El ensayo usa datos ficticios y solo está disponible para su propietario. La ba
 
 | Paso | Acción con datos ficticios | Resultado esperado |
 | --- | --- | --- |
-| 1 | Pulsar **Backup**, leer la advertencia y cancelar. | No aparece archivo. Las fichas quedan iguales. |
+| 1 | En el espacio original sin cifrado, pulsar **Respaldo**, leer la advertencia y cancelar. | No aparece archivo. Las fichas quedan iguales. |
 | 2 | En **Respaldos locales**, elegir **Descargar con contraseña**. Usar una contraseña exclusiva de prueba de 12 caracteres o más y repetirla. | Se obtiene un único archivo protegido. No escribir la clave en el informe. |
 | 3 | En un perfil de prueba separado y vacío, restaurar con una contraseña equivocada y luego con la correcta. | La primera se rechaza. La segunda abre la vista previa. Solo aceptar sobre el perfil vacío. Comparar cantidades, notas, asistencia y mesas. |
 | 4 | Importar un XLSX normal o un CSV con acentos y documentos ficticios con ceros al inicio. Probar también con un CSV vacío. | Los archivos válidos llegan al asistente. Con el vacío, se explica el error sin guardar nada. |

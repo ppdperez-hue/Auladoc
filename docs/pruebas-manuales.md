@@ -1,10 +1,14 @@
 # Pruebas físicas de aceptación · Pablo
 
-> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+> **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](inicio-docente.md) · [Guía de uso](uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
 
 [Controles de la ampliación del 16/12, matriz por equipo y metas medibles](pruebas-ampliacion.md)
 
 El objetivo es decidir si la candidata puede pasar a una prueba con información autorizada. Usá solo datos inventados. Hacé una copia de tu versión de uso habitual antes de cualquier cambio de versión. Esta prueba no requiere tocarla.
+
+## Entrada privada del 22/12
+
+Para esta edición, seguí el [recorrido del primer día](inicio-docente.md#primer-día). Conservá los resultados de los ensayos anteriores en su versión original. Si el dispositivo ya tenía la edición de prueba, usá el acceso nuevo para este control. Anotá dispositivo, navegador, fecha y resultado sin datos personales.
 
 ## Controles nuevos de esta revisión
 
