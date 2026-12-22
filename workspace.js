@@ -58,7 +58,8 @@ const workspaceUI = (() => {
   const opt = (k, title, value) =>
     `<option value="${esc(k)}" ${value === k ? 'selected' : ''}>${esc(title)}</option>`;
   function scope(d) {
-    const id = d.institutions.find((i) => i.id === read('institution', ''))?.id || '';
+    const preferred = read('institution', '');
+    const id = d.institutions.find((i) => i.id === preferred)?.id || '';
     const key = 'desk.' + (id || '*');
     const conf = read(key, {});
     const subjects = d.subjects.filter((s) => !s.archived && (!id || id === s.institutionId));
@@ -621,7 +622,7 @@ const workspaceUI = (() => {
         library: 'Biblioteca de documentos',
         settings: 'Apariencia e inicio',
         privacy: 'Privacidad y perfiles',
-        control:'Seguimiento institucional',
+        control: 'Seguimiento institucional',
         archive: 'Respaldos y recuperación',
       }))
         push(title, k);
@@ -781,5 +782,24 @@ const workspaceUI = (() => {
     }
     return true;
   }
-  return { render, route, canLeave };
+  function design() {
+    const { subject, ...options } = scope(db()).layout;
+    return options;
+  }
+  function prepareDesign(data) {
+    const c = scope(db());
+    const fresh = { subject: c.layout.subject };
+    for (const k of ['order', 'visible', 'fold', 'wide', 'short']) {
+      required(
+        Array.isArray(data[k]) &&
+          data[k].length <= ids.length &&
+          list(data[k]).length === data[k].length,
+        'Distribución no válida.',
+      );
+      fresh[k] = list(data[k]);
+    }
+    required(fresh.order.length === ids.length, 'Faltan tarjetas en la distribución.');
+    return () => write(c.key, fresh);
+  }
+  return { render, route, canLeave, design, prepareDesign };
 })();

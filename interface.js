@@ -94,7 +94,10 @@ function modal(title, body, onSubmit) {
       input.maxLength = 10;
       input.addEventListener('input', () => (input.value = maskDate(input.value)));
     }
-  $('#closeModal').onclick = closeDialog;
+  const cancel=()=>{
+    if(!form.dataset.busy&&(!form.dataset.modified||confirm('¿Cerrar sin guardar los cambios?')))closeDialog();
+  };
+  $('#closeModal').onclick = cancel;
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (form.dataset.busy) return;
@@ -111,7 +114,7 @@ function modal(title, body, onSubmit) {
   form.onkeydown = (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
-      if (!form.dataset.busy) closeDialog();
+      cancel();
     }
     if (e.key === 'Tab') {
       const focusable = $$(
@@ -430,4 +433,8 @@ $('.desktopNav').addEventListener('click', () => {
   $('.desktopNav').classList.remove('expanded');
   $('#menuToggle').setAttribute('aria-expanded', 'false');
 });
+for(const event of ['input','change'])document.addEventListener(event,e=>{
+ const form=e.target.closest('#modalForm,#appView form');
+ if(form&&e.target.name&&e.target.type!=='password'&&e.target.type!=='search')form.dataset.modified='1';
+},true);
 profiles.start();

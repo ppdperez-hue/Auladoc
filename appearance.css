@@ -756,7 +756,142 @@
     display: none !important;
   }
 }
-.book-report article{padding:.75rem 0;border-bottom:1px solid var(--line);break-inside:avoid}
-.book-report article p{white-space:pre-wrap;margin:.15rem 0}
-.book-report footer{margin-top:2.75rem;break-inside:avoid}
-@media print{.book-report article{border-color:#777}.book-report h3{font-size:12pt}.book-report h1{font-size:16pt}.book-report{border:0;padding:0}.book-report p{font-size:11pt}#followFilters{display:none}}
+.book-report article {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+.book-report article p {
+  white-space: pre-wrap;
+  margin: 0.15rem 0;
+}
+.book-report footer {
+  margin-top: 2.75rem;
+  break-inside: avoid;
+}
+@media print {
+  .book-report article {
+    border-color: #777;
+  }
+  .book-report h3 {
+    font-size: 12pt;
+  }
+  .book-report h1 {
+    font-size: 16pt;
+  }
+  .book-report {
+    border: 0;
+    padding: 0;
+  }
+  .book-report p {
+    font-size: 11pt;
+  }
+  #followFilters {
+    display: none;
+  }
+}
+@media screen {
+  .subject-stats tbody tr,
+  .subject-stats tbody td,
+  #rollStudents li,
+  .period-table tbody td {
+    background: var(--card);
+    color: var(--text);
+  }
+  .subject-stats tbody th,
+  .period-table tbody th,
+  .subject-stats thead th {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .subject-stats .stat-label,
+  .subject-stats .stat-value {
+    overflow-wrap: break-word;
+    word-break: normal;
+    min-width: 0;
+  }
+  .subject-stats .stat-label {
+    flex: 1 0 min(100%, 8rem);
+  }
+  .roll-links .btn,
+  .roll-resume {
+    white-space: normal;
+  }
+  .bottom-actions {
+    flex-wrap: wrap;
+  }
+  .bottom-actions > .btn {
+    flex: 1 1 9rem;
+  }
+  .bottom-actions:has([data-action='draftSave']) > div:first-child {
+    flex: 1 1 100%;
+  }
+  .bottom-actions .ghost {
+    border: 1px solid var(--border);
+  }
+  :root[data-scheme='dark'] :is(.period-table td, .subject-stats td) .meta {
+    color: var(--muted);
+  }
+  :root[data-scheme='dark'] :is(.ad-grid td, .ad-grid th) :is(input, select) {
+    color: var(--text);
+    background: var(--card);
+  }
+  .btn.primary:focus-visible,
+  .mobile-nav button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  form[data-busy='true'] button[type='submit'],
+  #modalForm[data-busy='true'] .primary {
+    cursor: progress;
+    opacity: 0.75;
+  }
+}
+@media screen and (max-width: 600px) {
+  .mobile-nav button {
+    font-size: max(0.73rem, 11px);
+  }
+  .bottom-actions:has([data-action='draftSave']) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .bottom-actions:has([data-action='draftSave']) > div:first-child {
+    grid-column: 1/-1;
+  }
+  .bottom-actions:has([data-action='draftSave']) > .btn {
+    width: 100%;
+    font-size: 0.9rem;
+    padding: 0.6rem 0.3rem;
+  }
+  body:has(.bottom-actions) .fab,
+  body:has(.bottom-actions) .fab-menu {
+    display: none;
+  }
+}
+@media screen and (max-height: 495px) {
+  body:has(input:focus, textarea:focus, select:focus) .mobile-nav {
+    display: none !important;
+  }
+  .bottom-actions {
+    position: static;
+  }
+}
+@container subjects (width < 22rem) {
+  .subject-stats tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .subject-stats .stat-value {
+    text-align: left;
+    margin-left: 0;
+  }
+  .subject-stats progress {
+    margin-left: 0;
+  }
+  .subject-stats .btn {
+    margin-inline: 0;
+    white-space: normal;
+  }
+}

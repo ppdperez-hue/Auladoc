@@ -36,6 +36,72 @@
       ]
     },
     {
+      "type": "file",
+      "name": "@fontsource-variable/inter",
+      "version": "5.3.2",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "auladoc:archivo",
+          "value": "fonts/inter.woff2"
+        },
+        {
+          "name": "auladoc:licencia",
+          "value": "fonts/LICENSE-inter.txt"
+        },
+        {
+          "name": "auladoc:licencia-sha256",
+          "value": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "name": "@fontsource-variable/manrope",
+      "version": "5.3.2",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "auladoc:archivo",
+          "value": "fonts/manrope.woff2"
+        },
+        {
+          "name": "auladoc:licencia",
+          "value": "fonts/LICENSE-manrope.txt"
+        },
+        {
+          "name": "auladoc:licencia-sha256",
+          "value": "638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21"
+        }
+      ]
+    },
+    {
       "type": "library",
       "name": "@playwright/test",
       "version": "1.56.1",

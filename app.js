@@ -34,7 +34,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 function formatDate(iso) {
-  if (!iso) return '';
+  if (!validDate(iso)) return '';
   const [y, m, d] = iso.split('-');
   return `${d}/${m}/${y}`;
 }
@@ -49,7 +49,7 @@ function maskDate(value) {
   );
 }
 function dateFields(name, value) {
-  return `<div class="date-input-row"><input class="date-mask" name="${name}" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD/MM/AAAA" value="${value || ''}" required aria-label="Fecha en día mes año"><input type="date" class="date-picker" aria-label="Elegir fecha en calendario" value="${dmyToISO(value) || ''}"></div><div class="meta">Escribí los 8 números sin barras, o usá el calendario.</div>`;
+  return `<div class="date-input-row"><input class="date-mask" name="${name}" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD/MM/AAAA" value="${esc(value || '')}" required aria-label="Fecha en día mes año"><input type="date" class="date-picker" aria-label="Elegir fecha en calendario" value="${dmyToISO(value) || ''}"></div><div class="meta">Escribí los 8 números sin barras, o usá el calendario.</div>`;
 }
 function setupDateFields(root) {
   root.querySelectorAll('.date-input-row').forEach((row) => {
@@ -192,10 +192,10 @@ function dispatchQuickAction(action) {
   else if (action === 'attendance') attendanceView('take');
   else if (action === 'topics') topicsView('new');
 }
-function download(name, text, { encrypted = false } = {}) {
+function download(name, text, { encrypted = false, design=false } = {}) {
   if (
     name.toLowerCase().endsWith('.json') &&
-    !encrypted &&
+    !encrypted && !design &&
     !confirm(
       'Este JSON se descarga sin cifrar. Quien tenga el archivo podrá leerlo. Para proteger una copia completa, usá Respaldos locales → Descargar con contraseña. ¿Descargar sin cifrar?',
     )
@@ -680,6 +680,7 @@ function gradesView(tab = 'load') {
         'Guardar calificación',
       );
       delete form.rubric;
+      delete form.dataset.modified;
       if (exit) return subjectView();
       form.elements.value.value = '';
       if (form.elements.student.selectedIndex + 1 < st.length)
@@ -732,6 +733,7 @@ async function handleClick(e) {
   if (!el || !el.closest('#appView,.desktopNav,.top-actions,.mobile-nav')) return;
   const [action, ...args] = el.dataset.action.split(':'),
     d = db();
+  if(el.closest('#appView')&&$('#appView form[data-modified]')&&['home','backSubject','backInstitution','attendance','attendanceTake','attendanceHistory','attendanceSummary','grades','gradesLoad','gradesSummary','topicsHistory','topicsNew','plan','students','gradesGrid','attendanceGrid','evalConfig','printBook'].includes(action)&&!workspaceUI.canLeave())return;
   if(el.closest('.desktopNav,.mobile-nav,.top-actions') && !['privateLock','finder'].includes(action) && !workspaceUI.canLeave())return;
   if (await workspaceUI.route(action,args,d)) return;
   if (await routeExtra(action, args, d)) return;

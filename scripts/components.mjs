@@ -42,6 +42,24 @@ export function inventory() {
       properties: [{ name: 'auladoc:archivo', value: 'vendor/xlsx.full.min.js' }],
     },
   ];
+  // Solo los dos subconjuntos latinos variables incorporados a la aplicación.
+  for (const name of ['inter', 'manrope']) {
+    const path = 'fonts/' + name + '.woff2',
+      license = 'fonts/LICENSE-' + name + '.txt';
+    components.push({
+      type: 'file',
+      name: '@fontsource-variable/' + name,
+      version: '5.3.2',
+      scope: 'required',
+      hashes: [{ alg: 'SHA-256', content: digest(bytes(path)) }],
+      licenses: [{ license: { id: 'OFL-1.1' } }],
+      properties: [
+        { name: 'auladoc:archivo', value: path },
+        { name: 'auladoc:licencia', value: license },
+        { name: 'auladoc:licencia-sha256', value: digest(bytes(license)) },
+      ],
+    });
+  }
   for (const [path, p] of Object.entries(lock)) {
     if (!path) continue;
     const name = path.replace(/^node_modules\//, '');

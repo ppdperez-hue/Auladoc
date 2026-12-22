@@ -294,6 +294,14 @@ function agendaHtml(d = db()) {
     items = [];
   const add = (date, time, title, detail, action) =>
     items.push({ date, time: time || '', title, detail, action });
+  for(const s of d.subjects) {
+    if(s.archived||!s.evaluations?.some(e=>e.planned&&e.planned>=now))continue;
+    const excluded=new Set(excludedDates(s,d));
+    for(const e of s.evaluations){
+      if(!e.planned||e.planned<now)continue;
+      add(e.planned,'',e.name,(excluded.has(e.planned)?'Reprogramar por suspensión':'Evaluación prevista')+' · '+s.name,'launch:exams:'+s.id);
+    }
+  }
   for (const e of d.events.filter((e) => (e.recessEnd || e.date) >= now))
     add(
       e.date < now ? now : e.date,

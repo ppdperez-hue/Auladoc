@@ -39,7 +39,7 @@ function checkOfflineFiles() {
       b.className = 'btn primary';
       b.textContent = 'Actualizar AulaDoc';
       b.onclick = async () => {
-        if ($('#modalForm') || $('#appView form') || $('.bottom-actions'))
+        if (localStore.pending() || !document.body.dataset.ready || $('dialog[open],#modalForm,#appView form,.bottom-actions'))
           return toast('Terminá el formulario y volvé al inicio para actualizar.');
         if (!confirm('Se creará una copia local y se recargará esta pestaña. ¿Actualizar?')) return;
         try {
@@ -100,7 +100,7 @@ function checkOfflineFiles() {
     return;
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (requested) {
+    if (requested && !localStore.pending() && !$('dialog[open],#modalForm,#appView form,.bottom-actions')) {
       location.reload();
       return;
     }

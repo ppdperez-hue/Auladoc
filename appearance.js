@@ -118,6 +118,73 @@ const appearance = (() => {
     if (f) f.checked = current.collapse;
   };
   apply();
+  function toolsSection() {
+    return `<details class="card"><summary>Llevar la apariencia a otro equipo</summary>
+     <p>Incluye colores, tipografía, movimiento y el diseño de inicio elegido. Quedan fuera las instituciones, identificadores, marcas, búsquedas y frecuencia de uso.</p>
+     <p>Al importar, la distribución se aplica a la institución seleccionada en Inicio. Tu opción de aprendizaje y la vibración se mantienen.</p>
+     <div class="actions"><button type="button" id="exportDesign" class="btn ghost">Exportar diseño</button><button type="button" id="loadDesign" class="btn ghost">Importar diseño</button></div>
+     <input id="importDesign" type="file" accept=".json,application/json" hidden></details>`;
+  }
+  function tools() {
+    $('#exportDesign').onclick = () => {
+      const { learn, haptic, ...settings } = current;
+      download(
+        'AulaDoc-apariencia.json',
+        JSON.stringify({
+          app: 'AulaDoc-appearance',
+          version: 1,
+          settings,
+          layout: workspaceUI.design(),
+        }),
+        { design: true },
+      );
+    };
+    $('#loadDesign').onclick = () => $('#importDesign').click();
+    $('#importDesign').onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        required(file.size > 0 && file.size <= 32768, 'Elegí un archivo de diseño de hasta 32 KB.');
+        const source = JSON.parse(await file.text());
+        required(
+          source?.app === 'AulaDoc-appearance' &&
+            source.version === 1 &&
+            source.settings &&
+            source.layout,
+          'El archivo no es un diseño de AulaDoc.',
+        );
+        const chosen = clean({ ...source.settings, learn: current.learn, haptic: current.haptic });
+        required(
+          Object.entries(chosen).every(
+            ([k, v]) => ['learn', 'haptic'].includes(k) || source.settings[k] === v,
+          ),
+          'El archivo contiene opciones incompatibles.',
+        );
+        const replace = workspaceUI.prepareDesign(source.layout);
+        if (
+          !e.target.isConnected ||
+          !confirm(
+            '¿Aplicar ' +
+              choices.palette[1][chosen.palette] +
+              ' y el inicio ' +
+              choices.mode[1][chosen.mode] +
+              ' en este dispositivo?',
+          )
+        )
+          return;
+        replace();
+        current = chosen;
+        persist();
+        show();
+      } catch {
+        toast(
+          'No se importó el diseño. Seleccioná un JSON de apariencia compatible, de hasta 32 KB.',
+        );
+      }
+    };
+  }
+
   function show() {
     resetContext();
     setView(`<div class="section-head">${btn('Volver al inicio', 'home')}<h1>Apariencia e inicio</h1></div>
@@ -143,8 +210,9 @@ const appearance = (() => {
     <p class="meta">Se respeta la opción de reducir movimiento del dispositivo. La vibración depende del navegador. Los contadores opcionales guardan la función utilizada, sin búsquedas ni nombres.</p>
     <div class="actions">${btn('Organizar inicio', 'deskSettings', 'primary')}${btn('Borrar hábitos', 'erasePractice')}${btn('Recuperar sugerencias', 'resetTips')}${btn('Restablecer apariencia', 'resetAppearance')}</div>
     <p role="status" id="prefStatus"></p>
-   </section><section class="card"><p class="meta">Vista previa</p><h2>Clase de hoy</h2>
+   </section>${toolsSection()}<section class="card"><p class="meta">Vista previa</p><h2>Clase de hoy</h2>
    <p>Asistencia y seguimiento</p><div class="actions"><span class="tag-ok">Presente</span><span class="tag-bad">Ausente</span><span class="tag-warn">Tardanza</span><span class="tag-info">Justificada</span><span class="tag-mute">Sin registros</span></div></section>`);
+    tools();
     $('#appearanceControls').onchange = (e) => {
       const t = e.target;
       current = clean({ ...current, [t.name]: t.type === 'checkbox' ? t.checked : t.value });
