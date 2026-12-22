@@ -1,5 +1,7 @@
 # Protección de datos, seguridad y componentes
 
+> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+
 **Alcance de la revisión del 14 de diciembre de 2026.** Esta revisión técnica identifica controles y decisiones pendientes. La aprobación jurídica, normativa académica y de seguridad de una institución requiere evaluación propia. Usar datos ficticios en la candidata y en el piloto.
 
 ## Datos y controles de la aplicación docente

@@ -1,5 +1,7 @@
 # Registro maestro de AulaDoc · 16/12/2026
 
+> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+
 Los números mantienen la correspondencia del plan de Pablo. Los nombres se abrevian para facilitar la consulta. Una fila representa un requisito, no una prueba. Se diferencia entre evaluar o diseñar un mecanismo y habilitarlo para usuarios reales. Una comprobación con datos sintéticos acredita únicamente el alcance indicado. La categoría pendiente también abarca trabajo parcial cuando el requisito completo no está acreditado.
 
 [Informe y evidencias](informe.md) · [Manual](manual.md) · [Arquitectura](arquitectura.md) · [Pruebas físicas](pruebas-manuales.md) · [Piloto](sync-design.md)

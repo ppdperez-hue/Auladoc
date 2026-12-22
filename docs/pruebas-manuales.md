@@ -1,5 +1,7 @@
 # Pruebas físicas de aceptación · Pablo
 
+> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+
 [Controles de la ampliación del 16/12, matriz por equipo y metas medibles](pruebas-ampliacion.md)
 
 El objetivo es decidir si la candidata puede pasar a una prueba con información autorizada. Usá solo datos inventados. Hacé una copia de tu versión de uso habitual antes de cualquier cambio de versión. Esta prueba no requiere tocarla.

@@ -1,5 +1,7 @@
 # AulaDoc · Informe de consolidación v0.7.0 RC2
 
+> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+
 **Fecha de corte** · 16 de diciembre de 2026
 **Resultado** · Candidata funcional para pruebas con datos ficticios en [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070). La rama de producción conserva [v0.6.8.9](https://github.com/ppdperez-hue/Auladoc/commit/3d8107f8120794a9fa94e5fd35589602d024ce52). La copia de ensayo es privada y está separada de producción.
 

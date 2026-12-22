@@ -1,5 +1,7 @@
 # AulaDoc v0.7.0 RC2 · Manual docente
 
+> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+
 ## 1. Instalación y primera apertura
 
 Esta candidata se prueba con nombres inventados. El [sitio de uso habitual](https://ppdperez-hue.github.io/Auladoc/) mantiene la edición estable. Si querés evaluar la nueva versión, usá una dirección separada. Compartir la misma dirección web entre una prueba y producción puede dar acceso a la misma base incluso si cambia la carpeta.

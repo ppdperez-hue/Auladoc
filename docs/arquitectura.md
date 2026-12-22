@@ -1,5 +1,7 @@
 # Arquitectura y mantenimiento de RC2
 
+> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+
 ## Aplicación local
 
 AulaDoc sigue siendo una aplicación estática en JavaScript. La página carga scripts clásicos en orden, sin compilación. Los módulos comparten algunas funciones y contexto global. Migrar los manejadores heredados a módulos ES con importaciones explícitas es trabajo pendiente. La separación actual permite evolucionar una función por vez.

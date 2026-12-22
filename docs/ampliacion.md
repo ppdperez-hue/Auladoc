@@ -1,5 +1,7 @@
 # Registro maestro ampliado · AulaDoc
 
+> **22/12/2026 · Desarrollo sin validar.** [Cambios y pendientes](avance-22dic.md) · [Guía de las nuevas funciones](uso-22dic.md). Las evidencias previas corresponden al corte indicado en cada documento. No se publicó esta revisión.
+
 Corte del 16/12/2026 · Rama `dev-v070` · [Volver al plan original](registro-maestro.md) · [Pruebas](pruebas-ampliacion.md) · [Riesgos y límites](revision-seguridad.md)
 
 ## Cómo leer el registro
