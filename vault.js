@@ -549,7 +549,7 @@ const profiles = (() => {
     const rescue = code();
     modal(
       'Crear perfil privado',
-      `<p>La base original seguirá disponible y no se borrará. Guardá primero una copia cifrada.</p>${field('new', 'Frase de acceso · mínimo 12 caracteres')}${field('repeat', 'Repetí la frase')}<label class="field">Contenido inicial<select name="source"><option value="empty">Comenzar vacío</option><option value="copy">Copiar los datos académicos actuales</option></select></label><p>La copia conserva los registros actuales. El historial, la papelera y las copias previas siguen en el espacio de origen.</p><p>Guardá este código de recuperación separado de la frase.</p><code class="recovery-code">${rescue}</code><label><input type="checkbox" required> Guardé el código completo fuera del equipo</label>`,
+      `<p>Este perfil se guarda en este navegador. Después de crearlo, usá tu frase para abrirlo. Los datos del espacio original seguirán disponibles por separado.</p>${field('new', 'Frase de acceso · mínimo 12 caracteres')}${field('repeat', 'Repetí la frase')}<label class="field">Contenido inicial<select name="source"><option value="empty">Comenzar vacío</option><option value="copy">Copiar los datos académicos actuales</option></select></label><p>La copia conserva los registros actuales. El historial, la papelera y las copias previas siguen en el espacio de origen.</p><p>Guardá este código de recuperación separado de la frase.</p><code class="recovery-code">${rescue}</code><label><input type="checkbox" required> Guardé el código completo fuera del equipo</label>`,
       async (f) => {
         required(f.get('new') === f.get('repeat'), 'Las frases no coinciden');
         const id = await create(

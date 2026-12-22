@@ -5,7 +5,17 @@ import { inventory, verifyVendor, verifyPolicy } from '../scripts/components.mjs
 test('el inventario distingue la biblioteca local de las herramientas y comprueba integridad', () => {
   verifyPolicy();
   const app = inventory();
-  assert.equal(app.components.filter((c) => c.scope === 'required').length, 1);
+  assert.deepEqual(
+    app.components
+      .filter((c) => c.scope === 'required')
+      .map((c) => [c.name, c.licenses[0].license.id])
+      .sort(),
+    [
+      ['@fontsource-variable/inter', 'OFL-1.1'],
+      ['@fontsource-variable/manrope', 'OFL-1.1'],
+      ['SheetJS Community Edition', 'Apache-2.0'],
+    ],
+  );
   assert.equal(
     app.components.filter((c) => c.scope === 'excluded').length,
     Object.keys(JSON.parse(readFileSync('package-lock.json')).packages).length - 1,

@@ -145,6 +145,17 @@ async function routeExtra(action, args, d) {
     unit = d.units.find((x) => x.id === id),
     msg = d.messages.find((x) => x.id === id);
   switch (action) {
+    case 'firstSubject':
+      if (d.institutions.length !== 1 || d.subjects.length) return home(d);
+      resetContext();
+      ctx.institutionId = d.institutions[0].id;
+      subjectForm();
+      break;
+    case 'firstRoster':
+      if (d.subjects.length !== 1 || d.subjects[0].archived) return home(d);
+      openSubjectById(d.subjects[0].id);
+      studentsView();
+      break;
     case 'draftSave':
       await rollDraft.save(d);
       break;

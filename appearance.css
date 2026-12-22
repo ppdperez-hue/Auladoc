@@ -348,11 +348,20 @@
     min-width: 0;
   }
   label.field {
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     gap: 0.4rem;
     font-size: 0.95rem;
     font-weight: 600;
     color: var(--text);
+  }
+  /* WebKit computa el ancho de opciones extensas aun al cerrar el selector.
+     Se reserva el espacio para el contorno del foco sin mover la etiqueta. */
+  .setting-grid label.field:has(select) {
+    overflow: clip;
+    padding-inline: 5px;
+    margin-inline: -5px;
+    padding-bottom: 5px;
   }
   .field select {
     width: 100%;
@@ -899,4 +908,25 @@
 @media screen{
   :root[data-scheme=dark] .safe-gate [role=alert]{color:#ffc8c8}
   .roll-links .btn{max-width:100%}
+}
+
+/* Ajuste al ancho de lectura disponible, también al ampliar el texto del sistema. */
+@media screen {
+  #appView { container: aula / inline-size; }
+  .first-steps { border-inline-start: 4px solid var(--accent); }
+  .first-steps h2 { margin: 0 0 .4em; }
+  .first-steps p { margin: .45em 0 .85em; }
+  .first-steps .actions { flex-wrap: wrap; }
+  .first-steps .actions > button { flex: 1 1 12rem; }
+}
+@container aula (width < 18rem) {
+  .hero, .card, .kpi { padding-inline: 10px; }
+  .kpis { grid-template-columns: 1fr; }
+  h1, h2, h3, .hero h1, .hero h2, .section-head h2 { font-size: min(1.24rem, 9cqi); }
+  .card ul { padding-inline-start: 1em; }
+  .roll-date { font-size: min(1.2rem, 10cqi); }
+  .bottom-actions:has([data-action='draftSave']) { grid-template-columns: 1fr; position: static; }
+  .bottom-actions:has([data-action='draftSave']) > .btn { font-size: min(1rem, 7.2cqi); }
+  #academicGrid .ad-grid th:first-child { font-size: min(.91rem, 5.8cqi); }
+  #academicGrid .ad-grid thead th:not(:first-child) { font-size: min(.91rem, 6.6cqi); }
 }

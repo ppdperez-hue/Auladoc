@@ -40,7 +40,7 @@ test('origen corrupto no se sobrescribe y admite recuperación confirmada', asyn
   await upload(p, 'bien.json', JSON.stringify({ app: 'AulaDoc', version: 63, data: fixture() }));
   await field(p, 'approved').check();
   await p.locator('#modalForm .primary').click();
-  await expect(p.getByText('Escuela de prueba')).toBeVisible();
+  await expect(p.locator('#appView').locator('b').filter({hasText:'Escuela de prueba'})).toBeVisible();
 });
 test('respaldo externo, cancelación, contraseña, datos dañados y vuelta atrás', async ({
   page: p,
@@ -83,7 +83,7 @@ test('respaldo externo, cancelación, contraseña, datos dañados y vuelta atrá
   await upload(p, 'test.json', JSON.stringify({ app: 'AulaDoc', version: 70, data: changed }));
   await field(p, 'approved').check();
   await submit(p);
-  await expect(p.getByText('Nueva', { exact: true })).toBeVisible();
+  await expect(p.locator('#appView').locator('b').filter({hasText:/^Nueva$/})).toBeVisible();
   await act(p, 'undoLocal');
   await field(p, 'approved').check();
   await submit(p);

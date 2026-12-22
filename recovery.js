@@ -83,7 +83,7 @@ function passwordDialog(raw,partial=null) {
   const opening = !!raw;
   modal(
     opening ? 'Abrir respaldo cifrado' : partial ? 'Proteger respaldo parcial' : 'Proteger respaldo',
-    `<p>Si perdés la contraseña, no se puede recuperar esta copia.</p><div class="field"><label>Contraseña</label><input name="pass" type="password" autocomplete="off" minlength="12" required></div>${opening ? '' : '<div class="field"><label>Repetir contraseña</label><input name="verify" type="password" autocomplete="off" required></div>'}`,
+    `<p>Usá la contraseña del archivo, de al menos 12 caracteres. Es independiente de tu frase de acceso. Si la perdés, no se puede recuperar esta copia.</p><div class="field"><label>Contraseña</label><input name="pass" type="password" autocomplete="off" minlength="12" required></div>${opening ? '' : '<div class="field"><label>Repetir contraseña</label><input name="verify" type="password" autocomplete="off" required></div>'}`,
     async (f) => {
       const pass = f.get('pass');
       if(opening){
@@ -328,6 +328,10 @@ async function boot() {
   $('#restoreFile').onchange = chooseBackup;
   try {
     const initial = await localStore.init();
+    if (!$('#ensayo')) {
+      const identity = profiles.private() ? 'Perfil privado' : 'Local sin cifrar';
+      $('#profileStatus').textContent = identity + ' · 0.7.0 RC2';
+    }
     home(initial);
     document.body.dataset.ready = 'true';
   } catch (e) {

@@ -48,7 +48,7 @@ test('recarga y escritura sin red, incluso con subruta y parámetros', async ({
   await field(p, 'name').fill('Escuela sin red');
   await submit(p, '#institutionForm');
   await p.goto(offlineOrigin.url + '?inicio=1');
-  await expect(p.getByText('Escuela sin red')).toBeVisible();
+  await expect(p.locator('#appView').locator('b').filter({hasText:'Escuela sin red'})).toBeVisible();
   await act(p, 'fullExport:all');
   await submit(p);
   await expect(p.getByText('No hay materias para exportar')).toBeVisible();
@@ -112,7 +112,7 @@ test('actualización espera, exige cerrar formulario, copia y conserva la base',
     await expect(p.locator('body')).toHaveAttribute('data-build', 'a');
     await b.click();
     await expect(p.locator('body')).toHaveAttribute('data-build', 'b', { timeout: 9000 });
-    await expect(p.getByText('Conservar')).toBeVisible();
+    await expect(p.locator('#appView').locator('b').filter({hasText:'Conservar'})).toBeVisible();
     expect((await data(p)).institutions).toHaveLength(1);
     expect(
       await p.evaluate(async () =>
@@ -122,7 +122,7 @@ test('actualización espera, exige cerrar formulario, copia y conserva la base',
     await p.goto(new URL('rescate.html', p.url()).href);
     await p.getByRole('button', { name: 'Volver a la anterior' }).click();
     await expect(p.locator('body')).toHaveAttribute('data-build', 'a');
-    await expect(p.getByText('Conservar')).toBeVisible();
+    await expect(p.locator('#appView').locator('b').filter({hasText:'Conservar'})).toBeVisible();
     await p.goto(new URL('rescate.html', p.url()).href);
     await p.getByRole('button', { name: 'Usar actual' }).click();
     await expect(p.locator('body')).toHaveAttribute('data-build', 'b');
