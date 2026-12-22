@@ -4,7 +4,13 @@
 
 Se habilitó una edición local de **Mi aula** en un sitio independiente con acceso exclusivo para el propietario. Se verificaron los permisos después de la publicación. Se mantuvieron el ensayo anterior, GitHub Pages, la rama principal y el laboratorio de sincronización sin cambios. La ubicación del acceso docente se entrega en privado.
 
-## Resultado reproducible
+## Verificación final en GitHub
+
+La [ejecución 32 de GitHub Actions](https://github.com/ppdperez-hue/Auladoc/actions/runs/51103025224) terminó correctamente sobre [83afc67](https://github.com/ppdperez-hue/Auladoc/commit/83afc67018a51c851656d40aa26acf2cce3e0e6a). En una sola ejecución pasaron **14 de 14 pruebas unitarias y 508 de 508 pruebas de navegador**, 127 por configuración, sin fallos. El registro confirma la misma versión de caché publicada en el acceso privado. Los cambios posteriores son exclusivamente de documentación.
+
+La [ejecución 31](https://github.com/ppdperez-hue/Auladoc/actions/runs/51101849509) había reproducido el fallo de contraste en la vista de materia. La corrección y su comprobación específica se incluyen en la ejecución 32. El entorno de GitHub informó además una advertencia de mantenimiento por la versión de Node de las acciones de checkout y setup-node. Sigue pendiente actualizar esas acciones en un cambio de infraestructura separado.
+
+## Resultado local reproducible
 
 Se usaron datos inventados en navegadores aislados. La aplicación se probó con Node.js 24 y Playwright 1.56.1 en Linux. Se obtuvieron **14 pruebas unitarias aprobadas y 508 combinaciones de caso y navegador con resultado final satisfactorio**. Son 127 casos en Chromium, Firefox, WebKit y Chromium móvil simulado. El total reúne dos tandas con controles repetidos contabilizados una sola vez. No equivale a 508 funciones independientes ni a una certificación del dispositivo.
 
