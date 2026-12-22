@@ -1,3 +1,4 @@
+import { packRecovery, validateQueue, packageInfo } from './emergency.mjs';
 import { bytes, deriveKey, fingerprint, identifier, open, push, recordKey, seal } from './core.mjs';
 import { budget, level, reserve } from './limits.mjs';
 
@@ -54,6 +55,7 @@ export async function linkLab({
   passphrase,
   pairing,
   approveInitial = false,
+  recovery,
   beforeReceive = () => {},
 }) {
   const owner = auth.currentUser?.uid;
@@ -161,7 +163,14 @@ export async function linkLab({
   try {
     const revision = store.info().revision;
     const stored = await bridge.getMeta();
-    const supplied = stored?.kit ?? pairing;
+    if (recovery) {
+      check(
+        !stored && !pairing && approveInitial && (await bridge.rows()).length === 0,
+        'Usá una base vacía sin vincular.',
+      );
+      packageInfo(recovery, owner);
+    }
+    const supplied = stored?.kit ?? recovery?.meta.kit ?? pairing;
     check(
       !stored || (stored.owner === owner && stored.protocol === 2),
       'Usá un perfil independiente',
@@ -185,7 +194,42 @@ export async function linkLab({
         salt: Array.from(salt),
         test: await seal(key, owner, 0, uuid(), { protocol: 2 }, proof),
       };
-    if (!stored) {
+    if (recovery) {
+      check(
+        !bridge.initial().length &&
+          revision === 1 &&
+          Object.keys(store.copy()).every((k) => k === 'version' || kinds.has(k)),
+        'Usá una base vacía sin vincular.',
+      );
+      await validateQueue(recovery, owner, encoded, identity);
+      const m = recovery.meta;
+      const next = {
+        protocol: 2,
+        kit,
+        owner,
+        device: uuid(),
+        mustExist: m.mustExist,
+        heads: m.heads,
+        cursor: m.cursor,
+        last: m.last,
+        usage: m.usage,
+        decisions: m.decisions,
+        paused: true,
+        auto: false,
+        failures: 0,
+        retryAt: 0,
+      };
+      beforeReceive();
+      await commit(
+        null,
+        next,
+        (box) => {
+          for (const row of recovery.ops) box.add(row);
+        },
+        recovery.data,
+        revision,
+      );
+    } else if (!stored) {
       const initial = bridge.initial();
       check(!pairing || !initial.length, 'Vinculá el segundo equipo con una base vacía');
       const meta = {
@@ -346,65 +390,101 @@ export async function linkLab({
     assertOpen();
     return out;
   }
-  async function decide(adapter, selection, choice) {
-    check(['local', 'remote'].includes(choice), 'Elegí una versión explícitamente');
-    const { meta, ops } = await snapshot();
-    const row = ops.find((r) => r.id === selection.token);
-    check(row?.conflict && row.conflict.operation === selection.server, 'El conflicto cambió');
-    const rid = row.envelope.recordId;
-    const pending = ops.filter((r) => r.envelope.recordId === rid),
-      local = pending.at(-1).envelope;
+  async function decideMany(adapter, selections) {
     check(
-      local.operation === selection.latest && selection.count === pending.length,
-      'Revisá los nuevos cambios locales',
+      Array.isArray(selections) && selections.length >= 1 && selections.length <= 50,
+      'Elegí de uno a 50 registros para conciliar.',
     );
-    const paid = await allocate(meta, 'get');
-    adapterOK(adapter);
-    const current = await adapter.get(rid);
-    adapterOK(adapter);
-    check(
-      current?.recordId === rid &&
-        current.kind === local.kind &&
-        current.revision >= row.conflict.revision,
-      'Revisión remota inválida',
-    );
-    const remote = await encoded(current);
-    if ((await fingerprint(current)) !== (await fingerprint(row.conflict))) {
-      await commit(paid, paid, (box) => box.put({ ...row, conflict: current }));
-      throw Error('La otra versión cambió. Volvé a comparar.');
+    const { meta, ops } = await snapshot(),
+      revision = store.info().revision;
+    const touched = new Set(),
+      changes = [],
+      remove = [];
+    const data = store.copy();
+    let paid = meta;
+    for (const { item: selection, choice } of selections) {
+      check(['local', 'remote'].includes(choice), 'Elegí una versión explícitamente');
+      const row = ops.find((r) => r.id === selection.token);
+      check(row?.conflict && row.conflict.operation === selection.server, 'El conflicto cambió');
+      const rid = row.envelope.recordId;
+      check(!touched.has(rid), 'Selección repetida.');
+      touched.add(rid);
+      const pending = ops.filter((r) => r.envelope.recordId === rid),
+        local = pending.at(-1).envelope;
+      check(
+        local.operation === selection.latest && selection.count === pending.length,
+        'Revisá los nuevos cambios locales',
+      );
+      paid = await allocate(paid, 'get');
+      adapterOK(adapter);
+      const current = await adapter.get(rid);
+      adapterOK(adapter);
+      check(
+        current?.recordId === rid &&
+          current.kind === local.kind &&
+          current.revision >= row.conflict.revision,
+        'Revisión remota inválida',
+      );
+      const remote = await encoded(current);
+      if ((await fingerprint(current)) !== (await fingerprint(row.conflict))) {
+        await commit(paid, paid, (box) => box.put({ ...row, conflict: current }));
+        throw Error('La otra versión cambió. Volvé a comparar.');
+      }
+      const value = await encoded(local);
+      if (choice === 'remote') replace(data, current, remote);
+      changes.push({ local, choice, rid, value, current, count: pending.length });
+      remove.push(...pending);
     }
-    const value = await encoded(local),
-      data = store.copy();
-    const next = structuredClone(paid);
-    next.heads[rid] = await head(current);
-    let add = nullMutation;
-    if (choice === 'local') {
-      add = await enqueue(next, [
-        { k: local.kind, old: value, next: local.deleted ? undefined : value },
-      ]);
-    } else replace(data, current, remote);
-    next.decisions = [
-      ...next.decisions,
-      {
+    const next = structuredClone(paid),
+      edits = [];
+    const at = new Date().toISOString(),
+      batch = uuid();
+    for (const { local, choice, rid, value, current, count } of changes) {
+      next.heads[rid] = await head(current);
+      if (choice === 'local')
+        edits.push({ k: local.kind, old: value, next: local.deleted ? undefined : value });
+      next.decisions.push({
         choice,
         recordId: rid,
         local: local.operation,
         remote: current.operation,
-        count: pending.length,
-        at: new Date().toISOString(),
-      },
-    ].slice(-100);
+        count,
+        at,
+        batch,
+      });
+    }
+    next.decisions = next.decisions.slice(-100);
+    const add = await enqueue(next, edits);
     beforeReceive();
+    // La elección se aplica al conjunto dentro de la misma transacción que escribe los datos.
     await commit(
       paid,
       next,
       (box) => {
-        for (const item of pending) box.delete(item.id);
+        for (const row of remove) box.delete(row.id);
         add(box);
       },
       data,
+      revision,
     );
   }
+  async function archive() {
+    return exclusive(async () => {
+      beforeReceive();
+      const revision = store.info().revision;
+      const { meta, ops } = await snapshot();
+      const pack = packRecovery(meta, ops, store.copy());
+      await validateQueue(pack, owner, encoded, identity);
+      const current = await bridge.getMeta();
+      assertOpen();
+      check(
+        current?.serial === meta.serial && revision === store.info().revision,
+        'La copia cambió durante la preparación.',
+      );
+      return pack;
+    });
+  }
+
   async function exclusive(action) {
     assertOpen();
     check(!active, 'Sincronización en curso');
@@ -471,7 +551,9 @@ export async function linkLab({
     config,
     conflicts,
     run,
-    resolve: (...args) => exclusive(() => decide(...args)),
+    archive,
+    resolve: (adapter, item, choice) => exclusive(() => decideMany(adapter, [{ item, choice }])),
+    resolveBatch: (adapter, selections) => exclusive(() => decideMany(adapter, selections)),
     lock,
     pairing: () => {
       assertOpen();

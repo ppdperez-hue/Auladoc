@@ -10,6 +10,7 @@ import { memory } from '../memory.test-helper.mjs';
 const modules = new Set([
   'core',
   'limits',
+  'emergency',
   'replica',
   'panel',
   'queue',

@@ -1,3 +1,4 @@
+import { packageInfo } from '../emergency.mjs';
 import { mountSyncPanel } from '../panel.mjs';
 import { linkLab } from '../replica.mjs';
 import { loopback } from './client.mjs';
@@ -92,6 +93,7 @@ async function refresh(extra = {}) {
   });
 }
 function logout() {
+  document.querySelector('#continuity')?.close();
   clearTimeout(timer);
   clearTimeout(session);
   replica?.lock();
@@ -150,7 +152,163 @@ async function sync(automatic = false) {
     throw e;
   }
 }
+function continuity(restore = false) {
+  protect();
+  const origin = replica;
+  if (!!origin === restore) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'card';
+  dialog.style.cssText = 'max-width:min(94vw,34rem);max-height:90dvh;overflow:auto;margin:auto';
+  const form = document.createElement('form');
+  const add = (tag, text) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    form.append(el);
+    return el;
+  };
+  const input = (label, type = 'password') => {
+    const el = document.createElement('input');
+    el.type = type;
+    el.required = true;
+    el.autocomplete = 'off';
+    if (type === 'password') {
+      el.minLength = 12;
+      el.maxLength = 1024;
+    }
+    add('label', label).append(el);
+    return el;
+  };
+  add('h2', restore ? 'Recuperar laboratorio' : 'Paquete de continuidad');
+  add(
+    'p',
+    restore
+      ? 'Usá un perfil local nuevo y vacío. Se recuperan la base, los cambios pendientes y los conflictos, en pausa. La frase original sigue siendo necesaria para sincronizar.'
+      : 'Incluye la base de práctica, los cambios en espera, los conflictos y el código de enlace. No incluye la frase de sincronización, la papelera ni los respaldos locales.',
+  );
+  const file = restore ? input('Paquete cifrado', 'file') : null;
+  if (file) file.accept = '.json';
+  const pass = input('Contraseña del paquete · 12 caracteres o más');
+  const verify = input(
+    restore ? 'Frase original de sincronización' : 'Repetí la contraseña del paquete',
+  );
+  let only;
+  if (restore) {
+    only = input('Recuperar solo datos académicos si perdí la frase de sincronización', 'checkbox');
+    only.required = false;
+    only.onchange = () => {
+      verify.value = '';
+      verify.disabled = only.checked;
+      verify.required = !only.checked;
+    };
+  }
+  const feedback = add('p', '');
+  feedback.setAttribute('role', 'alert');
+  const accept = add('button', restore ? 'Revisar contenido' : 'Descargar paquete');
+  accept.className = 'btn primary';
+  accept.type = 'submit';
+  const abort = add('button', 'Cancelar');
+  abort.className = 'btn ghost';
+  abort.type = 'button';
+  abort.onclick = () => dialog.close();
+  dialog.oncancel = (e) => {
+    if (accept.disabled) e.preventDefault();
+  };
+  dialog.onclose = () => {
+    form.reset();
+    dialog.remove();
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (accept.disabled) return;
+    abort.disabled = accept.disabled = true;
+    const phrase = verify.value,
+      password = pass.value;
+    verify.value = pass.value = '';
+    try {
+      protect();
+      if (replica !== origin) throw Error('sesión');
+      if (!restore) {
+        required(password === phrase, 'Las contraseñas no coinciden.');
+        const snapshot = await origin.archive();
+        const payload = await sealBackup(JSON.stringify(snapshot), password);
+        required(payload.length <= 100 * 1024 * 1024, 'El paquete supera 100 MB.');
+        required(replica === origin && dialog.open, 'La sesión cambió.');
+        download('AulaDoc-continuidad-' + today() + '.json', payload, { encrypted: true });
+        dialog.close();
+        return;
+      }
+      const blob = file.files[0];
+      required(blob && blob.size <= 100 * 1024 * 1024, 'Archivo inválido o demasiado grande.');
+      const pack = JSON.parse(await unsealBackup(JSON.parse(await blob.text()), password));
+      const summary = packageInfo(pack, auth.currentUser.uid);
+      const d = validateData(pack.data);
+      required(
+        localStore.info().revision === 1 && JSON.stringify(db()) === JSON.stringify(emptyDB()),
+        'Necesitás un perfil completamente vacío.',
+      );
+      const simple = only.checked;
+      required(dialog.open && !replica, 'La sesión cambió.');
+      if (
+        !confirm(
+          d.subjects.length +
+            ' materias · ' +
+            d.students.length +
+            ' inscripciones · ' +
+            summary.pending +
+            ' operaciones pendientes · ' +
+            summary.conflicts +
+            ' conflictos. ' +
+            (simple
+              ? 'Solo se abrirá una vista previa para recuperar la base académica sin la cola.'
+              : 'Se recuperará el paquete en pausa y sin conexión automática.') +
+            ' ¿Continuar?',
+        )
+      )
+        return;
+      protect();
+      if (simple) {
+        dialog.close();
+        proposeRestore(d);
+        return;
+      }
+      replica = await linkLab({
+        store: localStore,
+        passphrase: phrase,
+        auth,
+        approveInitial: true,
+        recovery: pack,
+        beforeReceive: protect,
+      });
+      secret.value = code.value = '';
+      secret.parentNode.hidden = code.parentNode.hidden = true;
+      dialog.close();
+      idle();
+      home();
+      await refresh();
+    } catch (err) {
+      feedback.textContent =
+        err.message === 'Las contraseñas no coinciden.'
+          ? err.message
+          : 'No se pudo completar la operación. Revisá el paquete, ambas claves, el espacio disponible y que el destino sea un perfil nuevo sin vincular.';
+    } finally {
+      abort.disabled = accept.disabled = false;
+    }
+  };
+  dialog.append(form);
+  dialog.id = 'continuity';
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 const panel = mountSyncPanel(area, {
+  continuity: () => continuity(),
+  recover: () => continuity(true),
+  async decideAll(selections) {
+    protect();
+    await replica.resolveBatch(adapter, selections);
+    home();
+    await refresh();
+  },
   lab: true,
   explain,
   async login() {

@@ -66,7 +66,7 @@ export function mountSyncPanel(root, actions) {
         : 'No se pudo sincronizar. Revisá los pendientes.'
       : '';
     for (const [key, b] of Object.entries(buttons)) {
-      b.hidden = key === 'login' ? !!s.signedIn : !s.signedIn;
+      b.hidden = ['login', 'recover'].includes(key) ? !!s.signedIn : !s.signedIn;
       b.disabled =
         busy ||
         !!s.syncing ||
@@ -99,6 +99,15 @@ export function mountSyncPanel(root, actions) {
     const h = el('h3', 'Comparar versiones');
     h.tabIndex = -1;
     review.append(h);
+    const decisions = new Map();
+    const grouped = items.length > 1 && actions.decideAll;
+    if (grouped)
+      review.append(
+        el(
+          'p',
+          'Para datos relacionados elegí una versión en cada registro. Usá Aplicar selección al final para resolverlos juntos.',
+        ),
+      );
     for (const item of items) {
       const box = el('article', null, 'card');
       const kind =
@@ -159,12 +168,61 @@ export function mountSyncPanel(root, actions) {
           });
         box.append(choose);
       }
+      if (grouped) {
+        const label = el('label', 'Incluir en la selección');
+        const select = el('select');
+        for (const [v, t] of [
+          ['', 'Dejar pendiente'],
+          ['local', 'Conservar este equipo'],
+          ['remote', 'Conservar servidor'],
+        ]) {
+          const option = el('option', t);
+          option.value = v;
+          select.append(option);
+        }
+        select.onchange = () => {
+          if (select.value) decisions.set(item.token, { item, choice: select.value });
+          else decisions.delete(item.token);
+        };
+        label.append(select);
+        box.append(label);
+      }
       review.append(box);
+    }
+    if (grouped) {
+      const button = el('button', 'Aplicar selección', 'btn primary');
+      button.type = 'button';
+      button.onclick = () =>
+        perform(async () => {
+          const selected = [...decisions.values()];
+          if (!selected.length || selected.length > 50) {
+            error.textContent = 'Seleccioná entre uno y 50 registros.';
+            return;
+          }
+          const local = selected.filter((x) => x.choice === 'local').length;
+          if (
+            !confirm(
+              'Conservar ' +
+                local +
+                ' versiones locales y ' +
+                (selected.length - local) +
+                ' del servidor. La decisión incluye las eliminaciones elegidas. ¿Aplicar el conjunto?',
+            )
+          )
+            return;
+          await actions.decideAll(selected);
+          review.replaceChildren();
+          if (state.conflicts) reviewItems(await actions.conflicts());
+          else buttons.retry.focus();
+        });
+      review.append(button);
     }
     h.focus();
   }
   for (const [action, text] of Object.entries({
     login: label,
+    continuity: 'Descargar con pendientes',
+    recover: 'Recuperar con pendientes',
     retry: 'Sincronizar ahora',
     conflicts: 'Revisar conflictos',
     pause: 'Pausar',
