@@ -1709,3 +1709,13 @@ progress {
   .roll-links .btn { flex:1 1 auto; }
 }
 @media print { .roll-filters,.roll-links,.roll-shortcut {display:none} #rollStudents li {break-inside:avoid} }
+
+/* Acceso local independiente */
+.safe-gate {color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.4rem;width:min(94vw,420px);max-height:94dvh;overflow:auto}
+.safe-gate::backdrop{background:#102c36}
+.safe-gate form,.safe-gate details,.safe-gate label {display:grid;gap:.65rem;margin:.75rem 0}
+.safe-gate code,.recovery-code{display:block;overflow-wrap:anywhere;user-select:all;padding:.8rem;background:var(--bg);font-size:1rem}
+.safe-gate summary {cursor:pointer;padding:.5rem 0}
+.safe-gate [role=alert]{margin:0;color:#ab2525}
+.safe-gate [role=alert]:empty{display:none}
+@media print{body:has(.safe-gate[open]) > *{display:none!important}}

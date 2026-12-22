@@ -2,14 +2,14 @@
 const preferences = {
   get(k) {
     try {
-      return localStorage.getItem(k);
+      return localStorage.getItem(profiles.scope(k));
     } catch {
       return null;
     }
   },
   set(k, v) {
     try {
-      localStorage.setItem(k, v);
+      localStorage.setItem(profiles.scope(k), v);
     } catch {
       toast('No se pudo recordar el filtro');
     }
@@ -264,13 +264,13 @@ function setView(h, source) {
   window.scrollTo(0, 0);
 }
 function btn(label, action, kind = 'ghost') {
-  return `<button type="button" class="btn ${kind}" data-action="${action}">${label}</button>`;
+  return `<button type="button" class="btn ${esc(kind)}" data-action="${esc(action)}">${label}</button>`;
 }
 function tabButton(label, action, active) {
-  return `<button type="button" aria-pressed="${active}" class="tab ${active ? 'active' : ''}" data-action="${action}">${label}</button>`;
+  return `<button type="button" aria-pressed="${active}" class="tab ${active ? 'active' : ''}" data-action="${esc(action)}">${label}</button>`;
 }
 function moduleCard(icon, title, meta, action) {
-  return `<button type="button" class="card clickable" data-action="${action}"><div class="module-icon">${icon}</div><div class="module-title">${title}</div><div class="meta">${meta}</div></button>`;
+  return `<button type="button" class="card clickable" data-action="${esc(action)}"><div class="module-icon">${icon}</div><div class="module-title">${title}</div><div class="meta">${meta}</div></button>`;
 }
 function home(d = db()) {
   resetContext();
@@ -724,7 +724,7 @@ document
   .addEventListener('click', (e) => handleClick(e).catch((err) => toast(err.message)));
 async function handleClick(e) {
   const el = e.target.closest('[data-action]');
-  if (!el || !el.closest('#appView,.desktopNav')) return;
+  if (!el || !el.closest('#appView,.desktopNav,.top-actions,.mobile-nav')) return;
   const [action, ...args] = el.dataset.action.split(':'),
     d = db();
   if (await routeExtra(action, args, d)) return;

@@ -159,6 +159,7 @@ async function undoLocal() {
 }
 // Abre la base experimental únicamente si existe. No la borra ni escribe en ella.
 async function legacyArchives() {
+  if (profiles.private()) return [];
   if (
     indexedDB.databases &&
     !(await indexedDB.databases()).some((x) => x.name === 'AulaDocArchive')
@@ -311,7 +312,7 @@ async function archiveView(tab = 'backups') {
   show();
 }
 async function boot() {
-  $('#btnBackup').onclick = () => download(`AulaDoc_Backup_${today()}.json`, backup());
+  $('#btnBackup').onclick = () => profiles.private() ? passwordDialog() : download(`AulaDoc_Backup_${today()}.json`, backup());
   $('#btnRestore').onclick = () => $('#restoreFile').click();
   $('#restoreFile').onchange = chooseBackup;
   try {

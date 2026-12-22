@@ -118,7 +118,7 @@ function reviewRoll(id, d = db()) {
   // Solo identificadores locales de navegación. El registro y sus marcas no se copian.
   try {
     localStorage.setItem(
-      'auladoc_roll_view',
+      profiles.scope('auladoc_roll_view'),
       JSON.stringify({
         revision: localStore.info().revision,
         subject: s.id,

@@ -421,7 +421,7 @@ function mergeDeleted(group, d) {
   }
   return validateData(d);
 }
-const localStore = (() => {
+let localStore = (() => {
   const stores = ['state', 'backups', 'history', 'trash', 'outbox', 'records'];
   let conn,
     current,

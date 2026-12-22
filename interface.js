@@ -142,6 +142,21 @@ async function routeExtra(action, args, d) {
     unit = d.units.find((x) => x.id === id),
     msg = d.messages.find((x) => x.id === id);
   switch (action) {
+    case 'privacy':
+      await profiles.show();
+      break;
+    case 'privateLock':
+      profiles.lock();
+      break;
+    case 'privateNew':
+      profiles.setup();
+      break;
+    case 'privatePassword':
+      profiles.rotate();
+      break;
+    case 'privateOpen':
+      profiles.switchTo(id || '');
+      break;
     case 'rollView':
       reviewRoll(id, d);
       break;
@@ -377,4 +392,4 @@ $('.desktopNav').addEventListener('click', () => {
   $('.desktopNav').classList.remove('expanded');
   $('#menuToggle').setAttribute('aria-expanded', 'false');
 });
-boot();
+profiles.start();

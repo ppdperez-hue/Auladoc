@@ -18,6 +18,7 @@
 <header class="topbar">
 <div class="brand-wrap"><img class="brand-icon" alt="" src="icons/app.svg"><div><div class="brand">AulaDoc</div><div class="muted">Prof. Perez P. · 0.7.0 RC2</div></div></div>
 <div class="top-actions">
+<button class="btn ghost" id="lockProfile" data-action="privateLock" hidden>Bloquear</button>
 <button class="btn ghost" id="btnBackup">Backup</button>
 <button class="btn ghost" id="btnRestore">Restaurar</button>
 <button class="btn primary" id="menuToggle" aria-controls="menu" aria-expanded="false">Menú</button>
@@ -32,6 +33,7 @@
 <button class="btn ghost" data-action="calendar">Calendario</button>
 <button class="btn ghost" data-action="allAlerts">Alertas</button>
 <button class="btn ghost" data-action="library">Biblioteca</button>
+<button class="btn ghost" data-action="privacy">Privacidad y perfiles</button>
 <button class="btn ghost" data-action="archive">Respaldos locales</button>
 <button class="btn ghost" data-action="archive:trash">Papelera</button>
 <button class="btn ghost" data-action="archive:history">Historial de cambios</button>
@@ -48,6 +50,7 @@
 <div id="modalRoot"></div><div id="uiExtras" aria-live="polite"></div>
 <script src="vendor/xlsx.full.min.js"></script>
 <script src="storage.js"></script>
+<script src="vault.js"></script>
 <script src="app.js"></script>
 <script src="academic.js"></script>
 <script src="attendance-review.js"></script>
