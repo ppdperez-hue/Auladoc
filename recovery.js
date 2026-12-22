@@ -90,6 +90,7 @@ function passwordDialog(raw) {
       required(pass === f.get('verify'), 'Las contraseñas deben coincidir');
       const file = await sealBackup(backup(), pass);
       download('AulaDoc-protegido-' + today() + '.json', file, { encrypted: true });
+      appearance.write('copyReminder',today());
       closeDialog();
     },
   );

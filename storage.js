@@ -152,6 +152,7 @@ function validateData(d) {
             ev.every(
               (a) =>
                 textValue(a.name) &&
+                (!a.planned || validDate(a.planned)) &&
                 (!a.rubric || (Array.isArray(a.rubric) && a.rubric.every(textValue))) &&
                 (!a.parent || ev.some((e) => e.name === a.parent && !e.parent)) &&
                 (a.weight == null || (Number.isFinite(a.weight) && a.weight >= 0)),

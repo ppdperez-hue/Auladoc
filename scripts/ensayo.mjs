@@ -22,7 +22,7 @@ export function buildTrial(destination) {
   const pattern = /const VERSION = '[^']+';/;
   const hash = createHash('sha256').update(sw.replace(pattern, ''));
   for (const path of list) {
-    assert(/^(?:icons\/|vendor\/)?[\w.-]+$/.test(path));
+    assert(/^(?:icons\/|vendor\/|fonts\/)?[\w.-]+$/.test(path));
     let bytes = read(path.startsWith('ensayo.') ? 'qa/' + path : path);
     if (path === 'manifest.webmanifest')
       bytes = JSON.stringify(
@@ -55,6 +55,8 @@ export function buildTrial(destination) {
     if (path.endsWith('.js') && !path.startsWith('vendor/'))
       bytes = bytes
         .toString()
+        .replaceAll('AulaDocPrivate', 'AulaDocEnsayoRC2Private')
+        .replaceAll('ad.private.', 'ad.ensayo.private.')
         .replaceAll('AulaDocLocal', 'AulaDocEnsayoRC2')
         .replaceAll('AulaDocArchive', 'AulaDocEnsayoRC2Archive')
         .replaceAll('auladoc_', 'ensayo_rc2_');

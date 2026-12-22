@@ -398,6 +398,7 @@ const profiles = (() => {
     }
     clearTimeout(alarm);
     key = null;
+    $('dialog.finder[open]')?.close();
     // Conservar los formularios sin escribirlos al disco. No vuelve a haber lecturas ni escrituras hasta autenticar.
     state = { rev: state.rev, minutes: state.minutes };
     gate(true);

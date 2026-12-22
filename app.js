@@ -275,7 +275,7 @@ function moduleCard(icon, title, meta, action) {
 function home(d = db()) {
   resetContext();
   setView(
-    `<div class="hero homeHero"><div><p class="eyebrow">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Mi aula</h1><p>${d.institutions.length} ${d.institutions.length === 1 ? 'institución' : 'instituciones'} · ${d.subjects.length} ${d.subjects.length === 1 ? 'materia' : 'materias'} · ${d.tasks.filter((x) => !x.done).length} tareas pendientes</p></div>${btn('Ver tablero', 'dashboard')}</div>${rollShortcut(d)}<div class="agenda-gap">${btn('Calendario general', 'calendar')}${btn('Centro de alertas', 'allAlerts')}${btn('Mi horario semanal', 'weekly')}${btn('Exportar Excel general', 'fullExport:all')}${btn('Mis tareas', 'tasks')}${btn('Recuperar último cambio', 'undoLocal')}</div>${agendaHtml(d)}<div class="section-head"><h2>Instituciones</h2>${btn('+ Nueva institución', 'newInstitution')}</div>${d.institutions.length ? d.institutions.map((i) => `<div class="card item" style="border-left:6px solid ${stripe(i)}"><div class="grow"><b>${esc(i.name)}</b><div class="meta">${esc([i.level, i.place || 'Sin sede cargada'].filter(Boolean).join(' · '))}</div></div><div class="actions">${btn('Entrar', `openInstitution:${i.id}`)}${btn('Editar', `editInstitution:${i.id}`)}${btn('Eliminar', `deleteInstitution:${i.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('🏫', 'Sin instituciones', 'Creá tu primera institución para comenzar.', 'Crear institución', 'newInstitution')}</div>`}`,
+    `<div class="hero homeHero"><div><p class="eyebrow">${esc(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Mi aula</h1><p>${d.institutions.length} ${d.institutions.length === 1 ? 'institución' : 'instituciones'} · ${d.subjects.length} ${d.subjects.length === 1 ? 'materia' : 'materias'} · ${d.tasks.filter((x) => !x.done).length} tareas pendientes</p></div>${btn('Ver tablero', 'dashboard')}</div>${rollShortcut(d)}${workspaceUI.render(d)}<div class="agenda-gap">${btn('Calendario general', 'calendar')}${btn('Centro de alertas', 'allAlerts')}${btn('Mi horario semanal', 'weekly')}${btn('Exportar Excel general', 'fullExport:all')}${btn('Mis tareas', 'tasks')}${btn('Recuperar último cambio', 'undoLocal')}</div>${agendaHtml(d)}<div class="section-head"><h2 id="schools">Instituciones</h2>${btn('+ Nueva institución', 'newInstitution')}</div>${d.institutions.length ? d.institutions.map((i) => `<div class="card item" style="border-left:6px solid ${stripe(i)}"><div class="grow"><b>${esc(i.name)}</b><div class="meta">${esc([i.level, i.place || 'Sin sede cargada'].filter(Boolean).join(' · '))}</div></div><div class="actions">${btn('Entrar', `openInstitution:${i.id}`)}${btn('Editar', `editInstitution:${i.id}`)}${btn('Eliminar', `deleteInstitution:${i.id}`, 'danger')}</div></div>`).join('') : `<div class="card">${emptyState('🏫', 'Sin instituciones', 'Creá tu primera institución para comenzar.', 'Crear institución', 'newInstitution')}</div>`}`,
   );
 }
 function institutionView() {
@@ -533,7 +533,7 @@ function evaluationConfig() {
     `${btn('← Calificaciones', 'grades')}<h2>Evaluaciones de la materia</h2><div class="card">${evaluations()
       .map(
         (e, i) =>
-          `<div class="item"><div class="grow"><b>${esc(e.name)}</b><div class="meta">${e.parent ? 'Recupera ' + esc(e.parent) : 'Peso ' + (e.weight ?? 1) + (e.required ? ' · Obligatoria' : '')}</div></div>${btn('Editar', 'evalEdit:' + i)}${btn('Quitar', 'evalRemove:' + i)}</div>`,
+          `<div class="item"><div class="grow"><b>${esc(e.name)}</b>${e.planned?' · '+formatDate(e.planned):''}<div class="meta">${e.parent ? 'Recupera ' + esc(e.parent) : 'Peso ' + (e.weight ?? 1) + (e.required ? ' · Obligatoria' : '')}</div></div>${btn('Editar', 'evalEdit:' + i)}${btn('Quitar', 'evalRemove:' + i)}</div>`,
       )
       .join('')}</div>${btn('+ Nueva evaluación', 'evalNew', 'primary')}`,
   );
@@ -543,7 +543,7 @@ function evalForm(i) {
     old = list[i];
   modal(
     old ? 'Editar evaluación' : 'Nueva evaluación',
-    `<div class="field"><label>Tipo</label><select name="type">${['Parcial', 'Trabajo Práctico', 'Integrador', 'Final', 'Coloquio', 'Proyecto', 'Otra'].map((x) => `<option>${x}</option>`).join('')}</select></div><div class="field"><label>Número (opcional)</label><input name="number" type="number" min="1" max="999"></div><div class="field"><label>Nombre personalizado (opcional, reemplaza tipo y número)</label><input name="custom" value="${esc(old?.name || '')}"></div><div class="field"><label>Rúbrica, un criterio por línea</label><textarea name="rubric">${esc((old?.rubric || []).join('\n'))}</textarea></div>${old?.parent ? '' : `<label class="check"><input type="checkbox" name="practical" ${old?.practical ? 'checked' : ''}> Trabajo práctico</label><div class="field"><label>Peso relativo (0 excluye del promedio)</label><input type="number" step="any" name="weight" value="${old?.weight ?? 1}" required min="0" max="10000"></div><label class="check"><input type="checkbox" name="required" ${old?.required ? 'checked' : ''}> Obligatoria</label><label class="check"><input type="checkbox" name="recovery"> Crear recuperatorio vinculado</label>`}`,
+    `<div class="field"><label>Tipo</label><select name="type">${['Parcial', 'Trabajo Práctico', 'Integrador', 'Final', 'Coloquio', 'Proyecto', 'Otra'].map((x) => `<option>${x}</option>`).join('')}</select></div><div class="field"><label>Número (opcional)</label><input name="number" type="number" min="1" max="999"></div><div class="field"><label>Nombre personalizado (opcional, reemplaza tipo y número)</label><input name="custom" value="${esc(old?.name || '')}"></div><div class="field"><label>Fecha prevista (opcional)</label><input type="date" name="planned" value="${esc(old?.planned||'')}"></div><div class="field"><label>Rúbrica, un criterio por línea</label><textarea name="rubric">${esc((old?.rubric || []).join('\n'))}</textarea></div>${old?.parent ? '' : `<label class="check"><input type="checkbox" name="practical" ${old?.practical ? 'checked' : ''}> Trabajo práctico</label><div class="field"><label>Peso relativo (0 excluye del promedio)</label><input type="number" step="any" name="weight" value="${old?.weight ?? 1}" required min="0" max="10000"></div><label class="check"><input type="checkbox" name="required" ${old?.required ? 'checked' : ''}> Obligatoria</label><label class="check"><input type="checkbox" name="recovery"> Crear recuperatorio vinculado</label>`}`,
     async (f) => {
       const name =
           String(f.get('custom')).trim() ||
@@ -560,6 +560,11 @@ function evalForm(i) {
           if (x.parent === old.name) x.parent = name;
         });
       } else list.push({ name });
+      const planned=String(f.get('planned')||'');
+      if(planned){
+        required(validDate(planned) && !excludedDates(subject(), db()).includes(planned),'La fecha está suspendida o no es válida.');
+        list[old ? i : list.length - 1].planned=planned;
+      }else delete list[old ? i : list.length - 1].planned;
       list[old ? i : list.length - 1].rubric = f
         .get('rubric')
         .split(/\r?\n/)
@@ -727,6 +732,8 @@ async function handleClick(e) {
   if (!el || !el.closest('#appView,.desktopNav,.top-actions,.mobile-nav')) return;
   const [action, ...args] = el.dataset.action.split(':'),
     d = db();
+  if(el.closest('.desktopNav,.mobile-nav,.top-actions') && !['privateLock','finder'].includes(action) && !workspaceUI.canLeave())return;
+  if (await workspaceUI.route(action,args,d)) return;
   if (await routeExtra(action, args, d)) return;
   if (action === 'attendanceGrid') return academicGrid('attendance');
   if (action === 'gradesGrid') return academicGrid('grades');
