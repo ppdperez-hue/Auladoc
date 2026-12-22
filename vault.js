@@ -270,16 +270,28 @@ const profiles = (() => {
     required(!stale && !busy, 'Recargá el perfil antes de guardar o esperá al guardado en curso.');
     const before = copy(),
       raw = JSON.stringify(validateData(d));
-    if (!manual && raw === state.raw && !options.recover && !options.minutes) return;
+    if (!manual && raw === state.raw && !options.recover && !options.minutes) {
+      if (state.draft && (options.finishDraft || options.replaceAll)) await keepDraft(null);
+      return;
+    }
     const edits = changes(before, d),
       replacing = options.replaceAll === true && options.snapshot === true;
-    if (!replacing) {protectArchives(before, edits, options.reopen);quality.protect(before,d,edits)}
+    if (!replacing) {
+      protectArchives(before, edits, options.reopen);
+      quality.protect(before, d, edits);
+    }
     const at = new Date().toISOString(),
       rev = state.rev + (manual ? 0 : 1),
       id = String(rev).padStart(14, '0');
     const boxes = [],
       put = (kind, item) => boxes.push(archived(key, account, kind, item));
-    const next = { ...state, raw, rev, minutes: options.minutes || state.minutes };
+    const next = {
+      ...state,
+      raw,
+      rev,
+      minutes: options.minutes || state.minutes,
+      draft: rollDraft.carry(state.draft, d, replacing || options.finishDraft),
+    };
     busy = true;
     document.body.setAttribute('aria-busy', 'true');
     try {
@@ -326,16 +338,14 @@ const profiles = (() => {
           reason,
           details,
           total: edits.length,
-          items: edits
-            .slice(0, 50)
-            .map((e) => ({
-              kind: e.k,
-              id: e.id,
-              verb: !e.next ? 'Baja' : !e.old ? 'Alta' : 'Modificación',
-              fields: Object.keys({ ...e.old, ...e.next }).filter(
-                (a) => JSON.stringify(e.old?.[a]) !== JSON.stringify(e.next?.[a]),
-              ),
-            })),
+          items: edits.slice(0, 50).map((e) => ({
+            kind: e.k,
+            id: e.id,
+            verb: !e.next ? 'Baja' : !e.old ? 'Alta' : 'Modificación',
+            fields: Object.keys({ ...e.old, ...e.next }).filter(
+              (a) => JSON.stringify(e.old?.[a]) !== JSON.stringify(e.next?.[a]),
+            ),
+          })),
         });
       }
       const stamp = crypto.randomUUID();
@@ -360,7 +370,30 @@ const profiles = (() => {
       schedule();
     }
   }
+  async function keepDraft(draft) {
+    session();
+    required(!busy && !stale, 'El perfil requiere recarga o está guardando.');
+    busy = true;
+    try {
+      const stamp = crypto.randomUUID(),
+        next = { ...state, draft, rev: state.rev + 1 };
+      const row = {
+        ...envelope,
+        stamp,
+        payload: await seal(key, [account, 'current', stamp], next),
+      };
+      await persist(envelope, row, [], null, retention(copy()));
+      state = next;
+      envelope = row;
+      channel?.postMessage('refresh');
+    } finally {
+      busy = false;
+      schedule();
+    }
+  }
   const secured = {
+    keepDraft,
+    draft: () => state?.draft,
     init: async () => copy(),
     copy,
     read,

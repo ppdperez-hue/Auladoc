@@ -100,7 +100,7 @@ async function saveAttendance() {
   const attendance = Object.fromEntries(students.map((x) => [x.id, ctx.attendanceDraft[x.id]]));
   if (row) row.attendance = attendance;
   else d.attendance.push({ id: uid('att'), subjectId: s.id, date, attendance });
-  await commit(d, row ? 'Corrección de asistencia' : 'Registro de asistencia');
+  await commit(d, row ? 'Corrección de asistencia' : 'Registro de asistencia', {finishDraft:rollDraft.finishing(s.id,date)});
   ctx.attendanceDraft = {};
   ctx.attendanceDate = null;
   ctx.editingAttendanceId = null;

@@ -1,6 +1,6 @@
 "use strict";
-const VERSION = '08ef9259e539d23c05cb';
-const CORE = ['./rescate.html','./rescate.js','./index.html','./app.css','./appearance.css','./fonts/inter.woff2','./fonts/manrope.woff2','./workspace.js','./management.js','./integrity.js','./appearance.js','./app.js','./academic.js','./attendance-review.js','./teaching.js','./recovery.js','./metrics.js','./agenda.js','./import-guard.js','./exchange.js','./selective.js','./school.js','./trajectory.js','./assessment.js','./reschedule.js','./workload.js','./indicators.js','./dashboard.js','./grid.js','./cycles.js','./preview.js','./campuses.js','./sittings.js','./module-json.js','./interface.js','./storage.js','./vault.js','./pwa.js','./manifest.webmanifest','./icons/app.svg','./icons/app-192.png','./icons/app-512.png','./vendor/xlsx.full.min.js'];
+const VERSION = '3d8eaaee273a9a078d84';
+const CORE = ['./rescate.html','./rescate.js','./index.html','./app.css','./appearance.css','./fonts/inter.woff2','./fonts/manrope.woff2','./workspace.js','./management.js','./integrity.js','./appearance.js','./app.js','./academic.js','./attendance-review.js','./roll-draft.js','./teaching.js','./recovery.js','./metrics.js','./agenda.js','./import-guard.js','./exchange.js','./selective.js','./school.js','./trajectory.js','./assessment.js','./reschedule.js','./workload.js','./indicators.js','./dashboard.js','./grid.js','./cycles.js','./preview.js','./campuses.js','./sittings.js','./module-json.js','./interface.js','./storage.js','./vault.js','./pwa.js','./manifest.webmanifest','./icons/app.svg','./icons/app-192.png','./icons/app-512.png','./vendor/xlsx.full.min.js'];
 const scope = self.registration.scope;
 const prefix = 'auladoc-070:' + scope + ':',
   name = prefix + VERSION;

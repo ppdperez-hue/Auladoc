@@ -446,7 +446,7 @@ const workspaceUI = (() => {
     const byId = new Map(d.subjects.map((s) => [s.id, s]));
     const sorted = d.attendance.slice().sort((a, b) => b.date.localeCompare(a.date));
     setView(
-      `<div class="actions">${btn('Inicio', 'home')}${btn('Buscar en AulaDoc', 'finder')}</div><h1>Listas de asistencia</h1>${rollShortcut(d)}<div class="card"><div class="setting-grid"><label class="field">Materia<select id="savedClass">${opt('', 'Todas las cursadas', '')}${d.subjects.map((s) => opt(s.id, nameOf(d, s), '')).join('')}</select></label><label class="field">Fecha<input id="savedDate" type="date"></label></div><div id="savedActions" class="actions"></div></div><p id="savedCount" role="status"></p><div id="savedLists"></div><button type="button" class="btn ghost" id="moreLists">Ver más fechas</button>`,
+      `<div class="actions">${btn('Inicio', 'home')}${btn('Buscar en AulaDoc', 'finder')}</div><h1>Listas de asistencia</h1>${rollDraft.card(d)}${rollShortcut(d)}<div class="card"><div class="setting-grid"><label class="field">Materia<select id="savedClass">${opt('', 'Todas las cursadas', '')}${d.subjects.map((s) => opt(s.id, nameOf(d, s), '')).join('')}</select></label><label class="field">Fecha<input id="savedDate" type="date"></label></div><div id="savedActions" class="actions"></div></div><p id="savedCount" role="status"></p><div id="savedLists"></div><button type="button" class="btn ghost" id="moreLists">Ver más fechas</button>`,
     );
     let limit = 25;
     function paint() {

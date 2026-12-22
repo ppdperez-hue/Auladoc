@@ -602,6 +602,8 @@ let localStore = (() => {
           warnStale();
           throw Error('Otra pestaña guardó cambios. Recargá para continuar.');
         }
+        const draft=rollDraft.carry(previous?.draft,data,options.finishDraft||options.replaceAll||options.repair);
+        if(draft)row.draft=draft;
         state.put(row);
         const records = get('records');
         if (!current || options.repair || current.schema !== 2) {
@@ -712,11 +714,15 @@ let localStore = (() => {
       'El esquema es de otra versión. Conservá la base y abrí una edición compatible.',
     );
     const raw = JSON.stringify(validateData(d));
-    if (raw === current?.raw && !options.recover && !options.repair) return;
+    if (raw === current?.raw && !options.recover && !options.repair) {
+      if(current?.draft&&(options.finishDraft||options.replaceAll))await keepDraft(null);
+      return;
+    }
     busy = true;
     document.body.setAttribute('aria-busy', 'true');
     try {
       current = await write(raw, reason, {
+        finishDraft: options.finishDraft,
         repair: options.repair,
         recover: options.recover,
         reopen: options.reopen,
@@ -748,7 +754,24 @@ let localStore = (() => {
       prune(b, 'manual-', 10, step);
     });
   }
-  return { init, query, copy, save, read, snapshot, info, pending, lastRollId: () => current?.lastRollId, original: () => failedRaw };
+  async function keepDraft(draft){
+    required(current&&!busy&&!stale,'Actualizá la vista antes de modificar el borrador.');
+    busy=true;
+    try{
+      current=await transaction(['state'],'readwrite',(get,step,done)=>{
+        const box=get('state');
+        box.get('main').onsuccess=step(row=>{
+          required(row?.rev===current.rev&&row.raw===current.raw,'Otra ventana guardó cambios. Recargá antes de continuar.');
+          row.rev++;
+          if(draft)row.draft=draft;else delete row.draft;
+          box.put(row);
+          done(row);
+        });
+      });
+      channel?.postMessage(current.rev);
+    }finally{busy=false}
+  }
+  return { init, query, copy, save, read, snapshot, info, pending, keepDraft,draft:()=>current?.draft, lastRollId: () => current?.lastRollId, original: () => failedRaw };
 })();
 function db() {
   return localStore.copy();

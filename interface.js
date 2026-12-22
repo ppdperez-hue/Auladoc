@@ -142,6 +142,18 @@ async function routeExtra(action, args, d) {
     unit = d.units.find((x) => x.id === id),
     msg = d.messages.find((x) => x.id === id);
   switch (action) {
+    case 'draftSave':
+      await rollDraft.save(d);
+      break;
+    case 'draftResume':
+      rollDraft.resume(d);
+      break;
+    case 'draftView':
+      rollDraft.preview(d);
+      break;
+    case 'draftDelete':
+      await rollDraft.discard();
+      break;
     case 'follow':
       management.show(id);
       break;
