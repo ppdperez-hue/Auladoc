@@ -128,7 +128,7 @@ async function saveTopic(f, t) {
 function topicsView(tab = 'new', date = today()) {
   const units = moduleRows('units');
   setView(
-    `${btn('← Materia', 'backSubject')}<h2>Libro de temas</h2>${exchangeBar('topics')}<div class="tabs">${tabButton('Nueva clase', 'topicsNew', tab === 'new')}${tabButton('Historial', 'topicsHistory', tab === 'history')}${btn('Planificación', 'plan')}${btn('Imprimir', 'print')}</div>${tab === 'new' ? '<div class="card"><form id="topicForm">' + topicFields(null, units, date) + '<button class="btn primary">Guardar</button></form></div>' : topicsHistoryHtml()}`,
+    `${btn('← Materia', 'backSubject')}<h2>Libro de temas</h2>${exchangeBar('topics')}<div class="tabs">${tabButton('Nueva clase', 'topicsNew', tab === 'new')}${tabButton('Historial', 'topicsHistory', tab === 'history')}${btn('Planificación', 'plan')}${btn('Imprimir', 'print')}${btn('Formato institucional', 'printBook:'+ctx.subjectId)}</div>${tab === 'new' ? '<div class="card"><form id="topicForm">' + topicFields(null, units, date) + '<button class="btn primary">Guardar</button></form></div>' : topicsHistoryHtml()}`,
   );
   if (tab === 'new')
     $('#topicForm').onsubmit = (e) => {
@@ -212,7 +212,7 @@ function duplicateCycle(s) {
         weekdays: s.weekdays,
         minAttendance: s.minAttendance,
         alertRules: s.alertRules,
-        evaluations: s.evaluations,
+        evaluations: s.evaluations?.map(({planned,...evaluation})=>evaluation),
         documents: (s.documents || []).map((x) => ({ ...x, id: uid('doc') })),
         ...a,
       };

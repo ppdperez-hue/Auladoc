@@ -79,16 +79,26 @@ async function unsealBackup(p, pass) {
     throw Error('Contraseña incorrecta o archivo alterado');
   }
 }
-function passwordDialog(raw) {
+function passwordDialog(raw,partial=null) {
   const opening = !!raw;
   modal(
-    opening ? 'Abrir respaldo cifrado' : 'Proteger respaldo',
+    opening ? 'Abrir respaldo cifrado' : partial ? 'Proteger respaldo parcial' : 'Proteger respaldo',
     `<p>Si perdés la contraseña, no se puede recuperar esta copia.</p><div class="field"><label>Contraseña</label><input name="pass" type="password" autocomplete="off" minlength="12" required></div>${opening ? '' : '<div class="field"><label>Repetir contraseña</label><input name="verify" type="password" autocomplete="off" required></div>'}`,
     async (f) => {
       const pass = f.get('pass');
-      if (opening) return proposeRestore(decodeBackup(await unsealBackup(raw, pass)));
+      if(opening){
+        const text=await unsealBackup(raw,pass);
+        const doc=JSON.parse(text);
+        if(doc?.app==='AulaDoc-scope')return restoreScope(doc);
+        return proposeRestore(decodeBackup(text));
+      }
       required(pass === f.get('verify'), 'Las contraseñas deben coincidir');
-      const file = await sealBackup(backup(), pass);
+      const file = await sealBackup(partial?JSON.stringify(partial):backup(), pass);
+      required(file.length<=100*1024*1024,'La copia cifrada supera el tamaño que se puede restaurar. Reducí el alcance.');
+      if(partial){
+        download('AulaDoc-'+(partial.kind==='institutions'?'institucion':'materia')+'-protegido-'+today()+'.json',file,{encrypted:true});
+        closeDialog();return;
+      }
       download('AulaDoc-protegido-' + today() + '.json', file, { encrypted: true });
       appearance.write('copyReminder',today());
       closeDialog();
@@ -110,7 +120,7 @@ function proposeRestore(data) {
   const rev = localStore.info().revision;
   modal(
     'Revisar restauración',
-    `<p>Se reemplazarán todos los módulos. AulaDoc conservará una copia previa cuando exista una base activa.</p><ul>${Object.entries(
+    `${quality.preview(data)}<p>Se reemplazarán todos los módulos. AulaDoc conservará una copia previa cuando exista una base activa.</p><ul>${Object.entries(
       COLLECTIONS,
     )
       .map(([k, label]) => '<li>' + label + ' · ' + data[k].length + '</li>')

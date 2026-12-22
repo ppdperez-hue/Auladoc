@@ -756,3 +756,7 @@
     display: none !important;
   }
 }
+.book-report article{padding:.75rem 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.book-report article p{white-space:pre-wrap;margin:.15rem 0}
+.book-report footer{margin-top:2.75rem;break-inside:avoid}
+@media print{.book-report article{border-color:#777}.book-report h3{font-size:12pt}.book-report h1{font-size:16pt}.book-report{border:0;padding:0}.book-report p{font-size:11pt}#followFilters{display:none}}

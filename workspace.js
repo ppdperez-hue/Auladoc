@@ -564,6 +564,8 @@ const workspaceUI = (() => {
         return lists(d);
       case 'settings':
         return appearance.show();
+      case 'control':
+        return management.show();
       case 'privacy':
         return profiles.show();
 
@@ -619,6 +621,7 @@ const workspaceUI = (() => {
         library: 'Biblioteca de documentos',
         settings: 'Apariencia e inicio',
         privacy: 'Privacidad y perfiles',
+        control:'Seguimiento institucional',
         archive: 'Respaldos y recuperación',
       }))
         push(title, k);

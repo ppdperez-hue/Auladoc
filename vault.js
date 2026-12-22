@@ -273,7 +273,7 @@ const profiles = (() => {
     if (!manual && raw === state.raw && !options.recover && !options.minutes) return;
     const edits = changes(before, d),
       replacing = options.replaceAll === true && options.snapshot === true;
-    if (!replacing) protectArchives(before, edits, options.reopen);
+    if (!replacing) {protectArchives(before, edits, options.reopen);quality.protect(before,d,edits)}
     const at = new Date().toISOString(),
       rev = state.rev + (manual ? 0 : 1),
       id = String(rev).padStart(14, '0');

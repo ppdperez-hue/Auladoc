@@ -33,7 +33,7 @@ function sliceSchool(d, kind, id) {
   }
   return validateData(out);
 }
-function saveScope(kind, id) {
+function saveScope(kind, id, protectedFile=false) {
   const doc = {
     app: 'AulaDoc-scope',
     version: 1,
@@ -42,6 +42,7 @@ function saveScope(kind, id) {
     at: new Date().toISOString(),
     data: sliceSchool(db(), kind, id),
   };
+  if(protectedFile)return passwordDialog(null, doc);
   download(
     'AulaDoc-' + (kind === 'subjects' ? 'materia' : 'institucion') + '-' + today() + '.json',
     JSON.stringify(doc, null, 2),
@@ -105,7 +106,7 @@ function restoreScope(p) {
   const name = preview.data[p.kind].find((x) => x.id === p.id).name;
   modal(
     'Recuperación selectiva',
-    `<h3>${esc(name)}</h3><p>Se agregarán ${preview.added} registros. Ya existen ${preview.same} idénticos y ${preview.conflict} con diferencias.</p><p class="notice">Se conservan las versiones locales de los registros existentes. Las filas nuevas se agregan juntas. Para reemplazar todos los módulos, elegí una copia completa.</p><label class="check"><input type="checkbox" required name="add"> Confirmo la incorporación de los registros nuevos</label>`,
+    `<h3>${esc(name)}</h3>${quality.preview(preview.data)}<p>Se agregarán ${preview.added} registros. Ya existen ${preview.same} idénticos y ${preview.conflict} con diferencias.</p><p class="notice">Se conservan las versiones locales de los registros existentes. Las filas nuevas se agregan juntas. Para reemplazar todos los módulos, elegí una copia completa.</p><label class="check"><input type="checkbox" required name="add"> Confirmo la incorporación de los registros nuevos</label>`,
     async (f) => {
       required(
         f.has('add') && rev === localStore.info().revision,

@@ -367,14 +367,15 @@ function slotForm(x) {
     },
   );
 }
-function taskForm(t) {
+function taskForm(t,initial) {
+  const value=t||initial;
   modal(
     t ? 'Editar tarea' : 'Nueva tarea',
-    taskFields(t) +
+    taskFields(value) +
       '<div class="field"><label>Tarea</label><input name="title" required value="' +
-      esc(t?.title || '') +
+      esc(value?.title || '') +
       '"></div><div class="field"><label>Vencimiento</label><input type="date" name="due" value="' +
-      esc(t?.due || '') +
+      esc(value?.due || '') +
       '"></div><div class="field"><label>Prioridad</label><select name="priority">' +
       ['Normal', 'Alta', 'Baja']
         .map((y) => '<option ' + (t?.priority === y ? 'selected' : '') + '>' + y + '</option>')

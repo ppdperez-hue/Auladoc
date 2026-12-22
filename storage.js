@@ -83,6 +83,7 @@ function validateData(d) {
         'Identificador ausente, inválido o repetido en ' + label,
       );
       ids.set(x.id, x);
+      if(key==='institutions'||key==='subjects')management.verify(x,key);
       if (
         ['students', 'grades', 'attendance', 'holidays', 'topics', 'units', 'messages'].includes(
           key,
@@ -563,6 +564,7 @@ let localStore = (() => {
     const edits = before ? changes(before, data) : [];
     if (before && !options.replaceAll && !options.upgrade)
       protectArchives(before, edits, options.reopen);
+    if(before&&!options.replaceAll&&!options.upgrade)quality.protect(before,data,edits);
     // La referencia queda en la misma transacción que las marcas, fuera del JSON exportable.
     if (before && !options.replaceAll && !options.upgrade) {
       const changed = edits.filter(e => e.k === 'attendance' && e.next).map(e => e.next);

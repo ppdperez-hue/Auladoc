@@ -142,6 +142,32 @@ async function routeExtra(action, args, d) {
     unit = d.units.find((x) => x.id === id),
     msg = d.messages.find((x) => x.id === id);
   switch (action) {
+    case 'follow':
+      management.show(id);
+      break;
+    case 'quality':
+      quality.show(id);
+      break;
+    case 'followConfig':
+      management.config(d.institutions.find(x=>x.id===id));
+      break;
+    case 'docReview':
+    case 'docFollow':
+      management[action==='docReview'?'review':'pendingWork'](d.subjects.find(x=>x.id===id),documentKinds[Number(args[1])]);
+      break;
+    case 'followRoster':
+      management.people(d.subjects.find(x=>x.id===id));
+      break;
+    case 'followPerson':
+      trajectoryView(id);
+      break;
+    case 'printBook':
+      management.book(d,d.subjects.find(x=>x.id===id));
+      break;
+    case 'sealSchool':
+    case 'sealCourse':
+      saveScope(action==='sealSchool'?'institutions':'subjects',id,true);
+      break;
     case 'privacy':
       await profiles.show();
       break;
