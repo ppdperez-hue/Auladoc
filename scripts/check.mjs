@@ -10,7 +10,7 @@ const src = read('sw.js'),
 const hash = createHash('sha256').update(src.replace(/const VERSION = '[^']+';/, ''));
 for (const file of [...list, 'sw.js']) {
   if (file !== 'sw.js') hash.update(file).update(readFileSync(file));
-  if (file.endsWith('.js')) execFileSync(process.execPath, ['--check', file]);
+  if (/\.m?js$/.test(file)) execFileSync(process.execPath, ['--check', file]);
 }
 for (const [, path] of read('index.html').matchAll(/(?:src|href)="([^"#]+)"/g))
   assert(list.includes(path), 'Recurso fuera de caché ' + path);

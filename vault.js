@@ -163,7 +163,12 @@ const profiles = (() => {
           }
         } catch (e) {
           problem = e;
-          tx.abort();
+          // El motor puede haber abortado ya al fallar una escritura.
+          try {
+            tx.abort();
+          } catch {
+            /* onabort comunica el motivo del fallo */
+          }
         }
       };
     });
@@ -265,12 +270,93 @@ const profiles = (() => {
     session();
     return id === undefined ? values : values[0];
   }
+  // La base y la cola viajan dentro del mismo sobre autenticado. Ninguna operación de red en IDB.
+  const internal = Symbol('commit de sincronización');
+  let coordinator = null,
+    gateId = 0;
+  function disposeSync() {
+    gateId++;
+    coordinator?.close();
+    coordinator = null;
+    document.querySelector('#syncSpace')?.replaceChildren();
+    document.querySelector('#syncBadge')?.remove();
+  }
+  async function loadSync() {
+    session();
+    if (coordinator) return coordinator;
+    const generation = gateId;
+    const { start } = await import('./sync/controller.mjs');
+    const check = () => {
+      session();
+      required(generation === gateId && !stale, 'Volvé a abrir el perfil privado.');
+    };
+    check();
+    if (coordinator) return coordinator;
+    const access = {
+      read() {
+        check();
+        return state.link;
+      },
+      revision() {
+        check();
+        return state.rev;
+      },
+      copy() {
+        check();
+        return copy();
+      },
+      startData: emptyDB,
+      diff: changes,
+      validate: validateData,
+      available() {
+        return !!key && !!state && generation === gateId && !busy && !stale;
+      },
+      async commit(makeLink, revision, data) {
+        check();
+        if (busy || state.rev !== revision)
+          throw Object.assign(Error('Cambios concurrentes. Volvé a sincronizar.'), {
+            code: 'local-busy',
+          });
+        const changed = data && JSON.stringify(data) !== state.raw;
+        if (changed) quality.protect(copy(), data, changes(copy(), data));
+        if (changed)
+          required(
+            !document.querySelector('#appView form,.bottom-actions,#modalForm,dialog[open]'),
+            'Finalizá la edición antes de sincronizar.',
+          );
+        await update(changed ? data : copy(), 'Sincronización entre equipos', {
+          [internal]: makeLink,
+          metaOnly: !changed,
+          snapshot: !!changed,
+          replaceAll: !!changed,
+        });
+        if (changed && key) {
+          if (document.querySelector('#appView .homeHero')) home();
+          else if (!document.querySelector('#syncSpace')) {
+            const info = $('#dataNotice');
+            info.hidden = false;
+            info.textContent =
+              'Llegaron cambios de otro equipo. Volvé a Inicio para ver la versión actual.';
+          }
+        }
+      },
+    };
+    coordinator = start(access);
+    return coordinator;
+  }
+  async function syncView() {
+    if (!account) return show();
+    const c = await loadSync();
+    setView(btn('Volver al inicio', 'home') + '<h1>Sincronización</h1><div id="syncSpace"></div>');
+    await c.show($('#syncSpace'));
+  }
   async function update(d, reason, options = {}, manual = false) {
     session();
     required(!stale && !busy, 'Recargá el perfil antes de guardar o esperá al guardado en curso.');
+    const plan = options[internal];
     const before = copy(),
       raw = JSON.stringify(validateData(d));
-    if (!manual && raw === state.raw && !options.recover && !options.minutes) {
+    if (!manual && !plan && raw === state.raw && !options.recover && !options.minutes) {
       if (state.draft && (options.finishDraft || options.replaceAll)) await keepDraft(null);
       return;
     }
@@ -281,7 +367,7 @@ const profiles = (() => {
       quality.protect(before, d, edits);
     }
     const at = new Date().toISOString(),
-      rev = state.rev + (manual ? 0 : 1),
+      rev = state.rev + (manual || (plan && options.metaOnly) ? 0 : 1),
       id = String(rev).padStart(14, '0');
     const boxes = [],
       put = (kind, item) => boxes.push(archived(key, account, kind, item));
@@ -290,18 +376,27 @@ const profiles = (() => {
       raw,
       rev,
       minutes: options.minutes || state.minutes,
-      draft: rollDraft.carry(state.draft, d, replacing || options.finishDraft),
+      draft: rollDraft.carry(state.draft, d, (!plan && replacing) || options.finishDraft),
     };
     busy = true;
     document.body.setAttribute('aria-busy', 'true');
     try {
-      if (manual) put('backups', { id: 'manual-' + Date.now(), label: reason, at, raw });
+      if (plan) next.link = plan(state.link);
+      else if (state.link && !manual) {
+        required(coordinator, 'No se pudo iniciar la cola. Conservá el perfil y volvé a abrirlo.');
+        next.link = await coordinator.prepare(before, d, edits);
+      }
+      if (plan && options.metaOnly) {
+        // Confirmaciones y credenciales no alteran la revisión académica ni su historial.
+        next.draft = state.draft;
+      } else if (manual) put('backups', { id: 'manual-' + Date.now(), label: reason, at, raw });
       else {
         const roll = latestRoll(
           edits.filter((e) => e.k === 'attendance' && e.next).map((e) => e.next),
         );
         const ref = roll?.id || state.lastRollId;
-        next.lastRollId = !replacing && d.attendance.some((x) => x.id === ref) ? ref : null;
+        next.lastRollId =
+          (!replacing || plan) && d.attendance.some((x) => x.id === ref) ? ref : null;
         const details = Object.entries(COLLECTIONS).flatMap(([n, label]) => {
           const group = edits.filter((e) => e.k === n);
           return group.length
@@ -321,7 +416,7 @@ const profiles = (() => {
         put('backups', { id: 'day-' + today(), raw, at });
         if (options.snapshot) put('backups', { id: 'before-' + id, raw: state.raw, at });
         if (
-          !options.snapshot &&
+          (!options.snapshot || plan) &&
           !options.recover &&
           edits.some(
             (e) =>
@@ -358,6 +453,7 @@ const profiles = (() => {
       state = next;
       envelope = row;
       channel?.postMessage('refresh');
+      if (!plan && !manual) coordinator?.changed();
     } catch (e) {
       throw Error(
         e.name === 'QuotaExceededError'
@@ -367,7 +463,7 @@ const profiles = (() => {
     } finally {
       busy = false;
       document.body.removeAttribute('aria-busy');
-      schedule();
+      if (!plan) schedule();
     }
   }
   async function keepDraft(draft) {
@@ -430,6 +526,7 @@ const profiles = (() => {
       return;
     }
     clearTimeout(alarm);
+    disposeSync();
     key = null;
     $('dialog.finder[open]')?.close();
     // Conservar los formularios sin escribirlos al disco. No vuelve a haber lecturas ni escrituras hasta autenticar.
@@ -439,6 +536,7 @@ const profiles = (() => {
   function logout() {
     if (!key || busy || !workspaceUI.canLeave()) return;
     channel?.postMessage('lock');
+    disposeSync();
     key = null;
     state = null;
     envelope = null;
@@ -476,6 +574,17 @@ const profiles = (() => {
           await unlock(account, fd.get('pass'));
           dlg.close();
           dlg.remove();
+          if (state.link) {
+            try {
+              await (await loadSync()).resume();
+            } catch {
+              $('#dataNotice').hidden = false;
+              $('#dataNotice').textContent =
+                'No se pudo abrir la cola. Guardá una copia cifrada y revisá Sincronización.';
+            }
+          }
+          $('#syncMenu').hidden = !!$('#ensayo');
+          if (resuming && $('#syncSpace')) await syncView();
           if (!resuming) {
             localStore = secured;
             if ('BroadcastChannel' in window) {
@@ -533,7 +642,7 @@ const profiles = (() => {
     setView(`${btn('Volver al inicio', 'home')}<h1>Privacidad y perfiles</h1>
   <section class="card"><h2>${account ? 'Perfil privado · ' + esc(account.slice(0, 8)) : 'Espacio original'}</h2>
   <p>${account ? 'El perfil cifra los datos académicos, las copias internas, la papelera y el historial. Los datos se pueden leer con la sesión abierta.' : 'Este espacio guarda datos locales sin cifrado integral. Una contraseña de respaldo protege solo el archivo descargado.'}</p>
-  <div class="actions">${btn('Respaldo con contraseña', 'seal', 'primary')}${btn('Respaldos locales', 'archive')}${account ? btn('Bloquear ahora', 'privateLock') + btn('Cerrar sesión de este perfil', 'privateExit') + btn('Cambiar frase', 'privatePassword') + btn('Volver al espacio original', 'privateOpen') : ''}</div>
+  <div class="actions">${btn('Respaldo con contraseña', 'seal', 'primary')}${btn('Respaldos locales', 'archive')}${account ? ($('#ensayo') ? '' : btn('Sincronización', 'sync')) + btn('Bloquear ahora', 'privateLock') + btn('Cerrar sesión de este perfil', 'privateExit') + btn('Cambiar frase', 'privatePassword') + btn('Volver al espacio original', 'privateOpen') : ''}</div>
   ${account ? `<label class="field">Bloqueo por inactividad<select id="idleMinutes">${[2, 5, 10, 15, 30].map((n) => `<option value="${n}" ${state.minutes === n ? 'selected' : ''}>${n} minutos</option>`).join('')}</select></label>` : ''}</section>
   <section class="card"><h2>Perfiles de este navegador</h2><p>Usá datos ficticios durante el desarrollo. Cada perfil tiene una frase propia. El espacio original y los archivos descargados permanecen aparte.</p><div class="actions">${profilesList}${btn('Crear perfil privado', 'privateNew', 'primary')}</div></section>
   <section class="card"><h2>Qué protege el bloqueo</h2><p>Al bloquear, la aplicación descarta la clave de acceso. Los formularios abiertos pueden permanecer en memoria. Para salir por completo, guardá los cambios y cerrá la ventana. No compartas un navegador desbloqueado.</p><p>Si perdés la frase y el código, necesitás una copia externa que puedas abrir. El código no recupera una base eliminada.</p></section>`);
@@ -610,6 +719,7 @@ const profiles = (() => {
     } else boot();
   }
   return {
+    syncView,
     start,
     show,
     setup,

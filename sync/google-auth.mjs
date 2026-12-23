@@ -1,4 +1,4 @@
-// Integración inyectable. No se carga el SDK ni se inicia una sesión desde la PWA.
+// El cliente decide la persistencia y solo abre Google por acción del propietario.
 export function googleAuth({ auth, sdk, onState, lock = () => {}, remember = false }) {
   const {
     GoogleAuthProvider,

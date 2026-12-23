@@ -1,4 +1,4 @@
-// Paquetes de continuidad exclusivos del laboratorio. El envoltorio cifrado es el de AulaDoc.
+// Paquetes de continuidad del perfil privado. El envoltorio cifrado es el de AulaDoc.
 import { fingerprint, identifier } from './core.mjs';
 const bad = 'Paquete de recuperación incompatible o incompleto.';
 function check(v) {

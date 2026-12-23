@@ -5,7 +5,7 @@ export const maxCipher = 700000;
 export const identifier = (s) =>
   typeof s === 'string' && /^(?!__.*__$)[a-zA-Z0-9_-]{1,128}$/.test(s);
 const kindOk = (k) => typeof k === 'string' && /^[a-zA-Z][a-zA-Z0-9]{0,31}$/.test(k);
-export async function deriveKey(passphrase, salt) {
+export async function deriveMaterial(passphrase, salt) {
   if (
     typeof passphrase !== 'string' ||
     passphrase.length < 12 ||
@@ -15,15 +15,31 @@ export async function deriveKey(passphrase, salt) {
   )
     throw Error('Invalid key parameters');
   const material = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, [
-    'deriveKey',
+    'deriveBits',
   ]);
-  return crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
-    material,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt'],
+  return Array.from(
+    new Uint8Array(
+      await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
+        material,
+        256,
+      ),
+    ),
   );
+}
+export function sessionKey(material) {
+  return crypto.subtle.importKey('raw', bytes(material, 32, 32), 'AES-GCM', false, [
+    'encrypt',
+    'decrypt',
+  ]);
+}
+export async function deriveKey(phrase, salt) {
+  const material = await deriveMaterial(phrase, salt);
+  try {
+    return await sessionKey(material);
+  } finally {
+    material.fill(0);
+  }
 }
 export function bytes(a, min, max) {
   if (!Array.isArray(a) || a.length < min || a.length > max) throw Error('Invalid bytes');

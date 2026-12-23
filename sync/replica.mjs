@@ -1,5 +1,15 @@
 import { packRecovery, validateQueue, packageInfo } from './emergency.mjs';
-import { bytes, deriveKey, fingerprint, identifier, open, push, recordKey, seal } from './core.mjs';
+import {
+  bytes,
+  deriveMaterial,
+  sessionKey,
+  fingerprint,
+  identifier,
+  open,
+  push,
+  recordKey,
+  seal,
+} from './core.mjs';
 import { budget, level, reserve } from './limits.mjs';
 
 const META = 'sync:meta',
@@ -18,21 +28,27 @@ const kinds = new Set([
   'workSlots',
   'units',
   'messages',
+  'settings',
 ]);
 const check = (condition, message) => {
-  if (!condition) throw Error(message);
+  if (!condition)
+    throw Object.assign(
+      Error(message),
+      message.includes('Otra sesión') ? { code: 'local-busy' } : {},
+    );
 };
 const ordered = (rows) =>
   rows.filter((r) => r.id.startsWith(OP)).sort((a, b) => a.number - b.number);
 // Dos altas offline de una misma clase o evaluación pueden traer UUID distintos.
 // La clave lógica reproduce las restricciones de validateData. El ID original va cifrado.
 function identity(kind, x) {
-  if (kind === 'attendance') return JSON.stringify([x.subjectId, x.date]);
+  if (kind === 'attendance' || kind === 'topics') return JSON.stringify([x.subjectId, x.date]);
   if (kind === 'grades') return JSON.stringify([x.subjectId, x.studentId, x.eval]);
   return x.id;
 }
 function tombstone(k, x) {
-  if (k === 'attendance') return { id: x.id, subjectId: x.subjectId, date: x.date };
+  if (k === 'attendance' || k === 'topics')
+    return { id: x.id, subjectId: x.subjectId, date: x.date };
   if (k === 'grades')
     return { id: x.id, subjectId: x.subjectId, studentId: x.studentId, eval: x.eval };
   return { id: x.id };
@@ -48,11 +64,12 @@ async function head(e) {
   return { revision: e.revision, operation: e.operation, digest: await fingerprint(e) };
 }
 
-// El adaptador se inyecta en un origen de laboratorio aislado. No hay un servidor por defecto.
-export async function linkLab({
+// Una réplica por perfil privado. El transporte requiere además una sesión de Google vigente.
+export async function linkPrivate({
   store,
   auth,
   passphrase,
+  material,
   pairing,
   approveInitial = false,
   recovery,
@@ -67,7 +84,7 @@ export async function linkLab({
   const assertOpen = () => {
     check(!closed && owner === auth.currentUser?.uid, 'Desbloqueá la cuenta original');
   };
-  const bridge = store.bindLab({ prepare });
+  const bridge = store.bindSync({ prepare });
   function lock() {
     closed = true;
     key = null;
@@ -182,7 +199,10 @@ export async function linkLab({
     const salt = supplied
       ? bytes(supplied.salt, 16, 16)
       : crypto.getRandomValues(new Uint8Array(16));
-    key = await deriveKey(passphrase, salt);
+    const raw = material ?? (await deriveMaterial(passphrase, salt));
+    key = await sessionKey(raw);
+    if (!stored) bridge.setKey(raw);
+    raw.fill(0);
     passphrase = null;
     assertOpen();
     if (supplied) {
@@ -197,7 +217,7 @@ export async function linkLab({
     if (recovery) {
       check(
         !bridge.initial().length &&
-          revision === 1 &&
+          revision >= 1 &&
           Object.keys(store.copy()).every((k) => k === 'version' || kinds.has(k)),
         'Usá una base vacía sin vincular.',
       );
@@ -231,7 +251,10 @@ export async function linkLab({
       );
     } else if (!stored) {
       const initial = bridge.initial();
-      check(!pairing || !initial.length, 'Vinculá el segundo equipo con una base vacía');
+      check(
+        !pairing || !initial.length,
+        'Usá un perfil vacío para recibir la copia de otro equipo.',
+      );
       const meta = {
         owner,
         kit,
@@ -242,7 +265,7 @@ export async function linkLab({
         cursor: 0,
         last: 0,
         paused: false,
-        auto: false,
+        auto: true,
         decisions: [],
       };
       await commit(null, meta, await enqueue(meta, initial), null, revision);
@@ -256,10 +279,12 @@ export async function linkLab({
   async function status() {
     const { meta, ops } = await snapshot();
     const usage = budget(meta.usage);
+    const newBlocked = new Set(ops.filter((r) => r.conflict).map((r) => r.envelope.recordId));
     return {
       device: meta.device,
       pending: ops.length,
       conflicts: ops.filter((r) => r.conflict).length,
+      available: ops.some((row) => !newBlocked.has(row.envelope.recordId)),
       cursor: meta.cursor,
       lastOK: meta.lastOK,
       paused: meta.paused,
@@ -273,13 +298,16 @@ export async function linkLab({
   }
   async function config(changes) {
     const { meta } = await snapshot();
-    const next = { ...meta };
+    const next = { ...meta, failures: 0, retryAt: 0 };
     for (const k of ['paused', 'auto']) if (typeof changes[k] === 'boolean') next[k] = changes[k];
     await commit(meta, next);
   }
   function adapterOK(adapter) {
     assertOpen();
-    check(adapter?.owner === owner, 'El transporte pertenece a otra cuenta');
+    check(
+      adapter?.owner === owner && adapter.live?.() !== false,
+      'El transporte pertenece a otra cuenta',
+    );
   }
   async function allocate(meta, action, n = 1) {
     check(!meta.paused, 'Sincronización en pausa');
@@ -296,39 +324,65 @@ export async function linkLab({
     else items[i] = value;
   }
   async function send(adapter, onProgress) {
+    const { meta, ops } = await snapshot();
+    const blocked = new Set(ops.filter((r) => r.conflict).map((r) => r.envelope.recordId));
+    const batch = ops.filter((r) => !blocked.has(r.envelope.recordId)).slice(0, 25);
+    if (!batch.length) return 0;
+    // Dos escrituras locales por lote. Si se pierde una confirmación se repiten los
+    // mismos UUID. El recibo remoto identifica incluso una revisión ya reemplazada.
+    let usage = meta.usage;
+    for (const _ of batch) usage = reserve(usage, 'send');
+    await commit(meta, { ...meta, usage });
+    const paid = { ...meta, usage, serial: meta.serial + 1 };
+    const decisions = [];
     let count = 0;
-    while (count < 40) {
-      const { meta, ops } = await snapshot();
-      const blocked = new Set(ops.filter((r) => r.conflict).map((r) => r.envelope.recordId));
-      const row = ops.find((r) => !blocked.has(r.envelope.recordId));
-      if (!row) break;
-      const e = row.envelope;
-      await encoded(e);
-      const paid = await allocate(meta, 'send');
-      adapterOK(adapter);
-      const r = await push(adapter, e);
-      adapterOK(adapter);
-      if (r.status === 'conflict') {
-        check(
-          r.current &&
-            r.current.recordId === e.recordId &&
-            r.current.kind === e.kind &&
-            r.current.revision >= e.revision,
-          'Revisión remota ausente o anterior. Revisá la copia.',
-        );
-        await encoded(r.current);
-        await commit(paid, paid, (box) => box.put({ ...row, conflict: r.current }));
-      } else {
-        await commit(paid, paid, (box) => box.delete(row.id));
-        count++;
-        onProgress({ sent: count, left: ops.length - 1 });
+    try {
+      for (const row of batch) {
+        const e = row.envelope;
+        if (blocked.has(e.recordId)) continue;
+        await encoded(e);
+        adapterOK(adapter);
+        const r = await push(adapter, e);
+        adapterOK(adapter);
+        if (r.status === 'conflict') {
+          check(
+            r.current &&
+              r.current.recordId === e.recordId &&
+              r.current.kind === e.kind &&
+              r.current.revision >= e.revision,
+            'Revisión remota ausente o anterior. Revisá la copia.',
+          );
+          await encoded(r.current);
+          blocked.add(e.recordId);
+          decisions.push((box) => box.put({ ...row, conflict: r.current }));
+        } else {
+          decisions.push((box) => box.delete(row.id));
+          count++;
+          if (count % 5 === 0 || count === batch.length)
+            onProgress({ sent: count, left: ops.length - count });
+        }
       }
+    } finally {
+      // Exigir el número de serie original. Un guardado concurrente obliga a reconciliar.
+      if (decisions.length && !closed && adapter.live?.() !== false)
+        await commit(paid, paid, (box) => decisions.forEach((run) => run(box)));
     }
     return count;
   }
   async function receive(adapter, onProgress) {
     let { meta, ops } = await snapshot();
-    if (ops.length) return false;
+    if (ops.length) {
+      if (meta.failures || meta.retryAt) await commit(meta, { ...meta, failures: 0, retryAt: 0 });
+      return false;
+    }
+    const tip = await adapter.tip();
+    adapterOK(adapter);
+    check(tip >= meta.cursor, 'El servidor retrocedió. Conservá tu copia.');
+    if (tip === meta.cursor) {
+      const next = { ...meta, lastOK: new Date().toISOString(), failures: 0, retryAt: 0 };
+      await commit(meta, next);
+      return true;
+    }
     const revision = store.info().revision;
     const data = store.copy(),
       heads = structuredClone(meta.heads);
@@ -336,8 +390,8 @@ export async function linkLab({
       received = 0;
     const pageSize = 25;
     // No aplicar ni avanzar una página incompleta si quedan referencias por validar.
-    for (let page = 0; page < 10; page++) {
-      meta = await allocate(meta, 'pull', pageSize);
+    for (let page = 0; page < 2000; page++) {
+      meta = await allocate(meta, 'pull', Math.min(pageSize, Math.max(1, tip - cursor)));
       adapterOK(adapter);
       const batch = await adapter.pull(cursor, pageSize);
       adapterOK(adapter);
@@ -345,6 +399,7 @@ export async function linkLab({
       for (const { seq, envelope: e } of batch) {
         check(Number.isSafeInteger(seq) && seq > cursor, 'Orden de descarga inconsistente');
         const value = await encoded(e);
+        meta.usage.bytes += Math.max(0, Math.ceil((e.ciphertext.length * 4) / 3) + 560 - 1024);
         const prev = heads[e.recordId],
           current = await head(e);
         if (prev && e.revision <= prev.revision)
@@ -357,15 +412,19 @@ export async function linkLab({
         received++;
       }
       onProgress({ received });
-      const done = batch.length < pageSize;
-      if (done || page === 9) {
+      check(batch.length || cursor >= tip, 'Recepción incompleta');
+      const done = batch.length < pageSize && cursor >= tip;
+      if (done) {
         beforeReceive();
+        check(cursor === (await adapter.tip()), 'Cambiaron datos durante la descarga. Reintentá.');
+        adapterOK(adapter);
         const next = { ...meta, heads, cursor, failures: 0, retryAt: 0 };
         if (done) next.lastOK = new Date().toISOString();
         await commit(meta, next, nullMutation, data, revision);
         return done;
       }
     }
+    throw Error('La descarga supera el límite de esta versión.');
   }
   function nullMutation() {}
   async function conflicts() {
@@ -508,22 +567,23 @@ export async function linkLab({
       adapterOK(adapter);
       const before = await status();
       check(!before.paused, 'Sincronización en pausa');
-      if (automatic)
-        check(
-          before.auto && before.retryAt <= Date.now() && before.failures < 4,
-          'Reintento detenido',
-        );
+      if (automatic) check(before.auto && before.retryAt <= Date.now(), 'Reintento detenido');
       try {
         const { meta } = await snapshot();
         const tag = await fingerprint(kit.test);
         const paid = await allocate(meta, meta.mustExist ? 'get' : 'send');
         adapterOK(adapter);
         check(
-          (await adapter.claimProfile(tag, !meta.mustExist)) === tag,
+          (await adapter.claimProfile(tag, !meta.mustExist, kit)) === tag,
           'El servidor no confirmó el perfil',
         );
         adapterOK(adapter);
         if (!meta.mustExist) await commit(paid, { ...paid, mustExist: true });
+        // Una base vaciada o una restauración remota atrasada no admite escrituras.
+        if (meta.cursor && (await status()).pending) {
+          check((await adapter.tip()) >= meta.cursor, 'El servidor retrocedió. Conservá tu copia.');
+          adapterOK(adapter);
+        }
         const sent = await send(adapter, onProgress);
         const complete = await receive(adapter, onProgress);
         return { ...(await status()), sent, complete };
@@ -533,13 +593,27 @@ export async function linkLab({
           const usage = budget(meta.usage);
           if (err.code === 'resource-exhausted' || err.code === 'local-limit')
             usage.exhausted = true;
-          const transient = ['unavailable', 'aborted', 'deadline-exceeded'].includes(err.code);
+          const transient =
+            /Cambiaron datos|Cambios concurrentes|Finalizá la edición|guardado en curso/.test(
+              err.message,
+            ) ||
+            [
+              'unavailable',
+              'aborted',
+              'deadline-exceeded',
+              'local-busy',
+              'resource-exhausted',
+              'local-limit',
+            ].includes(err.code);
           const failures = transient ? Math.min(4, (meta.failures || 0) + 1) : 4;
           await commit(meta, {
             ...meta,
             usage,
             failures,
-            retryAt: Date.now() + 1000 * 2 ** failures,
+            retryAt: !transient
+              ? Number.MAX_SAFE_INTEGER
+              : Date.now() +
+                (usage.exhausted ? 900000 : failures >= 4 ? 300000 : 1000 * 2 ** failures),
           });
         }
         throw err;

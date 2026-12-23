@@ -42,16 +42,23 @@ export function inventory() {
       properties: [{ name: 'auladoc:archivo', value: 'vendor/xlsx.full.min.js' }],
     },
   ];
-  for(const [name,pin] of Object.entries({
-    'firebase-app':'33caf53b3c2e85139852e7ee36a7eb205c492f50475dfec4e8bcc5affc52ee66',
-    'firebase-auth':'e84439d8beb61a20a8edb2aeabd1f9c765f4ffdba960915adfb8252e5844301e',
-    'firebase-firestore-lite':'c0e183041532b8649c3bb76db944fe1abfba4fdf37a04b56c532c62fe62d3803',
-  })){
-    const path='sync/'+name+'.js';
-    assert.equal(digest(bytes(path)),pin,'Verificar SDK local '+name);
+  for (const [name, pin] of Object.entries({
+    'firebase-app': '33caf53b3c2e85139852e7ee36a7eb205c492f50475dfec4e8bcc5affc52ee66',
+    'firebase-auth': 'e84439d8beb61a20a8edb2aeabd1f9c765f4ffdba960915adfb8252e5844301e',
+    'firebase-firestore-lite': 'c0e183041532b8649c3bb76db944fe1abfba4fdf37a04b56c532c62fe62d3803',
+  })) {
+    const path = 'sync/' + name + '.js';
+    assert.equal(digest(bytes(path)), pin, 'Verificar SDK local ' + name);
     assert(!read(path).includes('https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'));
-    components.push({type:'library',name,version:'13.5.1',scope:'optional',hashes:[{alg:'SHA-256',content:pin}],
-       licenses:[{license:{id:'Apache-2.0'}}],properties:[{name:'auladoc:archivo',value:path}]});
+    components.push({
+      type: 'library',
+      name,
+      version: '13.5.1',
+      scope: 'optional',
+      hashes: [{ alg: 'SHA-256', content: pin }],
+      licenses: [{ license: { id: 'Apache-2.0' } }],
+      properties: [{ name: 'auladoc:archivo', value: path }],
+    });
   }
   // Solo los dos subconjuntos latinos variables incorporados a la aplicación.
   for (const name of ['inter', 'manrope']) {
@@ -111,7 +118,17 @@ export function verifyPolicy() {
         .match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/i)?.[1]
         ?.split(';')
         .map((x) => x.trim()) || [];
-    for (const directive of ["script-src 'self'", "object-src 'none'", "base-uri 'none'"])
+    const scripts =
+      file === 'index.html' ? "script-src 'self' https://apis.google.com" : "script-src 'self'";
+    if (file === 'index.html') {
+      assert(
+        policy.includes(
+          "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com",
+        ),
+      );
+      assert(policy.includes('frame-src https://*.firebaseapp.com'));
+    }
+    for (const directive of [scripts, "object-src 'none'", "base-uri 'none'"])
       assert(policy.includes(directive), file + ' · ' + directive);
     assert(!/<script\b[^>]*src=["'](?:\/\/|[a-z]+:)/i.test(html), 'El script debe ser local');
   }

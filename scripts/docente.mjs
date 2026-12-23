@@ -19,7 +19,7 @@ export function buildPersonal(destination) {
   );
   for (const path of files) {
     assert(
-      /^(?:icons\/|vendor\/|fonts\/)?[\w-]+\.(?:[\w.-]+)$/.test(path) &&
+      /^(?:icons\/|sync\/|vendor\/|fonts\/)?[\w-]+\.(?:[\w.-]+)$/.test(path) &&
         !path.startsWith('ensayo.'),
     );
     hash.update(path).update(readFileSync(resolve(root, path)));
@@ -32,6 +32,7 @@ export function buildPersonal(destination) {
   files.push(
     'sw.js',
     'vendor/LICENSE',
+    'sync/LICENSE-firebase.txt',
     'fonts/LICENSE-inter.txt',
     'fonts/LICENSE-manrope.txt',
     'acceso.html',

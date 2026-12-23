@@ -22,7 +22,7 @@ export function buildTrial(destination) {
   const pattern = /const VERSION = '[^']+';/;
   const hash = createHash('sha256').update(sw.replace(pattern, ''));
   for (const path of list) {
-    assert(/^(?:icons\/|vendor\/|fonts\/)?[\w.-]+$/.test(path));
+    assert(/^(?:icons\/|sync\/|vendor\/|fonts\/)?[\w.-]+$/.test(path));
     let bytes = read(path.startsWith('ensayo.') ? 'qa/' + path : path);
     if (path === 'manifest.webmanifest')
       bytes = JSON.stringify(

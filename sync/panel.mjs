@@ -26,31 +26,39 @@ export function mountSyncPanel(root, actions) {
   function render(s) {
     state = s;
     status.textContent = !s.signedIn
-      ? 'Sin sesión de sincronización'
+      ? s.device
+        ? 'Sin sesión · los cambios quedan en este equipo'
+        : 'Sin vincular'
       : s.paused
         ? 'En pausa · los cambios quedan en este equipo'
-        : !s.online
-          ? 'Sin conexión · cambios guardados en este equipo'
-          : s.syncing
-            ? 'Sincronizando… ' + (s.progress || '')
-            : s.error
-              ? 'Sincronización interrumpida'
-              : s.conflicts
-                ? 'Hay versiones que requieren una decisión'
-                : s.server
-                  ? 'Última consulta al servidor correcta'
-                  : 'Hay red · servidor sin comprobar';
-    counts.textContent = s.signedIn
+        : s.warning === 95
+          ? 'Cuota agotada o límite preventivo. Se conserva la cola.'
+          : !s.online
+            ? 'Sin conexión · cambios guardados en este equipo'
+            : s.syncing
+              ? 'Sincronizando… ' + (s.progress || '')
+              : s.error
+                ? 'Error de sincronización'
+                : s.conflicts
+                  ? 'Conflicto · compará las versiones'
+                  : s.pending
+                    ? 'Cambios pendientes'
+                    : s.confirmed
+                      ? 'Sincronizado'
+                      : s.server
+                        ? 'Última consulta al servidor correcta'
+                        : 'Hay red · servidor sin comprobar';
+    counts.textContent = s.device
       ? 'Pendientes de envío: ' + (s.pending ?? 0) + ' · Conflictos: ' + (s.conflicts ?? 0)
       : '';
-    stats.textContent = s.signedIn
+    stats.textContent = s.device
       ? 'Equipo ' +
         (s.device || '').slice(0, 8) +
         ' · Última sincronización completa: ' +
         (s.lastOK ? new Date(s.lastOK).toLocaleString('es-AR') : 'todavía ninguna')
       : '';
     usage.textContent =
-      s.signedIn && s.usage
+      s.device && s.usage
         ? 'Estimación local · ' +
           s.usage.reads +
           ' lecturas y ' +
@@ -66,12 +74,14 @@ export function mountSyncPanel(root, actions) {
         : 'No se pudo sincronizar. Revisá los pendientes.'
       : '';
     for (const [key, b] of Object.entries(buttons)) {
-      b.hidden = ['login', 'recover'].includes(key) ? !!s.signedIn : !s.signedIn;
+      b.hidden = key === 'continuity' || key === 'backup' ? !s.device : !s.signedIn;
+      if (key === 'unlink') b.hidden = !s.device;
       b.disabled =
         busy ||
         !!s.syncing ||
         (key === 'retry' && (!s.online || s.paused || s.warning === 95)) ||
-        (key === 'conflicts' && !s.conflicts);
+        (key === 'conflicts' && (!s.online || s.paused || !s.conflicts)) ||
+        (key === 'unlink' && !!s.pending);
     }
     if (buttons.pause) buttons.pause.textContent = s.paused ? 'Reanudar' : 'Pausar';
     if (buttons.auto) {
@@ -133,6 +143,7 @@ export function mountSyncPanel(root, actions) {
         else
           for (const [k, v] of Object.entries(d)) {
             if (k === 'id') continue;
+            const changed = JSON.stringify(item.local?.[k]) !== JSON.stringify(item.remote?.[k]);
             const name = {
               value: 'Nota',
               attendance: 'Lista',
@@ -142,7 +153,7 @@ export function mountSyncPanel(root, actions) {
               subjectId: 'Materia',
             }[k];
             values.append(
-              el('dt', typeof name === 'string' ? name : k),
+              el('dt', (changed ? 'Diferencia · ' : '') + (typeof name === 'string' ? name : k)),
               el('dd', typeof v === 'object' ? JSON.stringify(v) : String(v)),
             );
           }
@@ -229,7 +240,8 @@ export function mountSyncPanel(root, actions) {
     auto: 'Al reconectar',
     kit: 'Ver código de vinculación',
     backup: 'Respaldo cifrado',
-    logout: actions.lab ? 'Bloquear sincronización' : 'Cerrar sesión',
+    logout: 'Cerrar sesión de Google',
+    unlink: 'Desvincular este equipo',
   })) {
     if (!actions[action]) continue;
     const b = (buttons[action] = el(

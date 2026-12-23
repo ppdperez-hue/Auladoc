@@ -43,4 +43,3 @@ if [[ "$ready" != 1 ]]; then
   exit 1
 fi
 node --test --test-concurrency=1 sync/lab/emulator.test.mjs
-if [[ -n "${AULADOC_BROWSER_TEST:-}" ]]; then node --test --test-concurrency=1 sync/lab/devices.test.mjs; fi

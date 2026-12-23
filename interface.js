@@ -194,6 +194,9 @@ async function routeExtra(action, args, d) {
     case 'sealCourse':
       saveScope(action==='sealSchool'?'institutions':'subjects',id,true);
       break;
+    case 'sync':
+      await profiles.syncView();
+      return true;
     case 'privacy':
       await profiles.show();
       break;
