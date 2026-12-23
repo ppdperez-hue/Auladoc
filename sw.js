@@ -1,5 +1,5 @@
 "use strict";
-const VERSION = '4226be5566cf9c67a6ae';
+const VERSION = 'dee69827c136948e1566';
 const CORE = ['./sync/controller.mjs','./sync/panel.mjs','./sync/connection.mjs','./sync/core.mjs','./sync/emergency.mjs','./sync/firestore-codec.mjs','./sync/google-auth.mjs','./sync/limits.mjs','./sync/replica.mjs','./sync/store.mjs','./sync/transaction.mjs','./sync/firebase-app.js','./sync/firebase-auth.js','./sync/firebase-firestore-lite.js','./rescate.html','./rescate.js','./index.html','./app.css','./appearance.css','./fonts/inter.woff2','./fonts/manrope.woff2','./workspace.js','./management.js','./integrity.js','./appearance.js','./app.js','./academic.js','./attendance-review.js','./roll-draft.js','./teaching.js','./recovery.js','./metrics.js','./agenda.js','./import-guard.js','./exchange.js','./selective.js','./school.js','./trajectory.js','./assessment.js','./reschedule.js','./workload.js','./indicators.js','./dashboard.js','./grid.js','./cycles.js','./preview.js','./campuses.js','./sittings.js','./module-json.js','./interface.js','./storage.js','./vault.js','./pwa.js','./manifest.webmanifest','./icons/app.svg','./icons/app-192.png','./icons/app-512.png','./vendor/xlsx.full.min.js'];
 const scope = self.registration.scope;
 const prefix = 'auladoc-070:' + scope + ':',
@@ -58,7 +58,12 @@ async function complete(cache) {
   );
   return results.every(Boolean);
 }
+// En WebKit el caché puede quedar vacío al cerrar la última ventana privada incluso
+// después de que addAll haya pasado. Mantener su paquete completo en una sola transacción.
+const atomicFiles = /AppleWebKit/.test(self.navigator.userAgent) &&
+  (!/(Chrome|Chromium)\//.test(self.navigator.userAgent) || /iPhone|iPad/.test(self.navigator.userAgent));
 async function normalCache() {
+  if(atomicFiles)return null;
   try {
     const cache = await caches.open(name);
     if (usable(await cache.match(entry), entry)) return cache;
@@ -71,7 +76,7 @@ const fromBundle = (bundle, url) => {
 };
 const intact = (bundle) => [...resources].every((url) => bundle?.files.get(url)?.bytes.byteLength > 0);
 async function install() {
-  try {
+  if(!atomicFiles)try {
     const cache = await caches.open(name);
     await cache.addAll([...resources].map((url) => new Request(url, { cache: 'reload', mode: 'same-origin' })));
     for (const url of new Set(routes.values())) {

@@ -52,7 +52,10 @@ export function mountSyncPanel(root, actions) {
       ? 'Pendientes de envío: ' + (s.pending ?? 0) + ' · Conflictos: ' + (s.conflicts ?? 0)
       : '';
     stats.textContent = s.device
-      ? 'Equipo ' +
+      ? (s.online ? 'Con red' : 'Sin conexión') +
+        ' · Servidor ' +
+        (s.server ? 'verificado en la última consulta' : 'sin verificar') +
+        ' · Equipo ' +
         (s.device || '').slice(0, 8) +
         ' · Última sincronización completa: ' +
         (s.lastOK ? new Date(s.lastOK).toLocaleString('es-AR') : 'todavía ninguna')

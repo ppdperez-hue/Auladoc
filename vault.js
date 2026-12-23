@@ -307,7 +307,13 @@ const profiles = (() => {
       },
       startData: emptyDB,
       diff: changes,
-      validate: validateData,
+      validate(data) {
+        check();
+        const before = copy();
+        validateData(data);
+        quality.protect(before, data, changes(before, data));
+        return data;
+      },
       available() {
         return !!key && !!state && generation === gateId && !busy && !stale;
       },
@@ -318,7 +324,6 @@ const profiles = (() => {
             code: 'local-busy',
           });
         const changed = data && JSON.stringify(data) !== state.raw;
-        if (changed) quality.protect(copy(), data, changes(copy(), data));
         if (changed)
           required(
             !document.querySelector('#appView form,.bottom-actions,#modalForm,dialog[open]'),

@@ -58,6 +58,7 @@ export function secureStore(access, descriptor) {
   return {
     copy,
     info: () => ({ revision: access.revision() }),
+    validate: (data) => access.validate(unpack(data)),
     bindSync(hooks) {
       current = hooks;
       return {

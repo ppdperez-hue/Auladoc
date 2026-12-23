@@ -139,7 +139,28 @@ test('un archivo ausente impide confirmar el modo sin conexión', async ({ page:
   const removed = await p.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
     const key = (await caches.keys()).find((k) => k.startsWith('auladoc-070:' + reg.scope + ':'));
-    return key && (await caches.open(key)).delete(new URL('grid.js', reg.scope));
+    if (key) return (await caches.open(key)).delete(new URL('grid.js', reg.scope));
+    // En WebKit se utiliza el paquete atómico. Corromper la misma entrada de la copia de prueba.
+    const name='auladoc-070:'+reg.scope+':recursos';
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open(name);
+      req.onsuccess=()=>{
+        const db=req.result;
+        const tx=db.transaction('bundles','readwrite');
+        const box=tx.objectStore('bundles');
+        const all=box.getAll();
+        let removed=false;
+        all.onsuccess=()=>{
+          for(const b of all.result){
+            removed=b.files.delete(new URL('grid.js',reg.scope).href)||removed;
+            box.put(b);
+          }
+        };
+        tx.oncomplete=()=>{db.close();resolve(removed);};
+        tx.onabort=()=>reject(tx.error);
+      };
+      req.onerror=()=>reject(req.error);
+    });
   });
   expect(removed).toBe(true);
   expect(await p.evaluate(() => checkOfflineFiles())).toBe(false);

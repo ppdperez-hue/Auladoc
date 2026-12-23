@@ -150,12 +150,13 @@ export function start(access) {
     if (saved && JSON.stringify(config) !== JSON.stringify(saved.config))
       throw Error('El proyecto no coincide con el perfil.');
     client?.close();
-    const ref = (client = await connect(config, saved?.session, () => {
+    let ref;
+    ref = client = await connect(config, saved?.session, () => {
       if (disposed || client !== ref) return;
       if (!valid()) confirmed = false;
       draw().catch(() => {});
       if (valid()) schedule(1100);
-    }));
+    });
     await ref.ready();
     if (disposed || client !== ref) return;
     if (saved && ref.user() && !valid()) {
@@ -176,9 +177,20 @@ export function start(access) {
     replica = r;
   }
   async function reconnect() {
-    if (!live() || !navigator.onLine || !replica) return;
+    if (disposed || !navigator.onLine || !replica) return;
+    if (!live()) {
+      if (access.available() === false && !disposed) schedule(2500);
+      return;
+    }
     const saved = access.read();
-    if (!client && saved?.session) await prepareAuth(saved.config);
+    if (!client && saved?.session) {
+      await prepareAuth(saved.config);
+      if (attached() && accountBox?.isConnected) {
+        const old = accountBox;
+        identityUI(area, access.read());
+        old.replaceWith(accountBox);
+      }
+    }
     if (valid()) schedule(650);
     await draw();
   }
@@ -208,6 +220,10 @@ export function start(access) {
         return;
       }
       throw busy();
+    }
+    if (!client && access.read()?.session) {
+      await reconnect();
+      return;
     }
     if (!valid()) {
       await draw();

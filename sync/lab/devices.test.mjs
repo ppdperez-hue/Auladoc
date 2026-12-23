@@ -105,6 +105,11 @@ for (const engine of [chromium, firefox, webkit]) {
         "identity.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});" +
           "lite.connectFirestoreEmulator(db,'127.0.0.1',8181);" +
           'const popup=a=>identity.signInWithCredential(a,identity.GoogleAuthProvider.credential(' +
+          'globalThis.anotherUser ? ' +
+          JSON.stringify(
+            JSON.stringify({ ...u, sub: id + '2', email: 'second' + id + '@example.invalid' }),
+          ) +
+          ' : ' +
           JSON.stringify(JSON.stringify(u)) +
           '));',
       );
@@ -212,13 +217,27 @@ for (const engine of [chromium, firefox, webkit]) {
         await act(phone, 'sync');
         await synced(phone);
         assert.equal((await data(phone)).grades[0].value, 0);
+        await expect
+          .poll(() => phone.evaluate(() => checkOfflineFiles()), { timeout: 12000 })
+          .toBe(true);
+        if (engine === webkit)
+          await phone.context().route(/^http:\/\/127\.0\.0\.1:(8181|9099)\//, (r) => r.abort());
         await phone.context().setOffline(true);
         await roll(phone, '04032025');
         if (engine === webkit) {
           // WebKit falla al navegar con setOffline. Cortar el origen y bloquear ambos emuladores.
           server.close();
           server.closeAllConnections();
-          await phone.context().route(/^http:\/\/127\.0\.0\.1:(8181|9099)\//, (r) => r.abort());
+          await expect
+            .poll(() =>
+              phone.evaluate(() =>
+                fetch('./no-disponible').then(
+                  () => false,
+                  () => true,
+                ),
+              ),
+            )
+            .toBe(true);
           await phone.context().setOffline(false);
         }
         await phone.reload();
@@ -313,6 +332,43 @@ for (const engine of [chromium, firefox, webkit]) {
         await act(b, 'sync');
         await expect(b.locator('#syncSpace')).toContainText('Pendientes de envío: 1');
         assert.equal((await data(b)).grades[0].value, 8);
+        await btn(b, 'Preparar Google').click();
+        await b.evaluate(() => {
+          window.anotherUser = true;
+        });
+        await btn(b, 'Ingresar con Google').click();
+        await expect(b.locator('#syncSpace [role=alert]')).toContainText('propietario');
+        await expect(b.locator('#syncSpace')).toContainText('Pendientes de envío: 1');
+        assert.equal((await data(b)).grades[0].value, 8);
+        // El paquete no depende del acceso a Google para exportarse.
+        await btn(b, 'Descargar con pendientes').click();
+        const password = 'Clave de copia de práctica';
+        await field(b, 'packKey').fill(password);
+        await field(b, 'packAgain').fill(password);
+        const saved = b.waitForEvent('download');
+        await btn(b, 'Guardar paquete cifrado').click();
+        const file = await (await saved).path();
+        const payload = await readFile(file, 'utf8');
+        assert(!payload.includes('Alfa') && !payload.includes(uid) && !payload.includes(phrase));
+        const tablet = await device(false);
+        assert.equal(await prepare(tablet, url, 'empty'), uid);
+        await tablet.locator('#syncSpace summary').click();
+        await field(tablet, 'pack').setInputFiles(file);
+        await field(tablet, 'packPassword').fill(password);
+        await bind(tablet);
+        await expect(btn(tablet, 'Reanudar')).toBeVisible({ timeout: 14000 });
+        assert.deepEqual(await data(tablet), await data(b));
+        await btn(tablet, 'Reanudar').click();
+        await synced(tablet);
+        await refresh(phone);
+        assert.equal((await data(phone)).grades[0].value, 8);
+        await btn(tablet, 'Desvincular este equipo').click();
+        await expect(tablet.locator('#syncSpace [role=status]')).toHaveText('Sin vincular');
+        await tablet.reload();
+        await unlock(tablet);
+        await act(tablet, 'sync');
+        assert.deepEqual(await data(tablet), await data(b));
+        await expect(tablet.locator('#syncSpace [role=status]')).toHaveText('Sin vincular');
         assert.deepEqual(errors, []);
       } catch (e) {
         for (const p of pages.filter((x) => !x.isClosed())) {

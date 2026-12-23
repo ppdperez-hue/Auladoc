@@ -147,10 +147,10 @@ export async function confirm(envelope, result) {
   )
     throw Error('Unconfirmed operation');
 }
-export async function push(adapter, envelope) {
+export async function push(adapter, envelope, expectedTip) {
   const sent = validate(envelope);
   if (sent.version !== 2) throw Error('Re-encrypt legacy data first');
-  const result = await adapter.compareAndSet(sent, sent.recordId);
+  const result = await adapter.compareAndSet(sent, sent.recordId, expectedTip);
   if (result?.status !== 'conflict') await confirm(sent, result);
   return result;
 }

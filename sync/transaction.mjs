@@ -89,7 +89,7 @@ export function createAdapter({ db, auth, sdk }) {
       check();
       return tag;
     },
-    async compareAndSet(input, recordId) {
+    async compareAndSet(input, recordId, expectedTip) {
       check();
       const e = validate(structuredClone(input));
       if (e.owner !== uid || e.recordId !== recordId || !identifier(recordId) || e.version !== 2)
@@ -132,6 +132,10 @@ export function createAdapter({ db, auth, sdk }) {
               return { status: 'conflict', current };
             const head = await tx.get(clock);
             observed = head.exists() ? head.data().seq : 0;
+            if (expectedTip !== undefined && observed !== expectedTip)
+              throw Object.assign(Error('El servidor avanzó. Volvé a conciliar.'), {
+                code: 'aborted',
+              });
             const seq = observed + 1;
             if (!Number.isSafeInteger(seq) || seq < 1) throw Error('Invalid sequence');
             check();

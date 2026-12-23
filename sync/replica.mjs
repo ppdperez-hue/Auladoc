@@ -174,6 +174,7 @@ export async function linkPrivate({
     check(ready, 'Terminá de vincular el perfil');
     const meta = await bridge.getMeta();
     check(meta?.owner === owner, 'Cuenta diferente');
+    if (edits.length) delete meta.checkedTip;
     return apply(meta, meta, await enqueue(meta, edits));
   }
   let kit;
@@ -323,7 +324,7 @@ export async function linkPrivate({
     } else if (i === -1) items.push(value);
     else items[i] = value;
   }
-  async function send(adapter, onProgress) {
+  async function send(adapter, onProgress, expectedTip) {
     const { meta, ops } = await snapshot();
     const blocked = new Set(ops.filter((r) => r.conflict).map((r) => r.envelope.recordId));
     const batch = ops.filter((r) => !blocked.has(r.envelope.recordId)).slice(0, 25);
@@ -342,7 +343,7 @@ export async function linkPrivate({
         if (blocked.has(e.recordId)) continue;
         await encoded(e);
         adapterOK(adapter);
-        const r = await push(adapter, e);
+        const r = await push(adapter, e, expectedTip);
         adapterOK(adapter);
         if (r.status === 'conflict') {
           check(
@@ -356,6 +357,7 @@ export async function linkPrivate({
           blocked.add(e.recordId);
           decisions.push((box) => box.put({ ...row, conflict: r.current }));
         } else {
+          expectedTip = Math.max(expectedTip, r.seq);
           decisions.push((box) => box.delete(row.id));
           count++;
           if (count % 5 === 0 || count === batch.length)
@@ -365,19 +367,26 @@ export async function linkPrivate({
     } finally {
       // Exigir el número de serie original. Un guardado concurrente obliga a reconciliar.
       if (decisions.length && !closed && adapter.live?.() !== false)
-        await commit(paid, paid, (box) => decisions.forEach((run) => run(box)));
+        await commit(paid, { ...paid, checkedTip: expectedTip }, (box) =>
+          decisions.forEach((run) => run(box)),
+        );
     }
     return count;
   }
-  async function receive(adapter, onProgress) {
+  async function receive(adapter, onProgress, preview = false) {
     let { meta, ops } = await snapshot();
-    if (ops.length) {
+    if (ops.length && !preview) {
       if (meta.failures || meta.retryAt) await commit(meta, { ...meta, failures: 0, retryAt: 0 });
       return false;
     }
     const tip = await adapter.tip();
     adapterOK(adapter);
     check(tip >= meta.cursor, 'El servidor retrocedió. Conservá tu copia.');
+    if (preview && tip === meta.cursor) return tip;
+    // Si solo cambió el reloj por envíos propios no volver a leer las páginas
+    // de la carga inicial. Un cambio ajeno obliga a validar de nuevo.
+    if (preview && tip === meta.checkedTip) return tip;
+    const pending = new Set(ops.map((row) => row.envelope.recordId));
     if (tip === meta.cursor) {
       const next = { ...meta, lastOK: new Date().toISOString(), failures: 0, retryAt: 0 };
       await commit(meta, next);
@@ -400,6 +409,11 @@ export async function linkPrivate({
         check(Number.isSafeInteger(seq) && seq > cursor, 'Orden de descarga inconsistente');
         const value = await encoded(e);
         meta.usage.bytes += Math.max(0, Math.ceil((e.ciphertext.length * 4) / 3) + 560 - 1024);
+        if (preview && pending.has(e.recordId)) {
+          cursor = seq;
+          received++;
+          continue; // La transacción decide coincidencia, recibo o conflicto.
+        }
         const prev = heads[e.recordId],
           current = await head(e);
         if (prev && e.revision <= prev.revision)
@@ -418,8 +432,18 @@ export async function linkPrivate({
         beforeReceive();
         check(cursor === (await adapter.tip()), 'Cambiaron datos durante la descarga. Reintentá.');
         adapterOK(adapter);
-        const next = { ...meta, heads, cursor, failures: 0, retryAt: 0 };
-        if (done) next.lastOK = new Date().toISOString();
+        if (preview) {
+          try {
+            store.validate(data);
+          } catch {
+            throw Error(
+              'Hay datos relacionados incompatibles entre equipos. No se enviaron los cambios. Guardá un paquete de continuidad y revisá las altas y bajas.',
+            );
+          }
+          return tip;
+        }
+        const next = { ...meta, heads, cursor, checkedTip: cursor, failures: 0, retryAt: 0 };
+        next.lastOK = new Date().toISOString();
         await commit(meta, next, nullMutation, data, revision);
         return done;
       }
@@ -513,6 +537,7 @@ export async function linkPrivate({
       });
     }
     next.decisions = next.decisions.slice(-100);
+    delete next.checkedTip;
     const add = await enqueue(next, edits);
     beforeReceive();
     // La elección se aplica al conjunto dentro de la misma transacción que escribe los datos.
@@ -579,12 +604,11 @@ export async function linkPrivate({
         );
         adapterOK(adapter);
         if (!meta.mustExist) await commit(paid, { ...paid, mustExist: true });
-        // Una base vaciada o una restauración remota atrasada no admite escrituras.
-        if (meta.cursor && (await status()).pending) {
-          check((await adapter.tip()) >= meta.cursor, 'El servidor retrocedió. Conservá tu copia.');
-          adapterOK(adapter);
-        }
-        const sent = await send(adapter, onProgress);
+        // Antes de enviar, controlar que los cambios recibidos no dejen datos
+        // huérfanos (por ejemplo una calificación concurrente con la baja del alumno).
+        const pending = (await status()).available;
+        const tip = pending ? await receive(adapter, onProgress, true) : null;
+        const sent = pending ? await send(adapter, onProgress, tip) : 0;
         const complete = await receive(adapter, onProgress);
         return { ...(await status()), sent, complete };
       } catch (err) {
