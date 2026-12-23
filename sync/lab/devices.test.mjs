@@ -214,6 +214,9 @@ for (const engine of [chromium, firefox, webkit]) {
         phone.on('pageerror', (e) => errors.push(e.name));
         await phone.goto(url);
         await unlock(phone);
+        // El envío y la recepción deben funcionar antes de entrar al panel o pulsar un control.
+        await expect.poll(async ()=>(await data(phone)).grades[0]?.value,{timeout:22000}).toBe(0);
+        await idle(phone);
         await act(phone, 'sync');
         await synced(phone);
         assert.equal((await data(phone)).grades[0].value, 0);
@@ -376,6 +379,9 @@ for (const engine of [chromium, firefox, webkit]) {
             .evaluate(() => [
               location.pathname,
               document.querySelector('h1')?.textContent,
+                document.querySelector('#menuToggle')?.getAttribute('aria-expanded'),
+                document.querySelector('#syncMenu')?.textContent,
+                document.querySelector('#syncMenu')?.hidden,
               document.querySelector('#syncSpace [role=status]')?.textContent,
               document.querySelector('#syncSpace [role=alert]')?.textContent,
               document.querySelector('#dataNotice')?.innerText,
