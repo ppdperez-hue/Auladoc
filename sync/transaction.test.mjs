@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAdapter } from './transaction.mjs';
-import { deriveKey, seal, confirm, push } from './core.mjs';
+import { deriveKey, seal, fingerprint, confirm, push } from './core.mjs';
 import { memory } from './memory.test-helper.mjs';
 async function scenario() {
   const lab = memory(),
@@ -68,17 +68,27 @@ test('no repite una denegación sin avance del reloj ni cambia permisos', async 
 });
 test('el primer equipo fija un código, el siguiente lo comprueba y el cierre impide usarlo', async () => {
   const { auth, adapter, wrap } = await scenario();
-  const tag = '7'.repeat(64);
+  const salt = new Uint8Array(16);
+  const test = await seal(
+    await deriveKey('prueba sin datos reales', salt),
+    adapter.owner,
+    0,
+    'control',
+    { protocol: 2 },
+    { kind: 'profile', recordId: 'verification' },
+  );
+  const kit = { owner: adapter.owner, salt: Array.from(salt), test };
+  const tag = await fingerprint(test);
   await assert.rejects(adapter.claimProfile(''));
   await assert.rejects(adapter.claimProfile(tag), /Falta/);
-  assert.equal(await adapter.claimProfile(tag, true), tag);
+  assert.equal(await adapter.claimProfile(tag, true, kit), tag);
   assert.equal(await adapter.claimProfile(tag), tag);
   await assert.rejects(adapter.claimProfile('8'.repeat(64), true), /diferente/);
   auth.currentUser = null;
   await assert.rejects(adapter.claimProfile(tag), /Account/);
   const older = await scenario();
   await push(older.adapter, await wrap(0, 'older', 3));
-  await assert.rejects(older.adapter.claimProfile(tag, true), /Falta/);
+  await assert.rejects(older.adapter.claimProfile(tag, true, kit), /Falta/);
 });
 test('una carrera comprobada del reloj admite una sola nueva transacción', async () => {
   const { lab, adapter, auth, wrap } = await scenario();

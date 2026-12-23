@@ -26,7 +26,36 @@ export function createAdapter({ db, auth, sdk }) {
   return {
     owner: uid,
     // Perfil inmutable. Un dispositivo con otra clave no puede iniciar otra serie en la misma cuenta.
-    async claimProfile(tag, create = false) {
+    async pairing() {
+      check();
+      const snap = await sdk.getDocFromServer(ref('control', 'profile'));
+      check();
+      if (!snap.exists()) return null;
+      const v = snap.data();
+      const test = fromFirestore({
+        owner: uid,
+        kind: 'profile',
+        recordId: 'verification',
+        version: 2,
+        revision: 0,
+        operation: v.operation,
+        deleted: false,
+        iv: v.iv,
+        ciphertext: v.ciphertext,
+      });
+      if (v.owner !== uid || v.tag !== (await fingerprint(test)))
+        throw Error('Perfil remoto inválido');
+      return { owner: uid, salt: Array.from(v.salt.toUint8Array()), test };
+    },
+    async tip() {
+      check();
+      const snap = await sdk.getDocFromServer(ref('control', 'head'));
+      check();
+      const n = snap.exists() ? snap.data().seq : 0;
+      if (!Number.isSafeInteger(n) || n < 0) throw Error('Reloj remoto inválido');
+      return n;
+    },
+    async claimProfile(tag, create = false, kit) {
       check();
       if (typeof tag !== 'string' || !/^[a-f0-9]{64}$/.test(tag)) throw Error('Invalid profile');
       const profile = ref('control', 'profile');
@@ -43,7 +72,17 @@ export function createAdapter({ db, auth, sdk }) {
           if (create !== true || (await tx.get(ref('control', 'head'))).exists())
             throw Error('Falta el perfil remoto. Conservá tu copia.');
           check();
-          tx.set(profile, { tag, owner: uid });
+          if (!kit || kit.owner !== uid || (await fingerprint(kit.test)) !== tag)
+            throw Error('Código de vinculación inválido');
+          const { operation, iv, ciphertext } = toFirestore(kit.test, Bytes);
+          tx.set(profile, {
+            tag,
+            owner: uid,
+            salt: Bytes.fromUint8Array(Uint8Array.from(kit.salt)),
+            operation,
+            iv,
+            ciphertext,
+          });
         },
         { maxAttempts: 2 },
       );
