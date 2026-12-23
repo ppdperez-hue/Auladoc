@@ -36,6 +36,81 @@
       ]
     },
     {
+      "type": "library",
+      "name": "firebase-app",
+      "version": "13.5.1",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "33caf53b3c2e85139852e7ee36a7eb205c492f50475dfec4e8bcc5affc52ee66"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "auladoc:archivo",
+          "value": "sync/firebase-app.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "firebase-auth",
+      "version": "13.5.1",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e84439d8beb61a20a8edb2aeabd1f9c765f4ffdba960915adfb8252e5844301e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "auladoc:archivo",
+          "value": "sync/firebase-auth.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "firebase-firestore-lite",
+      "version": "13.5.1",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c0e183041532b8649c3bb76db944fe1abfba4fdf37a04b56c532c62fe62d3803"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "auladoc:archivo",
+          "value": "sync/firebase-firestore-lite.js"
+        }
+      ]
+    },
+    {
       "type": "file",
       "name": "@fontsource-variable/inter",
       "version": "5.3.2",
