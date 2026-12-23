@@ -1,0 +1,243 @@
+AulaDoc · 23/12/2026 · Ejecuciones de integración en laboratorio
+Distribución d86c8277ea56bae42b0e2ff638074b784658099b · PWA dee69827c136948e1566
+Prueba adicional de recepción automática 5e6842900759ff3063d034df94e62076aed97e2d
+GitHub Actions https://github.com/ppdperez-hue/Auladoc/actions/runs/51309824065
+Trabajos completados con éxito · firestore 158505847626 · browser 158505848113
+Los tres circuitos de dispositivos con dos emuladores se ejecutaron aparte, localmente.
+Datos sintéticos. Sin Google real, consumo en un proyecto remoto ni pruebas físicas.
+549 ejecuciones correctas. El mismo caso en navegadores distintos cuenta en cada configuración.
+Resumen de salida filtrada. Se omiten trazas de depuración y datos de las sesiones.
+
+Node general
+✔ el inventario distingue la biblioteca local de las herramientas y comprueba integridad (17.483574ms)
+✔ Sin nota y cero son distintos (3.609154ms)
+✔ El recuperatorio no duplica el peso y permite reemplazo explícito (0.374324ms)
+✔ Escala, mínimos y redondeo por materia (0.330678ms)
+✔ Mes bisiesto, fin de año y retroceso de día (0.65727ms)
+✔ Estudiante ve exclusivamente su inscripción y los campos publicados (5.484808ms)
+✔ Permisos por institución y por materia (1.467519ms)
+✔ Reintentar después de perder el acuse no duplica la operación (1.704226ms)
+✔ Conflicto entre dispositivos y resolución con tercera modificación intermedia (1.522302ms)
+✔ Retirar una nota deja versión y evita reaparición automática (1.550134ms)
+✔ Código de un uso, sesión revocada y orígenes separados (56.204381ms)
+✔ el margen admite solo ausencias completas compatibles con la asistencia mínima y las clases restantes (83.649504ms)
+✔ la clave de pendientes pertenece al docente y a una ejecución del laboratorio (24.290331ms)
+✔ el plan rechaza entradas repetidas, referencias inexistentes, evidencia ausente y totales inconsistentes (21.898801ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 371.337309
+
+Playwright general
+chromium · 127 aprobadas
+firefox · 127 aprobadas
+webkit · 127 aprobadas
+movil · 127 aprobadas
+508 passed (6.8m)
+✓    4 [chromium] › tests/attendance-review.spec.js:23:1 › retomar una lista y ver las marcas reales sin editar ni suponer presentes (2.4s)
+✓    2 [chromium] › tests/archive-guard.spec.js:27:1 › la copia parcial conserva el ciclo cerrado y se admite tras una reapertura registrada (2.9s)
+✓    1 [chromium] › tests/academic.spec.js:3:1 › alta desde cero, fechas locales, edición de padrón y duplicado (3.6s)
+✓    3 [chromium] › tests/calendar-range.spec.js:25:1 › receso por materia, calendario diario, libro, horario, ICS, Excel y edición de los extremos (3.6s)
+✓    6 [chromium] › tests/archive-guard.spec.js:66:1 › una suspensión indirecta no cambia clases cerradas y se puede acotar a la cursada abierta (2.1s)
+✓    8 [chromium] › tests/calendar-range.spec.js:87:1 › receso que cubre una lista ya guardada se bloquea al editar y al restaurar (1.7s)
+✓    9 [chromium] › tests/archive-guard.spec.js:87:1 › cambiar el alcance, borrar el feriado o mover datos hacia el archivo queda bloqueado incluso con respaldo previo (664ms)
+✓    5 [chromium] › tests/attendance-review.spec.js:64:1 › una corrección atrasada sigue a un toque del inicio al reabrir y respeta la materia (3.4s)
+✓    7 [chromium] › tests/academic.spec.js:38:1 › cambio de fecha precarga la lista correcta, conserva T y no fusiona clases (3.4s)
+✓   12 [chromium] › tests/attendance-review.spec.js:109:1 › sin datos, preferencia inválida y consulta de cursadas cerradas en pantalla pequeña (897ms)
+✓   11 [chromium] › tests/archive-guard.spec.js:139:1 › la restauración completa exige confirmación y respalda también el archivo cerrado (1.4s)
+✓   10 [chromium] › tests/calendar-range.spec.js:128:1 › avance por horas según clases hábiles, sin falsas alertas por el día actual o unidades terminadas (3.2s)
+✓   13 [chromium] › tests/academic.spec.js:72:1 › alertas y reglas J/T se reflejan en ficha, resumen y Excel sin redondeo en el límite (1.9s)
+✓   15 [chromium] › tests/catalog.spec.js:3:1 › módulo, segunda mitad del año y conservación de la modalidad (1.9s)
+✓   16 [chromium] › tests/cycles.spec.js:2:1 › cierre por año con copia y reapertura justificada no toca el otro ciclo (1.5s)
+✓   18 [chromium] › tests/catalog.spec.js:34:1 › evaluaciones por tipo, peso y recuperación vinculada (1.4s)
+✓   19 [chromium] › tests/cycles.spec.js:25:1 › reprogramación confirmada salta asueto y fin de semana y conserva completadas (1.4s)
+✓   14 [chromium] › tests/campuses.spec.js:10:1 › padrón institucional, compatibilidad con texto libre, vínculo y cambio de nombre sin reescribir el cierre (4.5s)
+✓   17 [chromium] › tests/academic.spec.js:104:1 › notas consecutivas, volver, búsquedas, grilla con cero y recuperatorio ponderado (3.0s)
+✓   20 [chromium] › tests/catalog.spec.js:53:1 › catálogo de materiales, aviso grupal y envío registrado a mano (2.1s)
+✓   21 [chromium] › tests/cycles.spec.js:57:1 › plantilla de reglas se aplica únicamente a materias nuevas de la institución (1.9s)
+✓   22 [chromium] › tests/campuses.spec.js:69:1 › el JSON de una materia conserva la sede elegida, descarta las otras y recupera el vínculo en destino (2.3s)
+✓   24 [chromium] › tests/catalog.spec.js:76:1 › agenda, eliminación de evento y reapertura de tarea completada (1.6s)
+✓   25 [chromium] › tests/cycles.spec.js:84:1 › una nota o asistencia distinta bloquea la importación completa (1.8s)
+✓   26 [chromium] › tests/campuses.spec.js:112:1 › al duplicar un ciclo se conserva la sede activa y se excluyen las inactivas (1.6s)
+✓   28 [chromium] › tests/ensayo.spec.js:35:1 › guía en sitio aislado, sin escribir sobre datos previos (629ms)
+✓   23 [chromium] › tests/academic.spec.js:145:1 › planificación, horas, edición y excepciones sin duplicar el libro (3.9s)
+✓   27 [chromium] › tests/dashboard.spec.js:76:1 › los ocho indicadores del tablero abren los registros que suman, con filtro y acceso a la ficha (2.0s)
+✓   32 [chromium] › tests/dashboard.spec.js:113:1 › comparativo entre ciclos y cuatrimestres conserva cero, deja vacíos sin datos y exporta la diferencia real (1.2s)
+✓   33 [chromium] › tests/dashboard.spec.js:171:1 › el comparativo evita mezclar escalas, períodos vacíos y filtros sin materias (1.1s)
+✓   31 [chromium] › tests/academic.spec.js:192:1 › comunicaciones e informe individual sin DNI, observaciones ni datos de terceros (2.7s)
+✓   30 [chromium] › tests/ensayo.spec.js:45:1 › guía RC2 con guardado real, recarga sin servidor y comparación de copia (2.8s)
+✓   35 [chromium] › tests/academic.spec.js:227:1 › biblioteca, nueva cursada limpia y tablero filtrado (2.2s)
+✓   34 [chromium] › tests/dashboard.spec.js:203:1 › tablero en vertical, al girar y en escritorio conserva cada palabra, cada valor y los dos accesos (2.4s)
+✓   29 [chromium] › tests/exchange.spec.js:27:1 › asistencia matricial real XLSX, 233 válidos más 7 errores, bloqueo y corrección (5.6s)
+✓   38 [chromium] › tests/dashboard.spec.js:273:1 › una materia vacía se distingue del cero real y los filtros no dejan fichas anteriores (980ms)
+✓   36 [chromium] › tests/ensayo.spec.js:139:1 › restaura en otro perfil únicamente la copia ficticia completa y después de confirmar (3.3s)
+✓   37 [chromium] › tests/academic.spec.js:252:1 › agenda, tareas, exportación de evento ICS y horario anual sin cruces falsos (3.3s)
+✓   41 [chromium] › tests/ensayo.spec.js:189:1 › cierre total, arranque del navegador sin servidor y lectura completa del perfil (2.5s)
+✓   39 [chromium] › tests/exchange.spec.js:70:1 › CSV de alumnos con tildes, ceros, comillas y pegado con duplicados (4.0s)
+✓   40 [chromium] › tests/followup.spec.js:3:1 › inscripción, homónimos, filtro, baja, intervención y cambio de condición (3.5s)
+✓   42 [chromium] › tests/academic.spec.js:297:1 › inscripción tardía opcional, fracciones y suspensión conservan la lista original y coinciden en ficha y Excel (1.6s)
+✓   46 [chromium] › tests/academic.spec.js:340:1 › una alerta de nota por grupo y conservación del historial al resolver un recuperatorio (1.1s)
+✓   45 [chromium] › tests/followup.spec.js:48:1 › grilla pega rangos y cancela bloques inválidos, navegación por teclado (1.4s)
+✓   43 [chromium] › tests/ensayo.spec.js:246:1 › la entrada alternativa conserva los datos de ensayo entre rutas y sin servidor (2.5s)
+✓   49 [chromium] › tests/indicators.spec.js:14:1 › semáforos opcionales validan límites y preservan el cero, el vacío, los filtros y Excel (2.6s)
+✓   48 [chromium] › tests/followup.spec.js:76:1 › rúbrica, escala 100, redondeo, obligatorio, estados sin nota y corrección (3.2s)
+✓   44 [chromium] › tests/exchange.spec.js:103:1 › Excel de notas cero y coma decimal, exportación sin red y reimportación de matriz (5.1s)
+✓   50 [chromium] › tests/indicators.spec.js:155:1 › cohortes con ingreso previo, doble matrícula, conflictos, padrón incompleto y otra carrera (1.4s)
+✓   51 [chromium] › tests/followup.spec.js:112:1 › fechas de informe, acción masiva, faltas y coherencia con el libro (1.7s)
+✓   47 [chromium] › tests/history-volume.spec.js:52:1 › cinco ciclos y 60.000 marcas sobreviven a un respaldo y recuperación completos (5.1s)
+✓   53 [chromium] › tests/layout.spec.js:41:1 › materia, grillas y títulos con datos extensos sin palabras ni fechas partidas (1.0s)
+✓   52 [chromium] › tests/exchange.spec.js:133:1 › JSON por módulo conserva datos personales, omite repetidos y rechaza referencias inválidas (1.9s)
+✓   56 [chromium] › tests/layout.spec.js:73:1 › mover columnas con botones o teclado mantiene el foco visible y conserva la carga (1.7s)
+✓   54 [chromium] › tests/followup.spec.js:142:1 › corregir una fila de la vista previa, actualizar por DNI y cancelar identidad conflictiva (2.9s)
+✓   57 [chromium] › tests/exchange.spec.js:169:1 › libro desde planilla y Excel general con las ocho hojas (2.7s)
+✓   58 [chromium] › tests/layout.spec.js:128:1 › vistas y formularios mantienen el ancho disponible para leer y guardar (1.1s)
+✓   55 [chromium] › tests/history-volume.spec.js:76:1 › una lectura por vista y un borrador no pisan cambios de otra revisión (3.9s)
+✓   59 [chromium] › tests/followup.spec.js:169:1 › institución, sedes, horario generado y reapertura de la materia (1.6s)
+✓   61 [chromium] › tests/module-json.spec.js:19:1 › una discrepancia tardía detiene todas las fechas y las notas del JSON (2.1s)
+✓   62 [chromium] › tests/pilot.spec.js:9:1 › práctica aislada, dos docentes, conflicto explícito y acceso individual (1.5s)
+✓   63 [chromium] › tests/followup.spec.js:194:1 › copiar rectángulo de notas con cero y huecos desde teclado, sin copiar identidades (1.2s)
+✓   65 [chromium] › tests/pilot.spec.js:43:1 › reintento de la cola local al volver la conexión (654ms)
+✓   60 [chromium] › tests/exchange.spec.js:185:1 › errores de filas individuales señalan la celda original al corregir filas y columnas vacías (3.4s)
+✓   64 [chromium] › tests/module-json.spec.js:69:1 › conflicto DNI y legajo o dos referencias a una misma persona no mezclan identidades (1.9s)
+✓   66 [chromium] › tests/followup.spec.js:228:1 › copiar asistencia por dos esquinas sin permiso de portapapeles y limpiar al filtrar (1.4s)
+✓   67 [chromium] › tests/pilot.spec.js:80:1 › la nota cero pendiente sobrevive al cierre, queda aislada por docente y se vacía al confirmar (1.2s)
+✓   71 [chromium] › tests/pilot.spec.js:109:1 › un acuse perdido no duplica el retiro ni cambia la revisión al volver a entrar (1.0s)
+✓   68 [chromium] › tests/exchange.spec.js:208:1 › errores matriciales distinguen la celda de identidad de la celda de asistencia (2.5s)
+✓   70 [chromium] › tests/preview.spec.js:3:1 › vista de texto e imagen sin servidor desde Archivos y Biblioteca, sin importar ni alterar datos (2.0s)
+✓   69 [chromium] › tests/module-json.spec.js:98:1 › JSON de asistencia y notas sin observaciones ni contactos, con cero, tardanza e historial (2.3s)
+✓   72 [chromium] › tests/pilot.spec.js:140:1 › un conflicto pendiente se restaura sin sobrescribir y se vuelve a comprobar al resolver (1.7s)
+✓   73 [chromium] › tests/protection.spec.js:3:1 › se puede cancelar la copia en claro y elegir el respaldo protegido sin una descarga adicional (1.3s)
+✓   74 [chromium] › tests/pwa.spec.js:11:1 › inicio, manifiesto, iconos y control del worker (1.3s)
+✓   75 [chromium] › tests/module-json.spec.js:144:1 › libro JSON conserva modalidad, actividades, horas y recursos y ubica la unidad de destino por nombre (1.4s)
+✓   76 [chromium] › tests/pilot.spec.js:168:1 › dos pestañas no pisan la cola compartida y una copia dañada no se envía ni se descarta (1.2s)
+✓   79 [chromium] › tests/quality.spec.js:3:1 › navegación por teclado, Escape, etiquetas y foco de diálogo (1.1s)
+✓   77 [chromium] › tests/protection.spec.js:28:1 › una copia incompleta o alterada nunca modifica la revisión local (1.8s)
+✓   78 [chromium] › tests/pwa.spec.js:36:1 › recarga y escritura sin red, incluso con subruta y parámetros (3.4s)
+✓   82 [chromium] › tests/protection.spec.js:74:1 › el asistente rechaza formatos incorrectos antes de leer y admite XLSX comprimido (2.3s)
+✓   81 [chromium] › tests/quality.spec.js:19:1 › pantallas sin desplazamiento horizontal externo y controles accesibles (3.7s)
+✓   85 [chromium] › tests/quality.spec.js:66:1 › validación de copias inválidas y datos con caracteres especiales (970ms)
+✓   84 [chromium] › tests/reschedule.spec.js:40:1 › reprogramar una sola clase suspendida actualiza semana, agenda y Excel sin alterar el patrón y permite anular (2.8s)
+✓   80 [chromium] › tests/ready.spec.js:26:1 › primer inicio privado, alta guiada, bloqueo, recuperación y espacio original independiente (6.9s)
+✓   86 [chromium] › tests/quality.spec.js:109:1 › volumen de una cursada grande y persistencia de 12.000 celdas (1.5s)
+✓   83 [chromium] › tests/pwa.spec.js:67:1 › actualización espera, exige cerrar formulario, copia y conserva la base (4.9s)
+✓   87 [chromium] › tests/reschedule.spec.js:86:1 › los cruces, fechas suspendidas y registros académicos impiden reprogramar sin perder datos (1.8s)
+✓   90 [chromium] › tests/pwa.spec.js:142:1 › un archivo ausente impide confirmar el modo sin conexión (1.1s)
+✓   91 [chromium] › tests/reschedule.spec.js:115:1 › un cargo anual con dos fechas puede cruzar de año sin aparecer fuera de vigencia (1.3s)
+✓   93 [chromium] › tests/reschedule.spec.js:139:1 › el traslado de una fecha hábil quita solo esa ocurrencia y la copia JSON valida el historial (1.3s)
+✓   92 [chromium] › tests/pwa.spec.js:181:1 › menú de actualización, recuperación, ayuda offline y solicitud de instalación simulada (1.7s)
+✓   89 [chromium] › tests/quality.spec.js:141:1 › grilla de 12.000 celdas, búsqueda, borrador entre páginas y guardado atómico (3.5s)
+✓   94 [chromium] › tests/reschedule.spec.js:160:1 › domingo generado y vigencia anual acotada respetan la semana y el cuatrimestre visibles (942ms)
+✓   96 [chromium] › tests/quality.spec.js:176:1 › fecha local no acepta un día inexistente y mantiene el ISO al guardar (1.4s)
+✓   88 [chromium] › tests/ready.spec.js:80:1 › lista privada sin conexión, guardar borrador, reabrir, confirmar y buscar estados desde Listas (5.8s)
+✓   95 [chromium] › tests/pwa.spec.js:219:1 › las direcciones sin extensión permiten reabrir, rescatar y volver sin servidor (3.2s)
+✓   97 [chromium] › tests/sittings.spec.js:22:1 › mesa con cero y fecha real, corrección justificada, copia y anulación sin alterar el promedio (3.1s)
+✓  100 [chromium] › tests/storage.spec.js:4:3 › migración única, sin borrar auladoc_v05 (1.3s)
+✓   98 [chromium] › tests/quality.spec.js:194:1 › menú completo y regreso al inicio (3.3s)
+✓  102 [chromium] › tests/storage.spec.js:4:3 › migración única, sin borrar auladoc_v061 (1.1s)
+✓   99 [chromium] › tests/ready.spec.js:122:1 › doce combinaciones de inicio, orden de tarjetas, persistencia y búsqueda por teclado (4.0s)
+✓  103 [chromium] › tests/trajectory.spec.js:96:1 › trayectoria docente separa instituciones, homónimos, archivo, escalas, ceros e informe individual (1.6s)
+✓  101 [chromium] › tests/sittings.spec.js:63:1 › se distinguen ausencia, nota vacía y duplicado, con referencia reservada fuera del informe individual (2.6s)
+✓  104 [chromium] › tests/storage.spec.js:34:1 › origen corrupto no se sobrescribe y admite recuperación confirmada (1.3s)
+✓  106 [chromium] › tests/trajectory.spec.js:134:1 › identificadores contradictorios o ausentes nunca unen inscripciones por nombre (1.5s)
+✓  107 [chromium] › tests/sittings.spec.js:86:1 › historial de mesas rechaza fechas futuras, otra escala y copias dañadas sin guardar parcialmente (2.0s)
+✓  105 [chromium] › tests/ready.spec.js:152:1 › configurar seguimiento, revisar documentos y recuperar una copia parcial protegida (3.9s)
+✓  109 [chromium] › tests/trajectory.spec.js:156:1 › cambio de comisión exige confirmación, conserva historia y separa listas en la fecha efectiva (2.3s)
+✓  110 [chromium] › tests/workload.spec.js:3:1 › cruces de ciclos, días y cuatrimestres, filtros persistentes y semana efectiva (1.7s)
+✓  108 [chromium] › tests/storage.spec.js:52:1 › respaldo externo, cancelación, contraseña, datos dañados y vuelta atrás (3.9s)
+✓  112 [chromium] › tests/trajectory.spec.js:195:1 › traslado con identificador ya registrado en destino se rechaza sin baja (1.5s)
+✓  114 [chromium] › tests/storage.spec.js:105:1 › fallo transaccional no confirma cambios ni deja historial fantasma (1.1s)
+✓  113 [chromium] › tests/workload.spec.js:67:1 › tareas asociadas, agenda por rango y avisos de seguimiento (2.6s)
+✓  116 [chromium] › tests/storage.spec.js:132:1 › dos pestañas con la misma revisión no pisan datos (1.7s)
+✓  115 [chromium] › tests/trajectory.spec.js:216:1 › conciliar desde ambos historiales prepara la fecha correcta sin escrituras hasta guardar (2.5s)
+✓  118 [chromium] › tests/storage.spec.js:154:1 › papelera restaura alumno y dependencias sin pisar cambios de compañeros (1.4s)
+✓  117 [chromium] › tests/workload.spec.js:104:1 › plantillas sin envío automático y biblioteca por unidad (2.3s)
+✓  119 [chromium] › tests/trajectory.spec.js:277:1 › las nuevas vistas y el traslado tienen controles etiquetados y sin desborde en móvil (1.9s)
+✓  120 [chromium] › tests/storage.spec.js:191:1 › papelera institucional, respaldo diario y manual (1.2s)
+✓  121 [chromium] › tests/workload.spec.js:142:1 › exclusión institucional, historial automático y conflicto con clase dictada (2.2s)
+✓  111 [chromium] › tests/ready.spec.js:190:1 › respaldo completo de un perfil y restauración en otro navegador vacío desde la distribución docente (7.5s)
+✓  122 [chromium] › tests/storage.spec.js:226:1 › respaldo parcial no expone otras instituciones ni reemplaza cambios locales (1.6s)
+✓  125 [chromium] › tests/storage.spec.js:262:1 › índices de consulta, política configurable y compatibilidad con archivo experimental (1.4s)
+✓  127 [chromium] › tests/storage.spec.js:300:1 › la limpieza de papelera preserva legajos y vínculos al superar 100 borrados ordinarios (2.4s)
+✓  124 [chromium] › tests/ready.spec.js:266:1 › bloqueo al vencer el plazo, clave incorrecta, sesión terminada y salida segura (5.3s)
+✓  130 [chromium] › tests/ready.spec.js:297:1 › personalizar y mover el escritorio sin red, transferir el diseño sin alumnos y restablecer (4.3s)
+✓  136 [chromium] › tests/ready.spec.js:380:1 › el encabezado mantiene contraste desde el primer instante en las seis paletas (2.8s)
+
+Node de sincronización
+✔ encrypted roundtrip and authenticated metadata (212.276737ms)
+✔ reject invalid key parameters (0.327633ms)
+✔ only recognized adapter outcomes are returned (115.683714ms)
+✔ un respaldo experimental de protocolo 1 sigue legible pero no se encola como v2 (87.668529ms)
+✔ binary bridge preserves authenticated ciphertext (157.405528ms)
+✔ controlador con proveedor simulado, sesión acotada, cambio de cuenta, error y cierre (1.728874ms)
+✔ reservas conservadoras, umbrales y cambio de día del Pacífico (1.276923ms)
+✔ una confirmación perdida tras escribir se recupera aun con una revisión ajena posterior (255.371613ms)
+✔ cupo, pausa y cierre preservan operaciones. El siguiente día habilita el reintento (256.059073ms)
+✔ restauración de la cola en pausa con otro identificador, conflicto de baja y cambio posterior a la vista previa (563.206769ms)
+✔ tres grupos de salida y tres páginas, modificaciones disjuntas y renuncia a una entrega incompleta (260.351824ms)
+✔ impide publicar una nota huérfana cuando se elimina su vínculo en otro equipo (227.547793ms)
+✔ si otro dispositivo publica después de validar, se vuelve a comparar antes de confirmar (228.251958ms)
+✔ offline retry, lost acknowledgement, concurrent edits and account isolation (139.308078ms)
+✔ confirmación histórica incluso con cambios posteriores y borrado lógico (126.263454ms)
+✔ no repite una denegación sin avance del reloj ni cambia permisos (127.193735ms)
+✔ el primer equipo fija un código, el siguiente lo comprueba y el cierre impide usarlo (316.073036ms)
+✔ una carrera comprobada del reloj admite una sola nueva transacción (84.101789ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1945.877509
+
+Reglas en Firestore Emulator
+✔ SDK, reglas y transacción real de emulador. Recibo histórico y descarga incremental (2678.906261ms)
+✔ dos dispositivos sobre la misma revisión y dos entidades distintas (1937.330228ms)
+✔ política de lectura, propietario, credenciales ausentes, aislamiento y eliminación (863.37197ms)
+✔ control atómico de estructura, propietario, revisión y tamaño con lotes sintéticos (903.721751ms)
+✔ el perfil queda asociado a un único código de vinculación e identidad (611.775888ms)
+✔ solo el UID definido en la consola y Google verificado. El cliente no puede cambiar la autorización (455.910667ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7780.225204
+
+Auth + Firestore Emulator + Playwright
+✔ chromium · perfiles privados, autenticación, Firestore y pérdida de red (57452.909914ms)
+✔ firefox · perfiles privados, autenticación, Firestore y pérdida de red (64517.778414ms)
+✔ webkit · perfiles privados, autenticación, Firestore y pérdida de red (58422.509181ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 181600.750276
+
+Inventario de dependencias auditadas por npm
+audit.json · 5 dependencias · 0 avisos
+audit-lab.json · 127 dependencias · 0 avisos
+
+SHA-256 de los archivos utilizados
+41e50d3007667e27dce11c9ff9ba61cca9d0da4b48442ea86a6e746b9a1f872c  sync/firestore.rules
+23cf621f46504441e8c3e8a2601bd9262ed616ebb237842cdd37a3df5f8ca6a1  sync/lab/devices.test.mjs
+3149b78bbab9434c8406fb78ce9ccf6323bd052054fb97592bb149c886ab0d2a  sync/lab/package-lock.json
+5be0d03b0c88e951bbe99a9d3d2dde66598fc4dc7405064b1d8e27d0446f81bb  sw.js
+33caf53b3c2e85139852e7ee36a7eb205c492f50475dfec4e8bcc5affc52ee66  sync/firebase-app.js
+e84439d8beb61a20a8edb2aeabd1f9c765f4ffdba960915adfb8252e5844301e  sync/firebase-auth.js
+c0e183041532b8649c3bb76db944fe1abfba4fdf37a04b56c532c62fe62d3803  sync/firebase-firestore-lite.js
+
+SHA-256 de las salidas locales completas de referencia. No se publican sus archivos de depuración.
+c61a08aac68a1ed3f0a1741df6d8d3016d7d01e463040bb160c356ccab00aedf  final.log
+b9b8746f99d7fee5922c71542f8a4a25324288fb4bd50cbc70e3311f0584c0f0  unitfinal.log
+b975d88d060ffc4e059b4677958853a1108192b22c60ba12659052bf046a3635  rulesfinal.log
+8a9f3d4443bc00b1eee32822c7f1f22f49d90d4429acc9bf10b3bcf0078cf34c  all4.log

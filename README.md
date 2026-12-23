@@ -1,5 +1,7 @@
 # AulaDoc · v0.7.0 RC2
 
+> **23/12/2026 · Cierre funcional 2027 en curso.** En `dev-sync-integration` se validaron los flujos con Firebase emulado. Solo datos ficticios. La versión pública no cambió. Las mejoras secundarias quedan en pausa. [Ensayo privado](https://auladoc-sync-privado.ochremoss8192.chatgpt.site/) · [Configuración sin facturación y prueba física](docs/vinculacion-spark.md) · [Informe y condiciones abiertas](docs/integracion-2027.md) · [Evidencia](docs/evidencia-sync-23dic.txt) · [Registro de sincronización](docs/registro-sincronizacion.md)
+
 > **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](docs/inicio-docente.md) · [Guía de uso](docs/uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
 
 Aplicación de gestión docente para PC y celular. La rama [dev-v070](https://github.com/ppdperez-hue/Auladoc/tree/dev-v070) contiene la candidata para pruebas. [El sitio habitual](https://ppdperez-hue.github.io/Auladoc/) conserva v0.6.8.9. La versión 1.0 sigue pendiente de validación.

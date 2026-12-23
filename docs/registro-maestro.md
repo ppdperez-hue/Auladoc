@@ -1,5 +1,7 @@
 # Registro maestro de AulaDoc · 16/12/2026
 
+> **23/12/2026 · Cierre funcional 2027 en curso.** En `dev-sync-integration` se validaron los flujos con Firebase emulado. Solo datos ficticios. La versión pública no cambió. Las mejoras secundarias quedan en pausa. [Ensayo privado](https://auladoc-sync-privado.ochremoss8192.chatgpt.site/) · [Configuración sin facturación y prueba física](vinculacion-spark.md) · [Informe y condiciones abiertas](integracion-2027.md) · [Evidencia](evidencia-sync-23dic.txt) · [Registro de sincronización](registro-sincronizacion.md)
+
 > **22/12/2026 · Edición docente privada, RC2.** [Primer uso, validación y límites](inicio-docente.md) · [Guía de uso](uso-22dic.md). El ensayo guiado y la versión pública siguen separados. Las evidencias anteriores corresponden al corte indicado en cada sección.
 
 Los números mantienen la correspondencia del plan de Pablo. Los nombres se abrevian para facilitar la consulta. Una fila representa un requisito, no una prueba. Se diferencia entre evaluar o diseñar un mecanismo y habilitarlo para usuarios reales. Una comprobación con datos sintéticos acredita únicamente el alcance indicado. La categoría pendiente también abarca trabajo parcial cuando el requisito completo no está acreditado.
@@ -639,17 +641,17 @@ Las referencias de pruebas como `academic` o `storage` identifican archivos en [
 | 458 | Identificadores estables | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 459 | Diseño PC y teléfono | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 460 | Reintento al reconectar | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
-| 461 | Cola de operaciones | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
-| 462 | Idempotencia | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
-| 463 | Conflictos | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
-| 464 | Revisiones por registro | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
+| 461 | Cola de operaciones | P | La operación y el dato privado persisten juntos. Se probó la reversión de la transacción. [Prueba de integración](integracion-2027.md). |
+| 462 | Idempotencia | P | Se verificó el recibo histórico después de perder una confirmación y tras otra revisión. [Prueba de integración](integracion-2027.md). |
+| 463 | Conflictos | P | Se conservaron las dos notas de una edición concurrente. Falta cubrir combinaciones de dependencias en equipos reales. [Prueba de integración](integracion-2027.md). |
+| 464 | Revisiones por registro | P | Revisiones y claves lógicas por entidad. Se comprobaron reintentos y ediciones concurrentes en laboratorio. [Prueba de integración](integracion-2027.md). |
 | 465 | Resolución segura | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 466 | Evitar sobrescrituras | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
-| 467 | Propagar eliminaciones | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
-| 468 | Estado visible | P | pilot.spec y core.test. Cola cifrada por docente para una evaluación ficticia, reingreso, conflicto y reintento. Faltan las demás entidades y continuidad al cambiar de equipo o reiniciar el servidor. |
+| 467 | Propagar eliminaciones | P | Se transmite la baja lógica. Se detiene el envío ante una referencia incompatible y se conserva la cola. [Prueba de integración](integracion-2027.md). |
+| 468 | Estado visible | P | El panel informa sesión, avance, cuota estimada, errores y confirmaciones. Falta verificación con Google en ambos equipos. [Prueba de integración](integracion-2027.md). |
 | 469 | Copias remotas | B | Faltan responsable, proveedor autorizado, credenciales, retención remota y ensayo de recuperación externa. |
-| 470 | Recuperar dispositivo perdido | B | Faltan responsable, proveedor autorizado, credenciales, retención remota y ensayo de recuperación externa. |
-| 471 | Acceso por usuario | B | Servidor de ensayo con autorización probada. Falta un servidor institucional aprobado con identidades reales y políticas verificadas. |
+| 470 | Recuperar dispositivo perdido | B | Se recuperó una copia con pendientes en un tercer navegador vacío. Falta validación ante una pérdida física y contra el servicio real. [Prueba de integración](integracion-2027.md). |
+| 471 | Acceso por usuario | B | Las reglas de Firestore deniegan identidades no autorizadas en el emulador. Falta configurar el UID y validar la cuenta real. [Prueba de integración](integracion-2027.md). |
 | 472 | Evaluar RLS | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 | 473 | Mantenimiento backend | V | sync-design.md y esquema SQL de práctica. Comparación de servicios, diseño de resolución y pruebas de versiones concurrentes. |
 
